@@ -87,3 +87,8 @@ when you need data fetching; otherwise it's just markdown.
 
 Or jump straight to the [Pages](pages) reference, [Widgets](widgets) for
 interactive units, or the [Architecture](architecture) overview.
+
+<!--==chunk:nav==-->
+
+```widget:site-nav
+```

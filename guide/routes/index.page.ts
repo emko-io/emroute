@@ -24,18 +24,23 @@ class HomePage extends PageComponent<Record<string, never>, null> {
   override renderHTML({ context }: this['RenderArgs']): string {
     const css = context.files?.css ?? '';
     const style = css ? `<style>${css}</style>\n` : '';
+    const md = context.files?.md ?? '';
 
     if (!context.isLeaf) {
+      const nav = parseChunks(md)
+        .filter((c) => c.name === 'nav')
+        .map((c) => wrapMarkdown(c.content))
+        .join('');
       return `${style}<div class="page">
   <aside class="page-sidebar">
     <a class="page-sidebar-brand" href=".">${LOGO_MARK}<span>emroute</span></a>
-    <widget-site-nav></widget-site-nav>
+    ${nav}
   </aside>
   <main class="page-main"><router-slot></router-slot></main>
 </div>`;
     }
 
-    return `${style}${this.renderLanding(context.files?.md ?? '')}`;
+    return `${style}${this.renderLanding(md)}`;
   }
 
   private renderLanding(md: string): string {

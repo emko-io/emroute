@@ -13,22 +13,21 @@ button {
   font-family: inherit;
   font-size: 0.95rem;
   font-weight: 600;
-  background: linear-gradient(135deg, var(--brand, #4a6cf7), var(--accent, #c084fc));
+  background: var(--brand, #4a6cf7);
   color: #fff;
   border: none;
   padding: 0.6rem 1rem;
-  border-radius: 10px;
+  border-radius: 8px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  box-shadow: 0 8px 24px -10px rgba(74, 108, 247, 0.5);
-  transition: transform 0.15s, box-shadow 0.2s;
+  transition: transform 0.15s, background 0.2s;
 }
 
 button:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 12px 28px -10px rgba(74, 108, 247, 0.6);
+  background: var(--brand-light, #6b88ff);
 }
 
 button:disabled {

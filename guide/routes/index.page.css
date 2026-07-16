@@ -5,9 +5,6 @@
 :root {
   --brand: #4a6cf7;
   --brand-light: #6b88ff;
-  --brand-glow: rgba(74, 108, 247, 0.4);
-  --accent: #c084fc;
-  --accent-2: #f472b6;
 
   --bg: #ffffff;
   --bg-soft: #f9fafb;
@@ -163,7 +160,7 @@ body {
   margin: 0.75em 0;
   padding: 0.5rem 1rem;
   border-left: 3px solid var(--brand);
-  background: linear-gradient(90deg, rgba(74, 108, 247, 0.06), transparent);
+  background: rgba(74, 108, 247, 0.05);
   color: var(--text-muted);
   border-radius: 0 6px 6px 0;
 }
@@ -224,7 +221,7 @@ body {
 .section-card:hover {
   border-color: var(--brand);
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px -12px var(--brand-glow);
+  box-shadow: 0 10px 30px -18px rgba(15, 23, 42, 0.4);
 }
 .section-card h2 {
   margin: 0 0 0.4rem;
@@ -310,27 +307,27 @@ body {
   min-height: 100vh;
 }
 
+/* Blueprint grid — a route map, not a marketing glow. A single faint
+   brand wash sits at the very top; the ruled lines fade out below. */
 .home-gradient {
   position: absolute;
   inset: 0 0 auto 0;
-  height: 1100px;
+  height: 640px;
   pointer-events: none;
   z-index: 0;
-  background:
-    radial-gradient(ellipse 70% 55% at 20% 15%, rgba(74, 108, 247, 0.42), transparent 60%),
-    radial-gradient(ellipse 60% 45% at 85% 5%, rgba(192, 132, 252, 0.32), transparent 60%),
-    radial-gradient(ellipse 50% 35% at 55% 50%, rgba(244, 114, 182, 0.18), transparent 60%);
-  filter: blur(20px);
+  background: radial-gradient(ellipse 90% 100% at 50% -20%, rgba(74, 108, 247, 0.1), transparent 70%);
 }
 
 .home-gradient::after {
   content: '';
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.06) 1px, transparent 0);
-  background-size: 28px 28px;
-  mask-image: linear-gradient(180deg, #000 0%, transparent 70%);
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 70%);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: linear-gradient(180deg, #000, transparent 78%);
+  -webkit-mask-image: linear-gradient(180deg, #000, transparent 78%);
 }
 
 .home > *:not(.home-gradient) { position: relative; z-index: 1; }
@@ -358,7 +355,6 @@ body {
   width: 26px;
   height: 26px;
   color: var(--brand-light);
-  filter: drop-shadow(0 0 8px var(--brand-glow));
 }
 
 .home-topnav {
@@ -406,24 +402,17 @@ body {
   padding: 0.4rem 0.85rem;
   margin: 0 0 2rem;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.04);
-  backdrop-filter: blur(8px);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.03);
   font-size: 0.82rem;
   color: #c8cdda;
   letter-spacing: 0.01em;
 }
 .home-hero-badge-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #10b981;
-  box-shadow: 0 0 8px #10b981;
-  animation: pulse 2s ease-in-out infinite;
-}
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.4; }
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
+  background: var(--brand-light);
 }
 
 .home-hero h1 {
@@ -432,11 +421,7 @@ body {
   margin: 0 0 1.5rem;
   letter-spacing: -0.035em;
   font-weight: 800;
-  color: #ffffff;
-  background: linear-gradient(180deg, #ffffff 30%, rgba(255, 255, 255, 0.6));
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: #f5f7fa;
 }
 
 .home-hero p {
@@ -447,12 +432,8 @@ body {
   margin: 0 auto 2.25rem;
 }
 .home-hero p strong {
-  color: #ffffff;
+  color: var(--brand-light);
   font-weight: 600;
-  background: linear-gradient(90deg, var(--brand-light), var(--accent));
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
 }
 
 .home-hero a {
@@ -468,13 +449,12 @@ body {
   transition: transform 0.15s, box-shadow 0.2s, background 0.2s;
 }
 .home-hero a:first-of-type {
-  background: linear-gradient(135deg, var(--brand), var(--accent));
+  background: var(--brand);
   color: #ffffff;
-  box-shadow: 0 8px 24px -8px var(--brand-glow);
 }
 .home-hero a:first-of-type:hover {
   transform: translateY(-1px);
-  box-shadow: 0 12px 32px -8px var(--brand-glow);
+  background: var(--brand-light);
 }
 .home-hero a:not(:first-of-type) {
   color: #e8eaf0;
@@ -570,31 +550,15 @@ body {
 .home-feature {
   position: relative;
   padding: 1.5rem 1.5rem 1.75rem;
-  border-radius: 14px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.02));
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.025);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  overflow: hidden;
-  transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
-}
-.home-feature::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 14px;
-  padding: 1px;
-  background: linear-gradient(135deg, var(--brand) 0%, transparent 30%, transparent 70%, var(--accent) 100%);
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  opacity: 0;
-  transition: opacity 0.25s;
-  pointer-events: none;
+  transition: border-color 0.2s, transform 0.2s;
 }
 .home-feature:hover {
   transform: translateY(-3px);
-  border-color: transparent;
+  border-color: rgba(74, 108, 247, 0.5);
 }
-.home-feature:hover::before { opacity: 1; }
 
 .home-feature-index {
   display: inline-block;
@@ -654,10 +618,9 @@ body {
   display: inline-flex;
   padding: 1rem 1.5rem;
   margin: 0.5rem 0 1.5rem;
-  border-radius: 14px;
+  border-radius: 12px;
   background: rgba(0, 0, 0, 0.35);
   border: 1px solid rgba(74, 108, 247, 0.2);
-  box-shadow: 0 0 32px -8px rgba(74, 108, 247, 0.25) inset;
 }
 
 .home-demo widget-preact-counter {
@@ -810,7 +773,7 @@ body {
   padding: 1rem 1.15rem;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.015));
+  background: rgba(255, 255, 255, 0.025);
   transition: border-color 0.2s, transform 0.15s, background 0.2s;
   color: #b3b8c8;
   font-size: 0.93rem;
@@ -818,7 +781,7 @@ body {
 .home-cta li:hover {
   border-color: var(--brand-light);
   transform: translateY(-2px);
-  background: linear-gradient(180deg, rgba(74, 108, 247, 0.1), rgba(74, 108, 247, 0.02));
+  background: rgba(74, 108, 247, 0.08);
 }
 
 .home-cta a {
@@ -911,14 +874,14 @@ body {
   .page-main a { color: var(--brand-light); }
   .page-main blockquote {
     color: #c8cdda;
-    background: linear-gradient(90deg, rgba(74, 108, 247, 0.08), transparent);
+    background: rgba(74, 108, 247, 0.08);
   }
   .page-main th { background: var(--bg-soft); }
 
   .section-hero { border-bottom-color: var(--border); }
   .section-hero p { color: var(--text-muted); }
   .section-card { background: var(--surface); border-color: var(--border); }
-  .section-card:hover { border-color: var(--brand-light); box-shadow: 0 8px 24px -12px var(--brand-glow); }
+  .section-card:hover { border-color: var(--brand-light); box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.6); }
   .section-card p { color: var(--text-muted); }
   .section-card a { color: var(--brand-light); }
   .section-card code { background: var(--surface-2); border-color: var(--border); }

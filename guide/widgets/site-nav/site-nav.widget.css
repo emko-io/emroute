@@ -49,7 +49,7 @@ a:hover {
 }
 
 a.active {
-  background: linear-gradient(90deg, rgba(74, 108, 247, 0.12), rgba(74, 108, 247, 0.04));
+  background: rgba(74, 108, 247, 0.09);
   color: #1d4ed8;
   font-weight: 600;
 }
@@ -69,7 +69,7 @@ a.active::before {
   a { color: #b3b8c8; }
   a:hover { background: rgba(255, 255, 255, 0.05); color: #ffffff; }
   a.active {
-    background: linear-gradient(90deg, rgba(74, 108, 247, 0.2), rgba(74, 108, 247, 0.05));
+    background: rgba(74, 108, 247, 0.16);
     color: #ffffff;
   }
 }

@@ -12,7 +12,7 @@
 import type { Component } from '../../core/component/abstract.component.ts';
 import type { ComponentContext, ContextProvider } from '../../core/type/component.type.ts';
 import { CSSStyleSheetBase, HTMLElementBase } from '../util/html.util.ts';
-import { LAZY_ATTR, RESERVED_ATTRS, SSR_ATTR, scopeWidgetCss } from '../../core/util/html.util.ts';
+import { ANCHOR_ATTR, LAZY_ATTR, RESERVED_ATTRS, SSR_ATTR, anchorId, scopeWidgetCss } from '../../core/util/html.util.ts';
 
 type ComponentState = 'idle' | 'loading' | 'ready' | 'error';
 
@@ -219,6 +219,16 @@ export class ComponentElement<TParams, TData> extends HTMLElementBase {
     }
 
     this.component.element = this;
+
+    // Translate `anchor="foo"` → `id="anchor-foo"` for client-rendered hosts.
+    // SSR-adopted hosts already carry the id (the anchor attribute was consumed
+    // server-side), so this is a no-op for them. See ADR-0023.
+    const anchor = this.getAttribute(ANCHOR_ATTR);
+    if (anchor) {
+      this.removeAttribute(ANCHOR_ATTR);
+      this.id = anchorId(anchor);
+    }
+
     this.abortController = new AbortController();
     const signal = this.abortController.signal;
 

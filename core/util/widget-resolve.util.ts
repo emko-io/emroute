@@ -9,7 +9,7 @@ import type { Component } from '../component/abstract.component.ts';
 import type { ComponentContext, ContextProvider, FileContents } from '../type/component.type.ts';
 import { type Logger, defaultLogger } from '../type/logger.type.ts';
 import type { RouteInfo } from '../type/route.type.ts';
-import { RESERVED_ATTRS, SSR_ATTR, scopeWidgetCss } from './html.util.ts';
+import { RESERVED_ATTRS, SSR_ATTR, extractAnchorId, scopeWidgetCss } from './html.util.ts';
 
 /** Maximum nesting depth for widgets to prevent infinite loops */
 export const MAX_WIDGET_DEPTH = 10;
@@ -96,9 +96,12 @@ export function resolveWidgetTags(
       const cssStyle = files?.css ? `<style>${scopeWidgetCss(files.css, widgetName)}</style>` : '';
       const rendered = hostStyle + cssStyle + widget.renderHTML({ data, params, context });
 
+      const { attrs: hostAttrs, id: anchor } = extractAnchorId(attrsString);
+      const idAttr = anchor ? ` id="${escapeAttr(anchor).replaceAll('"', '&quot;')}"` : '';
+
       wrappers.set(match, {
         tagName: `widget-${widgetName}`,
-        attrs: attrsString ? ` ${attrsString}` : '',
+        attrs: (hostAttrs ? ` ${hostAttrs}` : '') + idAttr,
         ssrData: widget.exposeSsrData ? escapeAttr(JSON.stringify(data)) : '',
       });
 

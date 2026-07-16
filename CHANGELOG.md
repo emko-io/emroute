@@ -5,6 +5,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.13.0] - 2026-07-16
+
+### Added
+
+- **`anchor` attribute for widget highlighting**: a widget host with
+  `anchor="foo"` renders as `id="anchor-foo"`, making it a native scroll target.
+  Navigating to `#anchor-foo` scrolls the widget into view and matches the
+  `:target` pseudo-class, so consumers style the highlight in their own page CSS
+  with no framework visual imposed. Works in every SPA mode (including `none`)
+  because it relies only on native browser behavior — no JavaScript API, no
+  widget instance exposure. In Markdown, pass `anchor` as a widget-block param
+  (`{"anchor": "foo"}`); it is the markdown-reachable spelling of `id`. New
+  exports `anchorId`, `extractAnchorId`, `ANCHOR_ATTR`, `ANCHOR_ID_PREFIX`. See
+  ADR-0023.
+
+### Changed
+
+- **`anchor` is now a reserved widget attribute** — it is consumed to build the
+  host `id` and is no longer forwarded as a `getData`/render param. A widget that
+  previously relied on receiving an `anchor` param must read it from a
+  differently named attribute.
+
 ## [1.12.7] - 2026-07-16
 
 ### Added

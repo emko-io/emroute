@@ -9,6 +9,10 @@
 export {
   SSR_ATTR,
   LAZY_ATTR,
+  ANCHOR_ATTR,
+  ANCHOR_ID_PREFIX,
+  anchorId,
+  extractAnchorId,
   assertSafeRedirect,
   escapeHtml,
   unescapeHtml,

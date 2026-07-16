@@ -27,6 +27,12 @@
 
 * { box-sizing: border-box; }
 
+/* Native smooth scrolling for in-page anchors (e.g. widget `anchor` targets).
+   Guarded so users who prefer reduced motion still get an instant jump. */
+@media (prefers-reduced-motion: no-preference) {
+  :root { scroll-behavior: smooth; }
+}
+
 body {
   margin: 0;
   font: 16px/1.6 -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, system-ui, sans-serif;

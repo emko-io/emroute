@@ -346,6 +346,27 @@ test('resolveWidgetTags - single widget resolution', async () => {
   expect(result).toContain('</widget-simple>');
 });
 
+test('resolveWidgetTags - anchor attribute becomes id on host', async () => {
+  const html = '<widget-simple anchor="course-42"></widget-simple>';
+  const registry = new MockRegistry(new SimpleWidget());
+  const routeInfo = createTestRouteInfo();
+
+  const result = await resolveWidgetTags(html, registry.getWidget, routeInfo);
+  expect(result).toContain('id="anchor-course-42"');
+  // anchor is consumed, not re-emitted as an attribute or leaked into params
+  expect(result).not.toContain('anchor="course-42"');
+});
+
+test('resolveWidgetTags - anchor coexists with other attributes', async () => {
+  const html = '<widget-simple name="x" anchor="foo"></widget-simple>';
+  const registry = new MockRegistry(new SimpleWidget());
+  const routeInfo = createTestRouteInfo();
+
+  const result = await resolveWidgetTags(html, registry.getWidget, routeInfo);
+  expect(result).toContain('name="x"');
+  expect(result).toContain('id="anchor-foo"');
+});
+
 test('resolveWidgetTags - multiple widgets in HTML', async () => {
   const html = '<div><widget-simple></widget-simple><widget-simple></widget-simple></div>';
   const registry = new MockRegistry(new SimpleWidget());

@@ -355,6 +355,15 @@ describe('SSR HTML renderer', () => {
     expect(html).toContain('<widget-failing');
   });
 
+  test('anchor attribute renders as id on the widget host', async () => {
+    const res = await fetch(baseUrl('/html/widgets-html'));
+    expect(res.status).toEqual(200);
+    const html = await res.text();
+    // `anchor="hero"` becomes `id="anchor-hero"`; the anchor attribute is consumed.
+    expect(html).toContain('id="anchor-hero"');
+    expect(html).not.toContain('anchor="hero"');
+  });
+
   // --- Nested widget: SSR rendering ---
 
   test('nested widget: nesting widget renders greeting widget inside', async () => {

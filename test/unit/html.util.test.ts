@@ -1,6 +1,9 @@
 import { test, expect } from 'bun:test';
 import {
+  anchorId,
+  ANCHOR_ID_PREFIX,
   escapeHtml,
+  extractAnchorId,
   HTMLElementBase,
   LAZY_ATTR,
   scopeWidgetCss,
@@ -328,4 +331,45 @@ test('scopeWidgetCss - does not escape CSS content', () => {
   expect(result).toEqual(
     '@layer emroute {\n@media (max-width: 768px) { body { color: < test >; } }\n}',
   );
+});
+
+test('anchorId - prefixes value', () => {
+  expect(anchorId('course-42')).toEqual(`${ANCHOR_ID_PREFIX}course-42`);
+  expect(anchorId('course-42')).toEqual('anchor-course-42');
+});
+
+test('extractAnchorId - double-quoted anchor', () => {
+  expect(extractAnchorId('name="test" anchor="foo"')).toEqual({
+    attrs: 'name="test"',
+    id: 'anchor-foo',
+  });
+});
+
+test('extractAnchorId - single-quoted anchor', () => {
+  expect(extractAnchorId("anchor='foo' name='x'")).toEqual({
+    attrs: "name='x'",
+    id: 'anchor-foo',
+  });
+});
+
+test('extractAnchorId - unquoted anchor', () => {
+  expect(extractAnchorId('anchor=foo lazy')).toEqual({
+    attrs: 'lazy',
+    id: 'anchor-foo',
+  });
+});
+
+test('extractAnchorId - no anchor leaves attrs untouched', () => {
+  expect(extractAnchorId('name="test" lazy')).toEqual({ attrs: 'name="test" lazy' });
+});
+
+test('extractAnchorId - empty anchor value yields no id', () => {
+  expect(extractAnchorId('anchor=""')).toEqual({ attrs: '' });
+});
+
+test('extractAnchorId - entity uuid value', () => {
+  expect(extractAnchorId('anchor="course-018f-abc"')).toEqual({
+    attrs: '',
+    id: 'anchor-course-018f-abc',
+  });
 });

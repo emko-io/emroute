@@ -1,7 +1,21 @@
 // dist/core/util/html.util.js
 var SSR_ATTR = "ssr";
 var LAZY_ATTR = "lazy";
-var RESERVED_ATTRS = new Set([SSR_ATTR, LAZY_ATTR, "style", "class", "id", "slot", "part"]);
+var ANCHOR_ATTR = "anchor";
+var ANCHOR_ID_PREFIX = "anchor-";
+function anchorId(value) {
+  return ANCHOR_ID_PREFIX + value;
+}
+var RESERVED_ATTRS = new Set([SSR_ATTR, LAZY_ATTR, ANCHOR_ATTR, "style", "class", "id", "slot", "part"]);
+var ANCHOR_ATTR_RE = /\banchor\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i;
+function extractAnchorId(attrsString) {
+  const m = attrsString.match(ANCHOR_ATTR_RE);
+  if (!m || m.index === undefined)
+    return { attrs: attrsString };
+  const value = m[1] ?? m[2] ?? m[3] ?? "";
+  const attrs = (attrsString.slice(0, m.index) + attrsString.slice(m.index + m[0].length)).replace(/\s+/g, " ").trim();
+  return value ? { attrs, id: anchorId(value) } : { attrs };
+}
 var BLOCKED_PROTOCOLS = /^(javascript|data|vbscript):/i;
 function assertSafeRedirect(url) {
   if (BLOCKED_PROTOCOLS.test(url.trim())) {
@@ -353,6 +367,11 @@ class ComponentElement extends HTMLElementBase {
       }
     }
     this.component.element = this;
+    const anchor = this.getAttribute(ANCHOR_ATTR);
+    if (anchor) {
+      this.removeAttribute(ANCHOR_ATTR);
+      this.id = anchorId(anchor);
+    }
     this.abortController = new AbortController;
     const signal = this.abortController.signal;
     const params = {};
@@ -927,9 +946,11 @@ function resolveWidgetTags(html, getWidget, routeInfo, contextProvider, logger =
       const hostStyle = "<style>@layer emroute-base { :host { display: block; } :host([hidden]) { display: none; } }</style>";
       const cssStyle = files?.css ? `<style>${scopeWidgetCss(files.css, widgetName)}</style>` : "";
       const rendered = hostStyle + cssStyle + widget.renderHTML({ data, params, context });
+      const { attrs: hostAttrs, id: anchor } = extractAnchorId(attrsString);
+      const idAttr = anchor ? ` id="${escapeAttr(anchor).replaceAll('"', "&quot;")}"` : "";
       wrappers.set(match, {
         tagName: `widget-${widgetName}`,
-        attrs: attrsString ? ` ${attrsString}` : "",
+        attrs: (hostAttrs ? ` ${hostAttrs}` : "") + idAttr,
         ssrData: widget.exposeSsrData ? escapeAttr(JSON.stringify(data)) : ""
       });
       return rendered;
@@ -1477,9 +1498,10 @@ function rewriteMdLinks(markdown, base, skipPrefixes) {
 `);
 }
 
-// dist/core/server/emroute.server.js
+// dist/core/type/base-path.type.js
 var DEFAULT_BASE_PATH = { html: "/html", md: "/md", app: "/app" };
 
+// dist/core/server/emroute.server.js
 class Emroute {
   runtime;
   htmlBase;
@@ -1694,7 +1716,8 @@ var CONTENT_TYPES = new Map([
   [".mjs", "application/javascript; charset=utf-8"],
   [".ts", "text/typescript; charset=utf-8"],
   [".json", "application/json; charset=utf-8"],
-  [".md", "text/plain; charset=utf-8"],
+  [".xml", "application/xml; charset=utf-8"],
+  [".md", "text/markdown; charset=utf-8; variant=CommonMark"],
   [".txt", "text/plain; charset=utf-8"],
   [".wasm", "application/wasm"],
   [".map", "application/json; charset=utf-8"],
@@ -3545,5 +3568,5 @@ export {
   BreadcrumbWidget
 };
 
-//# debugId=FEF92BBA44A02CF764756E2164756E21
+//# debugId=8293FB60DE8D5D1864756E2164756E21
 //# sourceMappingURL=emroute.js.map

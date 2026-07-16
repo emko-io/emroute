@@ -33,6 +33,7 @@ const STATIC_SECTIONS: NavSection[] = [
     title: 'Components',
     items: [
       { label: 'Widgets', href: 'widgets' },
+      { label: 'Anchor & Highlight', href: 'anchor-demo' },
       { label: 'Shadow DOM', href: 'shadow-dom' },
       { label: 'Styling', href: 'styling' },
       { label: 'Markdown Layout', href: 'markdown-layout' },

@@ -225,6 +225,76 @@ On client-side SPA navigation (no SSR adoption), `getData()` runs as usual
 and `hydrate()` receives the freshly fetched `data` regardless of
 `exposeSsrData`.
 
+## Anchors & highlighting
+
+Give any widget an `anchor` and it becomes a scroll target. Emroute renders
+`anchor="foo"` as `id="anchor-foo"` on the host element — so navigating to
+`#anchor-foo` scrolls it into view and `:target` styles it. This is native
+browser behavior: no JavaScript, and it works in every SPA mode, including
+`none`.
+
+### In HTML (`.page.html` or `renderHTML()`)
+
+```html
+<widget-course anchor="course-42"></widget-course>
+```
+
+### In Markdown (`.page.md` or `renderMarkdown()`)
+
+Markdown can't carry raw HTML attributes, but widget params can — `anchor` is the
+markdown-reachable spelling of `id`:
+
+````md
+```widget:course
+{"anchor": "course-42"}
+```
+````
+
+Both render the host as `<widget-course id="anchor-course-42">`.
+
+### Per-entity anchors
+
+When rendering a widget per entity in a loop, append the entity's id so each host
+is uniquely addressable:
+
+```ts filepath=courses.widget.ts
+override renderHTML({ data }: this['RenderArgs']) {
+  return data.courses
+    .map((c) => `<widget-course-card anchor="course-${escapeHtml(c.id)}"></widget-course-card>`)
+    .join('');
+}
+```
+
+### Style the highlight
+
+Emroute ships no highlight visual — you decide what "highlighted" looks like,
+using the native `:target` pseudo-class in your page CSS. A single attribute
+selector covers every anchored element:
+
+```css filepath=courses.page.css
+[id^="anchor-"]:target {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  scroll-margin-block: 2rem; /* keep it clear of a sticky header */
+}
+```
+
+> Use a **page** stylesheet (`.page.css`), not a widget companion. `:target`
+> matches the host element, which lives in light DOM — shadow-DOM companion CSS
+> can't reach it. `scroll-margin-block` keeps the scrolled-to widget from tucking
+> under a sticky header.
+
+The highlight stays until the next fragment navigation — deliberately, so it
+remains visible while the reader looks at it. Because the anchor lives in the URL,
+it survives reload and is shareable.
+
+For a smooth animated scroll instead of an instant jump, set
+`scroll-behavior: smooth` on your scroll container (usually `:root`) in global
+CSS — guard it with `@media (prefers-reduced-motion: no-preference)` so it
+respects users who prefer reduced motion. It's native CSS; no JavaScript.
+
+See it in action on the [Anchor & Highlight](anchor-demo) page.
+
 ## Best practices
 
 ### Don't override global HTML attributes

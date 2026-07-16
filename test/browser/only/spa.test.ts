@@ -587,6 +587,27 @@ describe('SPA renderer', () => {
     expect(widgetExists).toBeTruthy();
   });
 
+  test('widgets: anchor becomes host id and #fragment matches :target', async () => {
+    await page.goto(baseUrl('/app/widgets-html'));
+    await page.waitForSelector('widget-greeting#anchor-hero', { timeout: 5000 });
+
+    // Navigating to the fragment makes the host match :target — the entire
+    // highlight mechanism, native to the browser, no emroute verb involved.
+    const result = await page.evaluate(() => {
+      location.hash = 'anchor-hero';
+      const host = document.querySelector('#anchor-hero');
+      return {
+        tag: host?.tagName.toLowerCase() ?? null,
+        isTarget: host?.matches(':target') ?? false,
+        anchorAttr: host?.getAttribute('anchor'),
+      };
+    });
+
+    expect(result.tag).toEqual('widget-greeting');
+    expect(result.isTarget).toBeTruthy();
+    expect(result.anchorAttr).toBeNull();
+  });
+
   test('widgets: widget getData runs in SPA', async () => {
     await page.goto(baseUrl('/app/mixed-widgets'));
     await page.waitForSelector('widget-greeting .greeting-message', {

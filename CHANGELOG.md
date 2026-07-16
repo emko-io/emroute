@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.12.7] - 2026-07-16
+
+### Added
+
+- **`.xml` static content type**: the runtime content-type table now maps
+  `.xml` → `application/xml; charset=utf-8`, so static `.xml` assets served
+  through any runtime (for example a build-time `sitemap.xml`) get the correct
+  type instead of `application/octet-stream`.
+
+### Changed
+
+- **Sitemap generator default `basePath`**: `generateSitemap` now defaults
+  `basePath` to `/html` — the canonical crawlable SSR view — instead of an
+  empty prefix, and wildcard-index section landing pages are emitted as static
+  URLs. `DEFAULT_BASE_PATH` moved to a leaf `base-path.type` module so
+  build-time consumers can reuse it without pulling in the server graph.
+
 ## [1.12.6] - 2026-05-24
 
 ### Changed

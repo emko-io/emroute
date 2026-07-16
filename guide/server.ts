@@ -2,6 +2,11 @@ import { Emroute } from '@emkodev/emroute/server';
 import { UniversalFsRuntime } from '@emkodev/emroute/runtime/universal/fs';
 import { DEFAULT_BASE_PATH } from '@emkodev/emroute';
 import type { MarkdownRenderer } from '@emkodev/emroute';
+// Sitemap sourced from local repo, not the pinned npm build: the /html default
+// and wildcard-index list-page fix are unreleased. Swap back to
+// `@emkodev/emroute/runtime/sitemap` once a release carries them.
+import { generateSitemap } from '../runtime/sitemap.generator.ts';
+import { ROUTES_MANIFEST_PATH } from '../runtime/abstract.runtime.ts';
 import { renderMarkdown } from '@emkodev/emkoma/render';
 import * as esbuild from 'esbuild';
 import { readFile } from 'node:fs/promises';
@@ -140,8 +145,41 @@ const APP_BASE_SLASH = `${APP_BASE}/`;
 
 const port = Number(Deno.env.get('PORT') ?? '8000');
 
+/** Canonical origin for absolute URLs; falls back to the request origin. */
+function siteUrl(url: URL): string {
+  return (Deno.env.get('SITE_URL') ?? url.origin).replace(/\/$/, '');
+}
+
+/**
+ * sitemap.xml over the SSR HTML view. Dynamic routes are excluded and their
+ * list pages carry discovery, so this is a pure walk of the route manifest —
+ * no enumeration, no per-request data access.
+ */
+async function sitemapResponse(url: URL): Promise<Response> {
+  const tree = await (await runtime.query(ROUTES_MANIFEST_PATH)).json();
+  const xml = await generateSitemap(tree, {
+    baseUrl: siteUrl(url),
+    defaults: { changefreq: 'weekly', priority: 0.5 },
+    routes: { '/': { priority: 1.0 } },
+  });
+  return new Response(xml, {
+    headers: { 'Content-Type': 'application/xml; charset=utf-8' },
+  });
+}
+
+function robotsResponse(url: URL): Response {
+  const body = `User-agent: *\nAllow: /\nSitemap: ${siteUrl(url)}/sitemap.xml\n`;
+  return new Response(body, {
+    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+  });
+}
+
 Deno.serve({ port }, async (req) => {
   const url = new URL(req.url);
+
+  if (url.pathname === '/sitemap.xml') return sitemapResponse(url);
+  if (url.pathname === '/robots.txt') return robotsResponse(url);
+
   const target =
     url.pathname === APP_BASE || url.pathname.startsWith(APP_BASE_SLASH)
       ? pwaEmroute

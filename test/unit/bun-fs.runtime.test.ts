@@ -236,3 +236,36 @@ describe('BunFsRuntime on-the-fly transpilation', () => {
     expect(text).toEqual('export const x = 1;');
   });
 });
+
+// ── Static file content types ────────────────────────────────────────
+
+describe('BunFsRuntime static content types', () => {
+  test('.md is served as text/markdown, matching the /md/ SSR response', async () => {
+    await writeFixture('routes/index.page.md', '# emroute\n\n[Setup](setup)');
+
+    const response = await runtime.query('/routes/index.page.md');
+    expect(response.status).toEqual(200);
+    expect(response.headers.get('Content-Type')).toEqual(
+      'text/markdown; charset=utf-8; variant=CommonMark',
+    );
+    expect(await response.text()).toContain('# emroute');
+  });
+
+  test('.txt stays text/plain', async () => {
+    await writeFixture('robots.txt', 'User-agent: *');
+
+    const response = await runtime.query('/robots.txt');
+    expect(response.headers.get('Content-Type')).toEqual(
+      'text/plain; charset=utf-8',
+    );
+  });
+
+  test('.xml is served as application/xml', async () => {
+    await writeFixture('sitemap.xml', '<?xml version="1.0"?>\n<urlset></urlset>');
+
+    const response = await runtime.query('/sitemap.xml');
+    expect(response.headers.get('Content-Type')).toEqual(
+      'application/xml; charset=utf-8',
+    );
+  });
+});

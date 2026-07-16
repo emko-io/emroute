@@ -1,16 +1,11 @@
-import { Emroute } from '@emkodev/emroute/server';
-import { UniversalFsRuntime } from '@emkodev/emroute/runtime/universal/fs';
-import { DEFAULT_BASE_PATH } from '@emkodev/emroute';
-import type { MarkdownRenderer } from '@emkodev/emroute';
-// Sitemap sourced from local repo, not the pinned npm build: the /html default
-// and wildcard-index list-page fix are unreleased. Swap back to
-// `@emkodev/emroute/runtime/sitemap` once a release carries them.
-import { generateSitemap } from '../runtime/sitemap.generator.ts';
-import { ROUTES_MANIFEST_PATH } from '../runtime/abstract.runtime.ts';
-import { renderMarkdown } from '@emkodev/emkoma/render';
-import * as esbuild from 'esbuild';
-import { readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { Emroute } from "@emkodev/emroute/server";
+import { UniversalFsRuntime } from "@emkodev/emroute/runtime/universal/fs";
+import { DEFAULT_BASE_PATH } from "@emkodev/emroute";
+import type { MarkdownRenderer } from "@emkodev/emroute";
+import { renderMarkdown } from "@emkodev/emkoma/render";
+import * as esbuild from "esbuild";
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
 
 const root = import.meta.dirname!;
 
@@ -26,28 +21,28 @@ const root = import.meta.dirname!;
 class GuideRuntime extends UniversalFsRuntime {
   override async transpile(source: string): Promise<string> {
     const result = await esbuild.transform(source, {
-      loader: 'ts',
-      format: 'esm',
-      target: 'es2022',
+      loader: "ts",
+      format: "esm",
+      target: "es2022",
     });
     return result.code;
   }
 
   override async handle(
-    resource: Parameters<UniversalFsRuntime['handle']>[0],
-    init?: Parameters<UniversalFsRuntime['handle']>[1],
+    resource: Parameters<UniversalFsRuntime["handle"]>[0],
+    init?: Parameters<UniversalFsRuntime["handle"]>[1]
   ): Promise<Response> {
     const pathname = resourcePath(resource);
-    const method = init?.method ??
-      (resource instanceof Request ? resource.method : 'GET');
+    const method =
+      init?.method ?? (resource instanceof Request ? resource.method : "GET");
 
-    if (method === 'GET' && pathname.endsWith('.ts')) {
+    if (method === "GET" && pathname.endsWith(".ts")) {
       try {
-        const source = await readFile(root + pathname, 'utf-8');
+        const source = await readFile(root + pathname, "utf-8");
         const js = await this.transpileModule(pathname, source);
         return new Response(js, {
           status: 200,
-          headers: { 'Content-Type': 'application/javascript; charset=utf-8' },
+          headers: { "Content-Type": "application/javascript; charset=utf-8" },
         });
       } catch {
         // fall through to default handling (which will 404)
@@ -59,8 +54,8 @@ class GuideRuntime extends UniversalFsRuntime {
 }
 
 function resourcePath(resource: string | URL | Request): string {
-  if (typeof resource === 'string') {
-    return decodeURIComponent(new URL(resource, 'http://x').pathname);
+  if (typeof resource === "string") {
+    return decodeURIComponent(new URL(resource, "http://x").pathname);
   }
   if (resource instanceof URL) return decodeURIComponent(resource.pathname);
   return decodeURIComponent(new URL(resource.url).pathname);
@@ -70,13 +65,13 @@ const runtime = new GuideRuntime(root);
 const markdownRenderer: MarkdownRenderer = { render: renderMarkdown };
 
 const DESCRIPTION =
-  'A file-based, storage-agnostic TypeScript router with triple rendering (SPA, SSR HTML, SSR Markdown) and zero external dependencies.';
-const TITLE = 'emroute guide';
+  "A file-based, storage-agnostic TypeScript router with triple rendering (SPA, SSR HTML, SSR Markdown) and zero external dependencies.";
+const TITLE = "emroute guide";
 
 // The framework bundle and the import map are committed static assets
 // (see `static/emroute.js` and `importmap.json`). Refresh the bundle
 // after a framework rebuild via `deno task sync-bundle`.
-const importMap = await readFile(resolve(root, 'importmap.json'), 'utf-8');
+const importMap = await readFile(resolve(root, "importmap.json"), "utf-8");
 
 const FAVICON_HREF =
   "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'>" +
@@ -109,23 +104,27 @@ const head = (basePath: string) => `
   </style>`;
 
 // ── Instance A: SSR HTML + Markdown, no client JS ──────────────────
-const ssrEmroute = await Emroute.create({
-  spa: 'none',
-  title: TITLE,
-  markdownRenderer,
-  shell: ({ basePath }) => `<!DOCTYPE html>
+const ssrEmroute = await Emroute.create(
+  {
+    spa: "none",
+    title: TITLE,
+    markdownRenderer,
+    shell: ({ basePath }) => `<!DOCTYPE html>
 <html lang="en">
 <head>${head(basePath.html)}</head>
 <body><router-slot></router-slot></body>
 </html>`,
-}, runtime);
+  },
+  runtime
+);
 
 // ── Instance B: pure PWA, no SSR ───────────────────────────────────
-const pwaEmroute = await Emroute.create({
-  spa: 'only',
-  title: TITLE,
-  markdownRenderer,
-  shell: ({ basePath }) => `<!DOCTYPE html>
+const pwaEmroute = await Emroute.create(
+  {
+    spa: "only",
+    title: TITLE,
+    markdownRenderer,
+    shell: ({ basePath }) => `<!DOCTYPE html>
 <html lang="en">
 <head>${head(basePath.app)}
   <script type="importmap">${importMap}</script>
@@ -135,7 +134,9 @@ const pwaEmroute = await Emroute.create({
   <script type="module" src="/main.js"></script>
 </body>
 </html>`,
-}, runtime);
+  },
+  runtime
+);
 
 // ── Dispatch ───────────────────────────────────────────────────────
 // /{app}/* → PWA instance, everything else → SSR instance.
@@ -143,47 +144,17 @@ const pwaEmroute = await Emroute.create({
 const APP_BASE = DEFAULT_BASE_PATH.app;
 const APP_BASE_SLASH = `${APP_BASE}/`;
 
-const port = Number(Deno.env.get('PORT') ?? '8000');
-
-/** Canonical origin for absolute URLs; falls back to the request origin. */
-function siteUrl(url: URL): string {
-  return (Deno.env.get('SITE_URL') ?? url.origin).replace(/\/$/, '');
-}
-
-/**
- * sitemap.xml over the SSR HTML view. Dynamic routes are excluded and their
- * list pages carry discovery, so this is a pure walk of the route manifest —
- * no enumeration, no per-request data access.
- */
-async function sitemapResponse(url: URL): Promise<Response> {
-  const tree = await (await runtime.query(ROUTES_MANIFEST_PATH)).json();
-  const xml = await generateSitemap(tree, {
-    baseUrl: siteUrl(url),
-    defaults: { changefreq: 'weekly', priority: 0.5 },
-    routes: { '/': { priority: 1.0 } },
-  });
-  return new Response(xml, {
-    headers: { 'Content-Type': 'application/xml; charset=utf-8' },
-  });
-}
-
-function robotsResponse(url: URL): Response {
-  const body = `User-agent: *\nAllow: /\nSitemap: ${siteUrl(url)}/sitemap.xml\n`;
-  return new Response(body, {
-    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-  });
-}
+const port = Number(Deno.env.get("PORT") ?? "8000");
 
 Deno.serve({ port }, async (req) => {
   const url = new URL(req.url);
-
-  if (url.pathname === '/sitemap.xml') return sitemapResponse(url);
-  if (url.pathname === '/robots.txt') return robotsResponse(url);
 
   const target =
     url.pathname === APP_BASE || url.pathname.startsWith(APP_BASE_SLASH)
       ? pwaEmroute
       : ssrEmroute;
-  return (await target.handleRequest(req)) ??
-    new Response('Not Found', { status: 404 });
+  return (
+    (await target.handleRequest(req)) ??
+    new Response("Not Found", { status: 404 })
+  );
 });

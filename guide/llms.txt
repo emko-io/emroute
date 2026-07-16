@@ -1,0 +1,11 @@
+# emroute guide
+
+> A file-based, storage-agnostic TypeScript router with triple rendering (SPA, SSR HTML, SSR Markdown) and zero external dependencies.
+
+Every page on this site is available as clean Markdown under the `/md/` path.
+Start at the documentation index below and follow its links — each resolves to
+another Markdown page in the same `/md/` space.
+
+## Docs
+
+- [Documentation index](/md/): Markdown index linking to every guide page.

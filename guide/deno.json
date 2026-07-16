@@ -9,7 +9,8 @@
   },
   "tasks": {
     "dev": "deno run --config=deno.dev.json --allow-net --allow-read --allow-write --allow-env --allow-run server.ts",
-    "sync-bundle": "deno run --allow-read --allow-write scripts/sync-bundle.ts"
+    "sync-bundle": "deno run --allow-read --allow-write scripts/sync-bundle.ts",
+    "sitemap": "deno run --allow-read --allow-write scripts/generate-sitemap.ts"
   },
   "deploy": {
     "org": "emkodev",
@@ -19,4 +20,5 @@
     "lib": ["deno.ns", "esnext", "dom", "dom.iterable", "dom.asynciterable"]
   }
 }
+
 

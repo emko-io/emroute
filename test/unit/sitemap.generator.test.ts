@@ -868,3 +868,130 @@ test('sitemap - consistent whitespace and formatting', async () => {
   expect(priorityIdx > changefreqIdx).toEqual(true);
   expect(urlEndIdx > priorityIdx).toEqual(true);
 });
+
+// ============================================================================
+// Wildcard base (section landing pages)
+// ============================================================================
+
+describe('sitemap - wildcard base', () => {
+  test('wildcard base is emitted as a static URL', async () => {
+    // routes/setup/index.page.ts attaches to setup's wildcard child, so /setup
+    // is served by /setup/:rest* with an empty rest.
+    const manifest = createManifest([{ pattern: '/setup/:rest*' }]);
+    const xml = await generateSitemap(manifest, { baseUrl: BASE });
+
+    expect(xml).toContain(`<loc>${BASE}/html/setup</loc>`);
+  });
+
+  test('wildcard base is not double-listed when the node has its own files', async () => {
+    const manifest = createManifest([
+      { pattern: '/setup' },
+      { pattern: '/setup/:rest*' },
+    ]);
+    const xml = await generateSitemap(manifest, { baseUrl: BASE });
+
+    const occurrences = xml.split(`<loc>${BASE}/html/setup</loc>`).length - 1;
+    expect(occurrences).toEqual(1);
+  });
+
+  test('wildcard base coexists with static siblings', async () => {
+    const manifest = createManifest([
+      { pattern: '/setup/:rest*' },
+      { pattern: '/setup/bun' },
+    ]);
+    const xml = await generateSitemap(manifest, { baseUrl: BASE });
+
+    expect(xml).toContain(`<loc>${BASE}/html/setup</loc>`);
+    expect(xml).toContain(`<loc>${BASE}/html/setup/bun</loc>`);
+  });
+
+  test('wildcard base still excludes the unenumerated dynamic pattern', async () => {
+    const manifest = createManifest([{ pattern: '/setup/:rest*' }]);
+    const xml = await generateSitemap(manifest, { baseUrl: BASE });
+
+    expect(xml).not.toContain(':rest');
+    expect(xml.split('<url>').length - 1).toEqual(1);
+  });
+
+  test('root wildcard is not emitted — the trie does not match it for /', async () => {
+    // RouteTrie.match returns undefined for '/' unless the root node itself
+    // has files, so a root-level wildcard has no static base URL.
+    const manifest = createManifest([{ pattern: '/:rest*' }]);
+    const xml = await generateSitemap(manifest, { baseUrl: BASE });
+
+    expect(xml.includes('<url>')).toEqual(false);
+  });
+
+  test('redirect-only wildcard base is excluded', async () => {
+    const manifest = createManifest([{ pattern: '/setup/:rest*', type: 'redirect' }]);
+    const xml = await generateSitemap(manifest, { baseUrl: BASE });
+
+    expect(xml.includes('<url>')).toEqual(false);
+  });
+
+  test('wildcard base receives per-route options keyed by the bare pattern', async () => {
+    const manifest = createManifest([{ pattern: '/setup/:rest*' }]);
+    const xml = await generateSitemap(manifest, {
+      baseUrl: BASE,
+      routes: { '/setup': { priority: 0.8 } },
+    });
+
+    expect(xml).toContain('<priority>0.8</priority>');
+  });
+});
+
+// ============================================================================
+// Default basePath
+// ============================================================================
+
+describe('sitemap - default basePath', () => {
+  test('omitting basePath prefixes the SSR HTML base', async () => {
+    const manifest = createManifest([
+      { pattern: '/' },
+      { pattern: '/about' },
+      { pattern: '/docs/intro' },
+    ]);
+    const xml = await generateSitemap(manifest, { baseUrl: BASE });
+
+    expect(xml).toContain(`<loc>${BASE}/html/</loc>`);
+    expect(xml).toContain(`<loc>${BASE}/html/about</loc>`);
+    expect(xml).toContain(`<loc>${BASE}/html/docs/intro</loc>`);
+  });
+
+  test('default matches an explicit /html basePath', async () => {
+    const manifest = createManifest([
+      { pattern: '/' },
+      { pattern: '/about' },
+    ]);
+
+    const implicit = await generateSitemap(manifest, { baseUrl: BASE });
+    const explicit = await generateSitemap(manifest, { baseUrl: BASE, basePath: '/html' });
+
+    expect(implicit).toEqual(explicit);
+  });
+
+  test('default emits no bare paths, which redirect', async () => {
+    const manifest = createManifest([{ pattern: '/about' }]);
+    const xml = await generateSitemap(manifest, { baseUrl: BASE });
+
+    expect(xml).not.toContain(`<loc>${BASE}/about</loc>`);
+  });
+
+  test('empty basePath opts out for already-prefixed trees', async () => {
+    const manifest = createManifest([{ pattern: '/html/about' }]);
+    const xml = await generateSitemap(manifest, { baseUrl: BASE, basePath: '' });
+
+    expect(xml).toContain(`<loc>${BASE}/html/about</loc>`);
+  });
+
+  test('default applies to enumerated dynamic routes', async () => {
+    const manifest = createManifest([{ pattern: '/projects/:id' }]);
+    const xml = await generateSitemap(manifest, {
+      baseUrl: BASE,
+      enumerators: { '/projects/:id': () => Promise.resolve(['alpha', 'beta']) },
+    });
+
+    expect(xml).toContain(`<loc>${BASE}/html/projects/alpha</loc>`);
+    expect(xml).toContain(`<loc>${BASE}/html/projects/beta</loc>`);
+  });
+});

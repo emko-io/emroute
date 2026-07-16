@@ -20,8 +20,10 @@ import {
   ROUTES_MANIFEST_PATH,
   WIDGETS_MANIFEST_PATH,
 } from '../runtime/abstract.runtime.ts';
-export const DEFAULT_BASE_PATH = { html: '/html', md: '/md', app: '/app' };
-export type BasePath = Record<keyof typeof DEFAULT_BASE_PATH, string>;
+import { type BasePath, DEFAULT_BASE_PATH } from '../type/base-path.type.ts';
+
+export { DEFAULT_BASE_PATH };
+export type { BasePath };
 
 /** Context passed to the `shell` function in `Emroute.create()`. */
 export interface ShellContext {

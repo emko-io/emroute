@@ -11,13 +11,14 @@
  * Per sitemaps.org protocol:
  * - <loc> is required (full absolute URL)
  * - <lastmod>, <changefreq>, <priority> are optional
- * - URLs use route patterns as-is (patterns include basePath when present)
+ * - URLs are route patterns under `basePath`, which defaults to `/html`
  * - Max 50,000 URLs per sitemap file
  *
  * @see https://www.sitemaps.org/protocol.html
  */
 
 import { escapeHtml } from '../core/util/html.util.ts';
+import { DEFAULT_BASE_PATH } from '../core/type/base-path.type.ts';
 import type { RouteNode } from '../core/type/route-tree.type.ts';
 
 /** Valid changefreq values per sitemaps.org protocol. */
@@ -58,9 +59,11 @@ export interface SitemapOptions {
   enumerators?: Record<string, () => Promise<string[]>>;
 
   /**
-   * Base path to prepend to patterns when manifest contains bare patterns.
-   * When the manifest already has prefixed patterns (e.g. from generateManifestCode),
-   * leave this unset.
+   * Base path to prepend to route patterns. Defaults to the SSR HTML base
+   * (`/html`), the canonical crawlable view — bare paths redirect and `/app`
+   * serves an identical shell for every route, so neither belongs in a sitemap.
+   *
+   * Pass `''` when the tree already contains prefixed patterns.
    */
   basePath?: string;
 }
@@ -137,6 +140,16 @@ function collectPatterns(node: RouteNode, prefix: string, out: string[]): void {
   // This node has page files — it's a page route
   if (node.files && !node.redirect) {
     out.push(prefix || '/');
+  } else if (
+    prefix &&
+    node.wildcard?.child.files &&
+    !node.wildcard.child.redirect
+  ) {
+    // A wildcard also matches its own base with an empty rest, so the section
+    // landing page (routes/setup/index.page.ts → /setup) is a static URL.
+    // The root is excluded: RouteTrie.match does not fall back to a wildcard
+    // for '/'. Mirrors the empty-rest case in core/router/route.trie.ts.
+    out.push(prefix);
   }
 
   if (node.children) {
@@ -159,14 +172,14 @@ function collectPatterns(node: RouteNode, prefix: string, out: string[]): void {
  *
  * Static routes (no :param) are included directly.
  * Dynamic routes are included only if an enumerator is provided.
- * All URLs point to /html/ prefixed paths for SSR HTML rendering.
+ * URLs point to the SSR HTML view unless `basePath` overrides it.
  */
 export async function generateSitemap(
   routeTree: RouteNode,
   options: SitemapOptions,
 ): Promise<string> {
   const entries: SitemapEntry[] = [];
-  const bp = options.basePath ?? '';
+  const bp = options.basePath ?? DEFAULT_BASE_PATH.html;
 
   const patterns: string[] = [];
   collectPatterns(routeTree, '', patterns);

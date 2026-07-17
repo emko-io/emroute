@@ -37,6 +37,7 @@ const STATIC_SECTIONS: NavSection[] = [
       { label: 'Shadow DOM', href: 'shadow-dom' },
       { label: 'Styling', href: 'styling' },
       { label: 'Markdown Layout', href: 'markdown-layout' },
+      { label: 'Templates', href: 'templates' },
     ],
   },
   {
@@ -47,6 +48,7 @@ const STATIC_SECTIONS: NavSection[] = [
       { label: 'SPA Mode', href: 'spa-mode' },
       { label: 'Error Handling', href: 'error-handling' },
       { label: 'Browser JS', href: 'browser-js' },
+      { label: 'Sitemap', href: 'sitemap' },
       { label: 'Hono', href: 'hono' },
     ],
   },

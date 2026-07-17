@@ -1,5 +1,12 @@
 # SPA → PWA Architecture
 
+> **Status**: Merged modules, `createEmrouteApp`/`FetchRuntime` (`root` mode),
+> and the ServiceWorker offline runtime (`only` mode) all shipped in 1.7–1.9.
+> The "Implementation phases" section below is a historical design log kept
+> for context — read it as *how it was planned*, not as a description of
+> unbuilt work. Where the shipped design diverged from the plan (it did, for
+> `only` mode), the sections above note the actual result.
+
 ## Concept
 
 The server is always there — the question is where it runs.
@@ -34,7 +41,7 @@ The server is always there — the question is where it runs.
     [
       "`only`",
       "local (SW optional)",
-      "`createEmrouteApp` + UniversalBrowserRuntime",
+      "`createEmrouteApp` + FetchRuntime, same as `root`",
       "`/app/`"
     ]
   ]
@@ -50,6 +57,15 @@ Three base paths, three audiences:
 API glue (~20 lines). Same server, same trie, same SSR renderers. The
 Navigation API intercepts `/app/` link clicks, strips prefix, calls
 `htmlRouter.render()`, injects content into `<router-slot>`.
+
+**`only` mode's client-side code is identical to `root`'s** — `bootEmrouteApp()`
+always constructs a `FetchRuntime` and talks to the network, regardless of
+mode. There is no separate "offline runtime" the main thread switches to.
+Offline support in `only` mode comes entirely from an *optional* Service
+Worker registered by the consumer (`createEmrouteSW`, see "Phase 3" and
+"Phase 4" below) — it transparently intercepts the same `fetch()` calls at
+the network layer. The main thread never knows whether it's talking to a
+live server or a Service Worker serving from cache.
 
 ## Merged Modules
 
@@ -108,50 +124,67 @@ Proven in `spike/merge-module.spike.ts`:
 - `HashRouter` removed. Can be recovered from git.
 - `base.renderer.ts` removed. DOM-based rendering pipeline gone.
 - `root` mode: client runs `Emroute.create` + `FetchRuntime` locally.
-- `only` mode: client runs `Emroute.create` + `UniversalBrowserRuntime`.
+- `only` mode: client runs the same `FetchRuntime` as `root`; offline is
+  provided by an optional Service Worker running its own `Emroute.create` +
+  `SwRuntime` (Cache API + IndexedDB) — see below.
 - `none` and `leaf` modes: unaffected.
 - Bare path redirects: `/about` → `/app/about` (was `/html/about`) in root/only.
 
 ## Implementation phases
 
-### Phase 1: Merged module build step
+Historical design log. "Shipped" phases describe what actually exists today;
+"Planned, not built" phases were considered and abandoned or never started —
+don't rely on them.
 
-Extract `bundle()` and `transpile()` from Runtime. Create a build tool that:
+### Phase 1: Merged module build step — shipped (1.7)
+
+`bundle()`/`transpile()` extracted from Runtime into `buildClientBundles()`:
 1. Scans routes + widgets directories
-2. For each page/widget: compile `.ts` + inline companions → merged `.js`
-3. Write merged `.js` into runtime via `command()`
-4. Build SPA entry bundle (emroute.js, app.js)
+2. For each page/widget: compiles `.ts` + inlines companions → merged `.js`
+   (`export const __files = { html, md, css }`)
+3. Writes merged `.js` into runtime via `command()`
+4. Builds SPA entry bundles (`emroute.js`, `app.js`)
 
-Runtime interface simplifies: remove `bundle()`, `transpile()`.
+`Pipeline` reads `__files` off the loaded module first, falling back to
+separate companion reads when a module isn't pre-merged (dev mode).
 
-### Phase 2: FetchRuntime + createEmrouteApp (root mode)
+### Phase 2: FetchRuntime + createEmrouteApp (root mode) — shipped (1.7)
 
-Already spiked on `experimental/pwa-thin-client`:
 - `runtime/fetch.runtime.ts` — fetches from remote server
 - `src/renderer/spa/emroute.app.ts` — `EmrouteApp` + `createEmrouteApp`
 - Server serves shell at `/app/*`, redirects bare paths to `/app/`
 
-Remaining: wire `loadModule()` to load merged `.js` (no `.ts`), adapt
-`buildComponentContext` to read `__files` from loaded module.
+### Phase 3: Offline runtime (only mode) — shipped (1.9), different design than planned
 
-### Phase 3: UniversalBrowserRuntime (only mode)
+The original plan was a `UniversalBrowserRuntime` used directly by the main
+thread, composing online + offline reads with a `query()`-time freshness
+check. That's **not** what shipped. Instead:
 
-Composes online (FetchRuntime) + offline (IDB/Cache) runtimes:
-- `query()` → offline returns fast, online fires HEAD for freshness
-- `command()` → offline stores immediately, online syncs in background
-- `loadModule()` → import `.js` from IDB/Cache
-- `onStale(callback)` → user-approved re-render on stale content
+- The main thread's runtime is unchanged — still plain `FetchRuntime`, same
+  as `root` mode.
+- Offline reads/writes live entirely inside an optional Service Worker via
+  `createEmrouteSW()` (`@emkodev/emroute/sw`), which composes a `SwRuntime`
+  out of `CacheRuntime` (framework assets: JS bundles, CSS, import maps) and
+  `IdbRuntime` (user content: pages, widgets, manifests).
+- `SwRuntime.handle()` reads Cache first, falls back to IDB; writes
+  (`PUT`/`DELETE`) always go to IDB.
+- There is no freshness check and no `onStale` callback — reads are
+  cache/IDB-first with no online comparison. See Phase 5.
 
-### Phase 4: Service Worker shell (only mode, optional)
+### Phase 4: Service Worker shell (only mode, optional) — shipped (1.9)
 
-`sw.ts` — runs `Emroute.create` + `UniversalBrowserRuntime`:
-- `install`: populate offline storage from manifests
-- `fetch`: `handleRequest()` for navigation, offline storage for static
-- Same server code, same rendering, same widget resolution
+Consumer writes `sw.ts` calling `createEmrouteSW({ cacheName, precache, content })`:
+- `install`: fetches `precache` paths into Cache API, `content` paths into IDB
+- `fetch`: navigation requests go through `Emroute.handleRequest()` (same
+  server code, same rendering, same widget resolution) running inside the
+  worker against `SwRuntime`; static requests are served from `SwRuntime`
+  directly, network as last resort
+- `activate`: deletes old `emroute*`-prefixed caches, claims clients
 
-### Phase 5: Update strategy
+### Phase 5: Update strategy — planned, not built
 
-- Background freshness checks via online runtime
-- `onStale` callback → user notification → approved re-render
-- SW lifecycle for `sw.js` updates
-- Cache eviction for storage-constrained devices
+No part of this shipped. There is no background freshness check, no
+`onStale` callback, no user-facing "new content available" prompt, and no
+automatic cache eviction. Cache busting today is manual: bump `cacheName` in
+`createEmrouteSW()` options to force a clean install. Treat this as an open
+gap, not a documented API.

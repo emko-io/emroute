@@ -148,3 +148,9 @@ The trick respects emroute's three rendering contexts: `/html/*` gets the
 visual layout, `/md/*` stays semantically clean, and the SPA reuses the
 same `<mark-down>` elements after navigation. There's no second source of
 truth, no templating language — just one markdown file, one parse, and CSS.
+
+This divider technique is for splitting **one document into named regions**.
+For the opposite problem — **one small template filled many times** (cards
+in a list, table rows) — see [Templates](templates).
+
+Next: [Templates](templates)

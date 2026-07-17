@@ -70,6 +70,11 @@ When multiple routes could match a URL:
    `[id].page.ts`, not `index.page.md`
 3. **Flat file wins for exact path:** `/projects` matches `projects.page.ts`,
    not `projects/index.page.md`
+4. **File type precedence within the same route:** when a route has more
+   than one companion (`.ts`, `.html`, `.md`), `.page.ts` > `.page.html` >
+   `.page.md` — a `.page.ts` component always takes full control of
+   rendering over sibling `.html`/`.md` files at the same path. See
+   [Pages](pages) for the fallback chain when `.page.ts` is absent.
 
 ## Error handling files
 

@@ -85,6 +85,11 @@ behavior.
 - `PageComponent<TParams, TData>` — first generic is URL params, second is
   data shape
 - `getData()` runs first, its return value is passed to render methods as `data`
+- `getData()` must be side-effect free — read-only fetches, no mutations, no
+  logging with side effects. It runs on every SSR request *and* every SPA
+  navigation to the route, so it isn't called once per session — treat it as
+  idempotent. Mutations belong in a widget's `hydrate()` event listeners
+  (form submits, button clicks), not here — see [Widgets](widgets).
 - `renderMarkdown()` returns a markdown string — the source of truth
 - `renderHTML()` wraps the same markdown in `<mark-down>` (escape with
   `escapeHtml`) so the same content renders through your markdown renderer

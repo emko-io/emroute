@@ -301,6 +301,12 @@ Two entry points: initial load (SSR adoption) and client-side navigation.
 
 ## Hash Router Flow
 
+> **Removed.** `createHashRouter`/`HashRouter` shipped early, then were
+> deleted (CHANGELOG 1.6.6-beta.4) and can be recovered from git if
+> needed — see `architecture/spa-flow`. The flow below is a historical
+> design log kept for context, not a description of a currently
+> importable API.
+
 Lightweight client-side router for leaf-mode mini-apps. Routes defined
 inline by the consumer, not from the manifest. Coexists with the SPA
 router (which skips `hashChange` events).
@@ -508,6 +514,8 @@ all use `RouteTrie` with identical matching logic.
 - Navigation API cannot intercept hash routing — it treats hash changes as
   same-document anchor scrolling, not client-side navigation.
 
-If Navigation API is available, use the SPA HTML router. Hash router exists
-for cases where you explicitly don't want full-page navigation control:
-`leaf` mode mini-apps, embedded widgets, iframe-constrained contexts.
+The SPA HTML router (Navigation API) is what ships today. Hash router
+was the answer for cases where you explicitly don't want full-page
+navigation control — `leaf` mode mini-apps, embedded widgets,
+iframe-constrained contexts — before it was removed; recover it from git
+if that need resurfaces.

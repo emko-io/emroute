@@ -211,6 +211,40 @@ container queries (shipped in 1.11.0), `:has()`, `AbortSignal.timeout()`,
 
 [Read →](decisions/browser-api-adoption)
 
+<!--==chunk:card==-->
+
+## ADR-0021 · Full-slot replace by design
+
+Client-side navigation replaces the entire routed subtree, root through
+leaf — even unchanged layout levels. No partial re-render, no
+router-tracked DOM identity. Widgets survive via two existing
+mechanisms: internal state never reaches the router, and shell-level
+placement survives real route changes.
+
+[Read →](decisions/full-slot-replace)
+
+<!--==chunk:card==-->
+
+## ADR-0022 · Import map stays after `<router-slot>`
+
+The shell emits `<router-slot>` before the import map and app script, not
+after — so SSR content reaches the parser and paints before any script
+processing pauses it. Inline `<script type="module">` in page content
+can't use bare specifiers; widgets and custom elements are unaffected.
+
+[Read →](decisions/import-map-after-slot)
+
+<!--==chunk:card==-->
+
+## ADR-0023 · `anchor` attribute and `:target` highlighting
+
+Highlighting a widget is native browser behavior, not a JS API. An
+`anchor="foo"` attribute renders as `id="anchor-foo"`; navigating to
+`#anchor-foo` scrolls it into view and `:target` styles it — zero
+JavaScript, works in every SPA mode including `none`.
+
+[Read →](decisions/anchor-target-highlight)
+
 <!--==chunk:outro==-->
 
 Each decision links to its full record. The originals live in

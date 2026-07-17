@@ -5,6 +5,7 @@
     "jsr:@std/internal@^1.0.12": "1.0.12",
     "jsr:@std/path@^1.1.4": "1.1.4",
     "npm:@emkodev/emkoma@0.4": "0.4.4",
+    "npm:@emkodev/emroute@1.13.0": "1.13.0",
     "npm:esbuild@0.24": "0.24.2"
   },
   "jsr": {
@@ -27,6 +28,9 @@
   "npm": {
     "@emkodev/emkoma@0.4.4": {
       "integrity": "sha512-FfINCFtq16IHp8zU+qUxviaucA8/ZYOe1Nx3n9TmoFPZta8icywsAUbPjS/C7/O1vq6WdsR6VI3SV8e/rNp1EA=="
+    },
+    "@emkodev/emroute@1.13.0": {
+      "integrity": "sha512-MNBoojOUudZG9FELgcznnsB/DBWnVbGDqRff373ZbNeoEEHP5IT//zO5NFGcIoGX1weyNqJ7megqrgyiHLlKyg=="
     },
     "@esbuild/aix-ppc64@0.24.2": {
       "integrity": "sha512-thpVCb/rhxE/BnMLQ7GReQLLN8q9qbHmI55F4489/ByVg2aQaQ6kbcLb6FHkocZzQhxc4gx0sCk0tJkKBFzDhA==",
@@ -189,6 +193,7 @@
   "workspace": {
     "dependencies": [
       "npm:@emkodev/emkoma@0.4",
+      "npm:@emkodev/emroute@1.13.0",
       "npm:esbuild@0.24"
     ]
   }

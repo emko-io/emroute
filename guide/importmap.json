@@ -5,9 +5,9 @@
     "@emkodev/emroute/overlay": "/static/emroute.js",
     "@emkodev/emroute/server": "/static/emroute.js",
     "@emkodev/emroute/runtime/fetch": "/static/emroute.js",
-    "@emkodev/emkoma/render": "https://esm.sh/@emkodev/emkoma@0.4.0/render",
+    "@emkodev/emkoma/render": "https://esm.sh/@emkodev/emkoma@0.4.4/render",
     "@guide/": "/util/",
-    "preact": "https://esm.sh/preact@10.25.0",
-    "preact/hooks": "https://esm.sh/preact@10.25.0/hooks?deps=preact@10.25.0"
+    "preact": "https://esm.sh/preact@10.29.7",
+    "preact/hooks": "https://esm.sh/preact@10.29.7/hooks?deps=preact@10.29.7"
   }
 }

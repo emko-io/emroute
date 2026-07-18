@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.13.1] - 2026-07-18
+
+### Fixed
+
+- **`experimentalUseTemplate` slot matching is robust to formatter reflow, escaped
+  quotes, metacharacter names, and `$` in content**: the HTML slot regex
+  previously required a literal `</slot>` and literal `"`/`'` quotes. A formatter
+  reflowing `</slot></span>` to `</slot\n></span>` (valid HTML) broke
+  substitution — and worse, the non-greedy match then ran forward to the *next*
+  `</slot>`, silently deleting the markup in between and returning a 200 with
+  corrupted HTML. Slot matching now tolerates whitespace in the closing tag
+  (`</slot\s*>`), stops before any subsequent `<slot` so a broken close can never
+  consume a sibling slot's markup, and accepts entity-escaped quotes (`&quot;`,
+  `&#34;`, `&#39;`) for slots nested inside quoted attributes. Slot and template
+  names are regex-escaped, so a name containing a metacharacter matches literally
+  instead of mis-matching or throwing an invalid-`RegExp` error. Filled content is
+  inserted literally on both the HTML and Markdown paths, so a value like `$5.00`
+  is no longer mangled by `$`-replacement semantics.
+
 ## [1.13.0] - 2026-07-16
 
 ### Added

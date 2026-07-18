@@ -1152,3 +1152,75 @@ test('Component - subclasses can extend ComponentContext with custom properties'
 
   expect(markdown).toContain('Edit allowed');
 });
+
+// ============================================================================
+// experimentalUseTemplate() — slot-matching robustness (issue:
+// slot-regex-whitespace-fragile). Formatter reflow, entity-escaped quotes,
+// and regex-metacharacter names must not silently corrupt output.
+// ============================================================================
+
+test('experimentalUseTemplate - tolerates whitespace in a slot closing tag (formatter reflow)', () => {
+  const component = new TestComponent();
+  // Prettier can reflow `</slot></span>` to `</slot\n></span>` (valid HTML).
+  const html = '<template id="t"><span><slot name="a"></slot\n></span></template>';
+  const fill = component.experimentalUseTemplate(html, 't');
+
+  expect(fill({ a: 'X' })).toBe('<span>X</span>');
+});
+
+test('experimentalUseTemplate - a broken closing tag must not consume a later sibling slot', () => {
+  const component = new TestComponent();
+  // slot "x" has a reflowed close; filling x must NOT eat forward to slot "y"'s
+  // </slot> and delete the anchor markup in between.
+  const html =
+    '<template id="t"><span><slot name="x"></slot\n></span>' +
+    '<a href="/next"><slot name="y">Next</slot></a></template>';
+  const fill = component.experimentalUseTemplate(html, 't');
+
+  const result = fill({ x: 'X' });
+  // x filled, everything after it untouched (y still present, anchor intact).
+  expect(result).toBe('<span>X</span><a href="/next"><slot name="y">Next</slot></a>');
+  expect(result).toContain('<a href="/next">');
+});
+
+test('experimentalUseTemplate - treats slot name literally, not as a regex pattern', () => {
+  const component = new TestComponent();
+  // A name with a regex metacharacter must match literally (and never throw
+  // from an invalid RegExp).
+  const html = '<template id="t"><slot name="a+b"></slot></template>';
+  const fill = component.experimentalUseTemplate(html, 't');
+
+  expect(fill({ 'a+b': 'FILLED' })).toBe('FILLED');
+});
+
+test('experimentalUseTemplate - matches slots whose quotes are HTML-entity-escaped', () => {
+  const component = new TestComponent();
+  // A slot nested inside a double-quoted attribute is often escaped as &quot;.
+  const html = '<template id="t"><i data-x="<slot name=&quot;a&quot;></slot>"></i></template>';
+  const fill = component.experimentalUseTemplate(html, 't');
+
+  expect(fill({ a: 'V' })).toBe('<i data-x="V"></i>');
+});
+
+test('experimentalUseTemplate - default slot tolerates whitespace in its closing tag', () => {
+  const component = new TestComponent();
+  const html = '<template id="t"><article><slot></slot\n></article></template>';
+  const fill = component.experimentalUseTemplate(html, 't');
+
+  expect(fill({ default: '<p>Body</p>' })).toBe('<article><p>Body</p></article>');
+});
+
+test('experimentalUseTemplate - inserts $-containing content literally (HTML)', () => {
+  const component = new TestComponent();
+  const html = '<template id="t"><span><slot name="price"></slot></span></template>';
+  const fill = component.experimentalUseTemplate(html, 't');
+  // "$5.00" must not be interpreted as a replacement pattern ($5 → group 5).
+  expect(fill({ price: '$5.00' })).toBe('<span>$5.00</span>');
+});
+
+test('experimentalUseTemplate - inserts $-containing content literally (markdown)', () => {
+  const component = new TestComponent();
+  const md = '```template:row\n| slot:price |\n```\n';
+  const fill = component.experimentalUseTemplate(md, 'row');
+  expect(fill({ price: '$5.00' })).toBe('| $5.00 |\n');
+});

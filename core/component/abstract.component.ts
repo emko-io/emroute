@@ -11,6 +11,18 @@
 import type { ComponentContext } from '../type/component.type.ts';
 import { escapeHtml } from '../util/html.util.ts';
 
+/** Escape regex metacharacters so an arbitrary name/id is matched literally. */
+function escapeRegExp(literal: string): string {
+  return literal.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/**
+ * Quote delimiter for a slot/template name in HTML source: a literal `"`/`'`,
+ * or its HTML-entity escape (`&quot;`/`&#34;`/`&#39;`) when the tag sits inside
+ * an already-quoted attribute value.
+ */
+const QUOTE = `(?:["']|&quot;|&#34;|&#39;)`;
+
 export abstract class Component<
   TParams = unknown,
   TData = unknown,
@@ -123,7 +135,7 @@ export abstract class Component<
 
     // Markdown path: ```template:id ... ```
     const mdPattern = new RegExp(
-      '```template:' + id + '\\n([\\s\\S]*?)```',
+      '```template:' + escapeRegExp(id) + '\\n([\\s\\S]*?)```',
     );
     const mdMatch = source.match(mdPattern);
     if (mdMatch) {
@@ -133,7 +145,9 @@ export abstract class Component<
         if (!slots) return skeleton;
         let result = skeleton;
         for (const [name, content] of Object.entries(slots)) {
-          result = result.replaceAll(`slot:${name}`, content);
+          // Function replacement so `$` sequences in content are inserted
+          // literally (a plain string replacement treats `$&`, `$1`, … special).
+          result = result.replaceAll(`slot:${name}`, () => content);
         }
         return result;
       };
@@ -141,7 +155,7 @@ export abstract class Component<
 
     // HTML path: <template id="...">...</template>
     const htmlPattern = new RegExp(
-      `<template\\s+id=["']${id}["'][^>]*>([\\s\\S]*?)</template>`,
+      `<template\\s+id=${QUOTE}${escapeRegExp(id)}${QUOTE}[^>]*>([\\s\\S]*?)</template>`,
     );
     const htmlMatch = source.match(htmlPattern);
     if (!htmlMatch) {
@@ -160,14 +174,24 @@ export abstract class Component<
 
       for (const [name, content] of Object.entries(slots)) {
         if (name === 'default') continue;
+        // Tolerant of formatter reflow (whitespace before `>` in the closing
+        // tag) and entity-escaped quotes; the content match stops before any
+        // subsequent `<slot`, so a broken close can never consume a later
+        // sibling slot's markup (slots are never nested here).
         result = result.replaceAll(
-          new RegExp(`<slot\\s+name=["']${name}["'][^>]*>[\\s\\S]*?</slot>`, 'g'),
-          content,
+          new RegExp(
+            `<slot\\s+name=${QUOTE}${escapeRegExp(name)}${QUOTE}[^>]*>(?:(?!<slot)[\\s\\S])*?</slot\\s*>`,
+            'g',
+          ),
+          () => content,
         );
       }
 
       if ('default' in slots) {
-        result = result.replaceAll(/<slot\s*>[\s\S]*?<\/slot>/g, slots['default']!);
+        result = result.replaceAll(
+          /<slot\s*>(?:(?!<slot)[\s\S])*?<\/slot\s*>/g,
+          () => slots['default']!,
+        );
       }
 
       return result;

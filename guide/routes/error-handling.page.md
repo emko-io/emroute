@@ -57,13 +57,13 @@ routes/
     [id].page.ts           →  /projects/:id
     [id]/
       tasks.page.ts        →  /projects/:id/tasks
-    [id].error.ts          →  catches errors for /projects/*
+    index.error.ts         →  catches errors for /projects/*
 ```
 
 The boundary file exports a `PageComponent`:
 
-```ts filepath=routes/projects/[id].error.ts
-// routes/projects/[id].error.ts
+```ts filepath=routes/projects/index.error.ts
+// routes/projects/index.error.ts
 import { PageComponent, escapeHtml } from '@emkodev/emroute';
 
 class ProjectErrorBoundary extends PageComponent {
@@ -81,14 +81,66 @@ class ProjectErrorBoundary extends PageComponent {
 export default new ProjectErrorBoundary();
 ```
 
-**Pattern matching:** the file path determines the scope. `[id].error.ts` inside
-`projects/` produces the pattern `/projects`. Any error thrown while rendering a
-route that starts with `/projects` (or `/projects/...`) is caught by this
-boundary. When multiple boundaries match, the most specific one (longest pattern)
-wins.
+**Pattern matching:** the file's *directory* determines the scope — an
+`.error.ts` file sitting in `projects/` produces the pattern `/projects`. Any
+error thrown while rendering a route that starts with `/projects` (or
+`/projects/...`) is caught by this boundary. When multiple boundaries match,
+the most specific one (longest pattern) wins.
+
+**The name before `.error.ts` is ignored.** Only the directory it lives in
+matters — `index.error.ts`, `foo.error.ts`, and `[id].error.ts` all behave
+*identically* in the same directory. Name it `index.error.ts` by convention
+(matching the root handler in Layer 3 below); naming it after a route segment,
+like `[id].error.ts`, reads as if it scopes specifically to that segment, but
+it doesn't — it scopes to the whole directory the same as any other name
+would.
 
 Error boundaries are `.ts` only — they are components with rendering logic, not
 static content files.
+
+**Boundaries never see the error that triggered them.** The component's
+`getData()` is called with an empty `params: {}` and a blank `context` (no
+URL, no route params) — there's no `error` field anywhere in `DataArgs` or
+`RenderArgs`. Verified live: two pages under the same boundary, one throwing
+`new Error('...')` and the other `new TypeError('a completely different
+message')`, render **byte-identical** boundary output. A single `.error.ts`
+cannot branch on what actually went wrong — it's a generic "something broke
+here" page, not a dispatcher. If you need different UI for different failure
+*kinds* (not unexpected bugs), that's what [status pages](#status-pages-http-status-codes)
+are for below: throw a `Response` with a specific status and give each status
+its own page.
+
+### Caveat: a flat leaf page shares its boundary with its same-named directory
+
+A flat page file and a directory of the same name resolve to the same
+internal route node — this is also what makes the
+[`context.isLeaf` layout pattern](nesting#leaf-vs-layout-contextisleaf) work
+(`docs.page.ts` doubles as the layout for everything under `docs/`). The same
+sharing applies to `[id].page.ts` next to a `[id]/` directory, and to plain
+static names — it isn't specific to brackets.
+
+The problem: `errorBoundary` has no leaf/non-leaf split the way `getData` and
+`renderHTML` do via `context.isLeaf`. It's one value per node, full stop. So
+an `index.error.ts` meant only for the *nested* siblings also catches errors
+from the flat leaf itself:
+
+```
+routes/
+  accounts/
+    [id].page.ts            →  /accounts/:id           (detail view)
+    [id]/
+      edit.page.ts           →  /accounts/:id/edit       (mutation)
+      delete.page.ts          →  /accounts/:id/delete     (mutation)
+      index.error.ts          →  intended for edit/delete only
+```
+
+Verified live: an uncaught exception on `/accounts/:id` (the flat detail
+view — nothing nested involved) is caught by `[id]/index.error.ts`, the
+boundary meant for `edit`/`delete`. There is currently no way to give
+`[id].page.ts` an error boundary distinct from its nested siblings; they're
+forced to share. If this matters for your route, the only workaround is a
+uniquely-named directory (which changes the URL) — there's no manifest-level
+fix today.
 
 ## Layer 3 — Root Error Handler (global fallback)
 
@@ -99,7 +151,7 @@ boundary:
 routes/
   index.error.ts           →  catches all unhandled errors
   projects/
-    [id].error.ts          →  catches /projects/* errors first
+    index.error.ts         →  catches /projects/* errors first
 ```
 
 ```ts filepath=routes/index.error.ts
@@ -121,8 +173,17 @@ class RootError extends PageComponent {
 export default new RootError();
 ```
 
-If even the root error handler throws, the router falls back to a minimal inline
-message: `<h1>Error</h1><p>{escaped message}</p>`.
+If even the root error handler throws (or no root handler exists at all),
+the router falls back to a minimal inline message — verified live:
+
+```html
+<h1>Error</h1>
+<p>Path: /the/failing/path</p>
+<p>{escaped message of the ORIGINAL error, not the boundary's own failure}</p>
+```
+
+This is the only place the raw exception message reaches the response body —
+every layer above it renders static, author-written content instead.
 
 ## Status Pages (HTTP status codes)
 
@@ -153,7 +214,12 @@ override async getData({ params }: this['DataArgs']) {
 ```
 
 If no status page is defined for that code, the router renders a built-in
-fallback with the status message.
+fallback with the status message — but only for codes it recognizes
+(`401`, `403`, `404`, `500`). Verified live: throwing `new Response(null, {
+status: 503 })` with no `503.page.*` defined falls back to a generic `<h1>Error</h1>`
+heading, not "Service Unavailable" or the number `503` — only the HTTP status
+*code* on the response is preserved, not a human-readable label. Define a
+status page for any code where a specific message actually matters.
 
 ## Resolution Order
 
@@ -166,7 +232,7 @@ Widgets:
 Pages:
 1. Scoped error boundary          →  replaces page content for that URL prefix
 2. Root error handler             →  replaces page content globally
-3. Built-in inline fallback       →  <h1>Error</h1><p>{message}</p>
+3. Built-in inline fallback       →  <h1>Error</h1><p>Path: ...</p><p>{message}</p>
 ```
 
 For HTTP status conditions (thrown `Response` objects):

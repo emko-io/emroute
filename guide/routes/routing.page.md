@@ -84,7 +84,8 @@ Special file types for error scenarios:
 routes/
   index.error.ts           →  Root error handler (catches everything)
   projects/
-    [id].error.ts          →  Error boundary for /projects/:id/*
+    index.error.ts         →  Error boundary for /projects/* (the name before
+                               `.error.ts` is ignored — only its directory matters)
   404.page.html            →  Custom "Not Found" page
   401.page.ts              →  Custom "Unauthorized" page
 ```

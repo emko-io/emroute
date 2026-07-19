@@ -117,17 +117,14 @@
   },
   "devDependencies": {
     "@emkodev/emkoma": "^0.3.3",
-    "@eslint/js": "^10.0.1",
     "@types/bun": "^1.3.9",
-    "eslint": "^10.0.2",
     "playwright": "^1.58.2",
-    "typescript": "^5.9.3",
-    "typescript-eslint": "^8.56.1"
+    "typescript": "^7.0.2"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json && bun scripts/bundle-browser.ts",
     "prepublishOnly": "bun run build",
-    "check": "bun x tsc --noEmit",
+    "check": "tsc --noEmit",
     "test": "bun test test/unit",
     "test:unit": "bun test test/unit",
     "test:integration": "bun test test/integration",
@@ -136,7 +133,8 @@
     "test:browser:leaf": "bun test test/browser/leaf",
     "test:browser:root": "bun test test/browser/root",
     "test:browser:only": "bun test test/browser/only",
-    "lint": "eslint .",
-    "dev": "echo 'Use a custom server.ts — see https://emroute.emko.dev/html/setup'"
+    "dev": "echo 'Use a custom server.ts \u2014 see https://emroute.emko.dev/html/setup'",
+    "fmt": "biome format --write .",
+    "fmt:check": "biome format ."
   }
 }

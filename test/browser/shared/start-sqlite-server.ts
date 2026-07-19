@@ -7,18 +7,18 @@
  * Usage: bun test/browser/shared/start-sqlite-server.ts
  */
 
-import { BunSqliteRuntime } from '../../../runtime/bun/sqlite/bun-sqlite.runtime.ts';
-import { buildClientBundles } from '../../../server/build.util.ts';
-import { Emroute } from '../../../server/emroute.server.ts';
+import { BunSqliteRuntime } from "../../../runtime/bun/sqlite/bun-sqlite.runtime.ts";
+import { buildClientBundles } from "../../../server/build.util.ts";
+import { Emroute } from "../../../server/emroute.server.ts";
 
 const port = Number(process.env.TEST_PORT ?? 4102);
-const spaMode = (process.env.SPA_MODE ?? 'root') as 'none' | 'root';
+const spaMode = (process.env.SPA_MODE ?? "root") as "none" | "root";
 
-const runtime = new BunSqliteRuntime(':memory:', { routesDir: '/routes' });
+const runtime = new BunSqliteRuntime(":memory:", { routesDir: "/routes" });
 
 // ── Seed routes ──────────────────────────────────────────────────────
 
-await runtime.command('/routes/index.page.ts', {
+await runtime.command("/routes/index.page.ts", {
   body: `export default {
   getData() {
     return {
@@ -46,7 +46,7 @@ await runtime.command('/routes/index.page.ts', {
 };`,
 });
 
-await runtime.command('/routes/about.page.md', {
+await runtime.command("/routes/about.page.md", {
   body: `# About
 
 This is a markdown page stored in SQLite.
@@ -55,7 +55,7 @@ No files on disk. The runtime reads from a database table.
 `,
 });
 
-await runtime.command('/routes/blog.page.ts', {
+await runtime.command("/routes/blog.page.ts", {
   body: `export default {
   getData() {
     const posts = [
@@ -76,7 +76,7 @@ await runtime.command('/routes/blog.page.ts', {
 };`,
 });
 
-await runtime.command('/routes/new.page.html', {
+await runtime.command("/routes/new.page.html", {
   body: `<h1>Create a Page</h1>
 <form method="POST" action="/api/pages">
   <label>Slug <input name="slug" required placeholder="my-page"></label><br>
@@ -95,7 +95,7 @@ await runtime.command('/routes/new.page.html', {
 
 // ── Build ────────────────────────────────────────────────────────────
 
-if (spaMode !== 'none') {
+if (spaMode !== "none") {
   await buildClientBundles({
     runtime,
     root: import.meta.dirname!,
@@ -119,31 +119,31 @@ Bun.serve({
     const url = new URL(req.url);
 
     // POST /api/pages — create a new page in SQLite
-    if (req.method === 'POST' && url.pathname === '/api/pages') {
+    if (req.method === "POST" && url.pathname === "/api/pages") {
       const form = await req.formData();
-      const slug = (form.get('slug') as string)?.trim();
-      const type = (form.get('type') as string) ?? 'md';
-      const content = (form.get('content') as string) ?? '';
+      const slug = (form.get("slug") as string)?.trim();
+      const type = (form.get("type") as string) ?? "md";
+      const content = (form.get("content") as string) ?? "";
 
       if (!slug) {
-        return new Response('Slug is required', { status: 400 });
+        return new Response("Slug is required", { status: 400 });
       }
 
-      const ext = type === 'html' ? 'page.html' : 'page.md';
+      const ext = type === "html" ? "page.html" : "page.md";
       const path = `/routes/${slug}.${ext}`;
       await runtime.command(path, { body: content });
 
       // Rebuild server to pick up new route
       await rebuildServer();
 
-      const base = spaMode === 'root' ? '/app' : '/html';
+      const base = spaMode === "root" ? "/app" : "/html";
       return Response.redirect(new URL(`${base}/${slug}`, url.origin), 303);
     }
 
-    return await emroute.handleRequest(req) ?? new Response('Not Found', { status: 404 });
+    return (await emroute.handleRequest(req)) ?? new Response("Not Found", { status: 404 });
   },
 });
 
 console.log(`\nSQLite runtime server ready on http://localhost:${port}`);
 console.log(`SPA mode: ${spaMode}`);
-console.log('All content served from :memory: — zero filesystem.\n');
+console.log("All content served from :memory: — zero filesystem.\n");

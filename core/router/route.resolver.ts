@@ -7,7 +7,7 @@
  * Implementations: RouteTrie (in-memory trie from RouteNode tree).
  */
 
-import type { RouteNode } from '../type/route-tree.type.ts';
+import type { RouteNode } from "../type/route-tree.type.ts";
 
 /** Result of matching a URL pathname against the route tree. */
 export interface ResolvedRoute {

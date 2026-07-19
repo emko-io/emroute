@@ -8,12 +8,12 @@
  * - SPA → Hydrated custom elements
  */
 
-import type { ComponentContext } from '../type/component.type.ts';
-import { escapeHtml } from '../util/html.util.ts';
+import type { ComponentContext } from "../type/component.type.ts";
+import { escapeHtml } from "../util/html.util.ts";
 
 /** Escape regex metacharacters so an arbitrary name/id is matched literally. */
 function escapeRegExp(literal: string): string {
-  return literal.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return literal.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 /**
@@ -55,10 +55,12 @@ export abstract class Component<
    */
   readonly exposeSsrData?: boolean;
 
-  getData(_args: this['DataArgs']): Promise<TData | null> { return Promise.resolve(null); }
-  abstract renderMarkdown(args: this['RenderArgs']): string;
+  getData(_args: this["DataArgs"]): Promise<TData | null> {
+    return Promise.resolve(null);
+  }
+  abstract renderMarkdown(args: this["RenderArgs"]): string;
 
-  renderHTML(args: this['RenderArgs']): string {
+  renderHTML(args: this["RenderArgs"]): string {
     if (args.data === null) {
       return `<div data-component="${this.name}">Loading...</div>`;
     }
@@ -70,7 +72,7 @@ export abstract class Component<
     return `<div data-component="${this.name}" data-markdown>${escapeHtml(markdown)}</div>`;
   }
 
-  hydrate?(args: this['RenderArgs']): void;
+  hydrate?(args: this["RenderArgs"]): void;
   destroy?(): void;
   validateParams?(params: TParams): string | undefined;
 
@@ -101,7 +103,10 @@ export abstract class Component<
    */
   experimentalUseTemplate(source: string, id: string): (slots?: Record<string, string>) => string;
   experimentalUseTemplate(id: string): (slots?: Record<string, string>) => DocumentFragment;
-  experimentalUseTemplate(sourceOrId: string, id?: string): (slots?: Record<string, string>) => string | DocumentFragment {
+  experimentalUseTemplate(
+    sourceOrId: string,
+    id?: string,
+  ): (slots?: Record<string, string>) => string | DocumentFragment {
     // DOM path: single arg = template id, find in shadow DOM
     if (id === undefined) {
       const templateId = sourceOrId;
@@ -110,7 +115,7 @@ export abstract class Component<
       if (!template) {
         throw new Error(
           `[${this.name}] Template "#${templateId}" not found in shadow DOM. ` +
-          'Ensure the <template> element exists in the companion HTML.',
+            "Ensure the <template> element exists in the companion HTML.",
         );
       }
 
@@ -119,10 +124,10 @@ export abstract class Component<
         if (!slots) return clone;
 
         for (const [name, content] of Object.entries(slots)) {
-          const selector = name === 'default' ? 'slot:not([name])' : `slot[name="${name}"]`;
+          const selector = name === "default" ? "slot:not([name])" : `slot[name="${name}"]`;
           const slot = clone.querySelector(selector);
           if (!slot) continue;
-          const temp = document.createElement('template');
+          const temp = document.createElement("template");
           temp.innerHTML = content;
           slot.replaceWith(temp.content);
         }
@@ -134,9 +139,7 @@ export abstract class Component<
     const source = sourceOrId;
 
     // Markdown path: ```template:id ... ```
-    const mdPattern = new RegExp(
-      '```template:' + escapeRegExp(id) + '\\n([\\s\\S]*?)```',
-    );
+    const mdPattern = new RegExp("```template:" + escapeRegExp(id) + "\\n([\\s\\S]*?)```");
     const mdMatch = source.match(mdPattern);
     if (mdMatch) {
       const skeleton = mdMatch[1]!;
@@ -161,7 +164,11 @@ export abstract class Component<
     if (!htmlMatch) {
       throw new Error(
         `[${this.name}] Template "${id}" not found in source. ` +
-        'Expected <template id="' + id + '"> in HTML or ```template:' + id + ' in markdown.',
+          'Expected <template id="' +
+          id +
+          '"> in HTML or ```template:' +
+          id +
+          " in markdown.",
       );
     }
 
@@ -173,7 +180,7 @@ export abstract class Component<
       let result = skeleton;
 
       for (const [name, content] of Object.entries(slots)) {
-        if (name === 'default') continue;
+        if (name === "default") continue;
         // Tolerant of formatter reflow (whitespace before `>` in the closing
         // tag) and entity-escaped quotes; the content match stops before any
         // subsequent `<slot`, so a broken close can never consume a later
@@ -181,16 +188,16 @@ export abstract class Component<
         result = result.replaceAll(
           new RegExp(
             `<slot\\s+name=${QUOTE}${escapeRegExp(name)}${QUOTE}[^>]*>(?:(?!<slot)[\\s\\S])*?</slot\\s*>`,
-            'g',
+            "g",
           ),
           () => content,
         );
       }
 
-      if ('default' in slots) {
+      if ("default" in slots) {
         result = result.replaceAll(
           /<slot\s*>(?:(?!<slot)[\s\S])*?<\/slot\s*>/g,
-          () => slots['default']!,
+          () => slots["default"]!,
         );
       }
 

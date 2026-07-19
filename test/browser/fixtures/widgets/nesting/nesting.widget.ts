@@ -10,25 +10,25 @@
  * - Per-render memoization (greeting module loaded once, not twice)
  */
 
-import { WidgetComponent } from '@emkodev/emroute';
+import { WidgetComponent } from "@emkodev/emroute";
 
 class NestingWidget extends WidgetComponent<Record<string, unknown>, { label: string }> {
-  override readonly name = 'nesting';
+  override readonly name = "nesting";
 
   override getData() {
-    return Promise.resolve({ label: 'Wrapper' });
+    return Promise.resolve({ label: "Wrapper" });
   }
 
-  override renderHTML({ data }: this['RenderArgs']) {
-    if (!data) return '<p>Loading...</p>';
+  override renderHTML({ data }: this["RenderArgs"]) {
+    if (!data) return "<p>Loading...</p>";
     return `<div class="nesting-widget">
   <p>${data.label}</p>
   <widget-greeting name="Nested"></widget-greeting>
 </div>`;
   }
 
-  override renderMarkdown({ data }: this['RenderArgs']) {
-    if (!data) return '';
+  override renderMarkdown({ data }: this["RenderArgs"]) {
+    if (!data) return "";
     return `${data.label}:\n\n\`\`\`widget:greeting\n{"name": "Nested"}\n\`\`\``;
   }
 }

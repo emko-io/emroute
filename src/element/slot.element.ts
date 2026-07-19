@@ -22,7 +22,7 @@
  * ```
  */
 
-import { HTMLElementBase } from '../util/html.util.ts';
+import { HTMLElementBase } from "../util/html.util.ts";
 
 /**
  * Router slot web component.

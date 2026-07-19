@@ -1,7 +1,7 @@
-import { PageComponent } from '@emkodev/emroute';
+import { PageComponent } from "@emkodev/emroute";
 
 class LvlOneTsPage extends PageComponent {
-  override readonly name = 'lvl-one-ts';
+  override readonly name = "lvl-one-ts";
 }
 
 export default new LvlOneTsPage();

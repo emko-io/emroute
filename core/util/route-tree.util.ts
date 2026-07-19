@@ -4,7 +4,7 @@
  * Pure functions for building a RouteNode tree from filesystem paths.
  */
 
-import type { RouteNode } from '../type/route-tree.type.ts';
+import type { RouteNode } from "../type/route-tree.type.ts";
 
 /**
  * Resolve the target node for a page or redirect file based on its name.
@@ -15,13 +15,13 @@ import type { RouteNode } from '../type/route-tree.type.ts';
  * - anything else → static child
  */
 export function resolveTargetNode(node: RouteNode, name: string, isRoot: boolean): RouteNode {
-  if (name === 'index') {
+  if (name === "index") {
     if (isRoot) return node;
-    node.wildcard ??= { param: 'rest', child: {} };
+    node.wildcard ??= { param: "rest", child: {} };
     return node.wildcard.child;
   }
 
-  if (name.startsWith('[') && name.endsWith(']')) {
+  if (name.startsWith("[") && name.endsWith("]")) {
     const param = name.slice(1, -1);
     node.dynamic ??= { param, child: {} };
     return node.dynamic.child;

@@ -5,17 +5,17 @@
  * Generates Markdown strings for LLM consumption, text clients, curl.
  */
 
-import type { RouteConfig, RouteInfo } from '../type/route.type.ts';
-import type { ComponentContext } from '../type/component.type.ts';
-import type { PageComponent } from '../component/page.component.ts';
-import type { Pipeline } from '../pipeline/pipeline.ts';
-import { DEFAULT_ROOT_ROUTE } from '../pipeline/pipeline.ts';
-import { STATUS_MESSAGES } from '../util/html.util.ts';
-import { resolveRecursively } from '../util/widget-resolve.util.ts';
-import { parseWidgetBlocks, replaceWidgetBlocks } from '../widget/widget.parser.ts';
-import { SsrRenderer, type SsrRendererOptions } from './ssr.renderer.ts';
+import type { RouteConfig, RouteInfo } from "../type/route.type.ts";
+import type { ComponentContext } from "../type/component.type.ts";
+import type { PageComponent } from "../component/page.component.ts";
+import type { Pipeline } from "../pipeline/pipeline.ts";
+import { DEFAULT_ROOT_ROUTE } from "../pipeline/pipeline.ts";
+import { STATUS_MESSAGES } from "../util/html.util.ts";
+import { resolveRecursively } from "../util/widget-resolve.util.ts";
+import { parseWidgetBlocks, replaceWidgetBlocks } from "../widget/widget.parser.ts";
+import { SsrRenderer, type SsrRendererOptions } from "./ssr.renderer.ts";
 
-const BARE_SLOT_BLOCK = '```router-slot\n```';
+const BARE_SLOT_BLOCK = "```router-slot\n```";
 
 function routerSlotBlock(pattern: string): string {
   return `\`\`\`router-slot\n{"pattern":"${pattern}"}\n\`\`\``;
@@ -24,7 +24,7 @@ function routerSlotBlock(pattern: string): string {
 export type SsrMdRendererOptions = SsrRendererOptions;
 
 export class SsrMdRenderer extends SsrRenderer {
-  protected override readonly label = 'SSR MD';
+  protected override readonly label = "SSR MD";
 
   constructor(pipeline: Pipeline, options: SsrMdRendererOptions = {}) {
     super(pipeline, options);
@@ -35,9 +35,7 @@ export class SsrMdRenderer extends SsrRenderer {
   }
 
   protected override stripSlots(result: string): string {
-    return result
-      .replace(/```router-slot\n(?:\{[^}]*\}\n)?```/g, '')
-      .trim();
+    return result.replace(/```router-slot\n(?:\{[^}]*\}\n)?```/g, "").trim();
   }
 
   protected override async renderRouteContent(
@@ -50,7 +48,12 @@ export class SsrMdRenderer extends SsrRenderer {
       return { content: routerSlotBlock(route.pattern) };
     }
 
-    const { content: rawContent, title } = await this.loadRouteContent(routeInfo, route, isLeaf, signal);
+    const { content: rawContent, title } = await this.loadRouteContent(
+      routeInfo,
+      route,
+      isLeaf,
+      signal,
+    );
     let content = rawContent;
 
     // Attribute bare router-slot blocks with this route's pattern
@@ -64,7 +67,7 @@ export class SsrMdRenderer extends SsrRenderer {
 
   protected override renderContent(
     component: PageComponent,
-    args: PageComponent['RenderArgs'],
+    args: PageComponent["RenderArgs"],
   ): string {
     return component.renderMarkdown(args);
   }
@@ -74,27 +77,27 @@ export class SsrMdRenderer extends SsrRenderer {
   }
 
   protected override renderStatusPage(status: number, url: URL): string {
-    return `# ${STATUS_MESSAGES[status] ?? 'Error'}\n\nPath: \`${url.pathname}\``;
+    return `# ${STATUS_MESSAGES[status] ?? "Error"}\n\nPath: \`${url.pathname}\``;
   }
 
   protected override renderErrorPage(_error: unknown, url: URL): string {
     return `# Internal Server Error\n\nPath: \`${url.pathname}\``;
   }
 
-  private resolveWidgets(
-    content: string,
-    routeInfo: RouteInfo,
-  ): Promise<string> {
+  private resolveWidgets(content: string, routeInfo: RouteInfo): Promise<string> {
     const widgetCache = new Map<string, ReturnType<typeof this.pipeline.loadWidgetModule>>();
     const loadWidget = (name: string) => {
       if (!widgetCache.has(name)) {
-        widgetCache.set(name, this.pipeline.loadWidgetModule(name).catch((e) => {
-          this.logger.error(
-            `[${this.label}] Failed to load widget "${name}"`,
-            e instanceof Error ? e : undefined,
-          );
-          return undefined;
-        }));
+        widgetCache.set(
+          name,
+          this.pipeline.loadWidgetModule(name).catch((e) => {
+            this.logger.error(
+              `[${this.label}] Failed to load widget "${name}"`,
+              e instanceof Error ? e : undefined,
+            );
+            return undefined;
+          }),
+        );
       }
       return widgetCache.get(name)!;
     };

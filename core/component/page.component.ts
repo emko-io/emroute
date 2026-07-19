@@ -9,29 +9,27 @@
  * - getData: no-op (returns null)
  */
 
-import { Component } from './abstract.component.ts';
-import type { ComponentContext } from '../type/component.type.ts';
-import { escapeHtml } from '../util/html.util.ts';
+import { Component } from "./abstract.component.ts";
+import type { ComponentContext } from "../type/component.type.ts";
+import { escapeHtml } from "../util/html.util.ts";
 
 export class PageComponent<
   TParams extends Record<string, string> = Record<string, string>,
   TData = unknown,
   TContext extends ComponentContext = ComponentContext,
 > extends Component<TParams, TData, TContext> {
-  override readonly name: string = 'page';
+  override readonly name: string = "page";
   readonly pattern?: string;
 
-  override renderHTML(
-    args: this['RenderArgs'],
-  ): string {
+  override renderHTML(args: this["RenderArgs"]): string {
     const files = args.context.files;
-    const style = files?.css ? `<style>${files.css}</style>\n` : '';
+    const style = files?.css ? `<style>${files.css}</style>\n` : "";
 
     if (files?.html) {
       let html = style + files.html;
-      if (files.md && html.includes('<mark-down></mark-down>')) {
+      if (files.md && html.includes("<mark-down></mark-down>")) {
         html = html.replace(
-          '<mark-down></mark-down>',
+          "<mark-down></mark-down>",
           `<mark-down>${escapeHtml(files.md)}</mark-down>`,
         );
       }
@@ -39,29 +37,25 @@ export class PageComponent<
     }
 
     if (files?.md) {
-      const hasSlot = files.md.includes('```router-slot');
-      const slot = args.context.isLeaf || hasSlot ? '' : '\n<router-slot></router-slot>';
+      const hasSlot = files.md.includes("```router-slot");
+      const slot = args.context.isLeaf || hasSlot ? "" : "\n<router-slot></router-slot>";
       return `${style}<mark-down>${escapeHtml(files.md)}</mark-down>${slot}`;
     }
 
-    return args.context.isLeaf ? '' : '<router-slot></router-slot>';
+    return args.context.isLeaf ? "" : "<router-slot></router-slot>";
   }
 
-  override renderMarkdown(
-    args: this['RenderArgs'],
-  ): string {
+  override renderMarkdown(args: this["RenderArgs"]): string {
     const files = args.context.files;
 
     if (files?.md) {
       return files.md;
     }
 
-    return args.context.isLeaf ? '' : '```router-slot\n```';
+    return args.context.isLeaf ? "" : "```router-slot\n```";
   }
 
-  getTitle(
-    _args: this['RenderArgs'],
-  ): string | undefined {
+  getTitle(_args: this["RenderArgs"]): string | undefined {
     return undefined;
   }
 }

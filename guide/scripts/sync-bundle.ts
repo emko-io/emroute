@@ -6,17 +6,17 @@
  * Run after rebuilding the framework: `deno task sync-bundle`
  */
 
-import { copyFile, stat } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
+import { copyFile, stat } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
 
 const here = import.meta.dirname!;
-const src = resolve(here, '..', '..', 'dist', 'emroute.js');
-const dst = resolve(here, '..', 'static', 'emroute.js');
+const src = resolve(here, "..", "..", "dist", "emroute.js");
+const dst = resolve(here, "..", "static", "emroute.js");
 
 const info = await stat(src).catch(() => null);
 if (!info) {
   console.error(`Source not found: ${src}`);
-  console.error('Did you run the framework build (bun run build) first?');
+  console.error("Did you run the framework build (bun run build) first?");
   Deno.exit(1);
 }
 

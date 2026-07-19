@@ -9,21 +9,21 @@
  * to exercise the "remote file" code path in RouteCore.loadWidgetFiles.
  */
 
-import { WidgetComponent } from '@emkodev/emroute';
+import { WidgetComponent } from "@emkodev/emroute";
 
 interface RemoteWidgetData {
   source: string;
 }
 
 class RemoteWidget extends WidgetComponent<Record<string, unknown>, RemoteWidgetData> {
-  override readonly name = 'remote-widget';
+  override readonly name = "remote-widget";
   override readonly files = {
-    html: 'http://localhost:4100/widgets/remote-widget/remote-widget.widget.html',
-    css: 'http://localhost:4100/widgets/remote-widget/remote-widget.widget.css',
+    html: "http://localhost:4100/widgets/remote-widget/remote-widget.widget.html",
+    css: "http://localhost:4100/widgets/remote-widget/remote-widget.widget.css",
   };
 
   override getData(): Promise<RemoteWidgetData> {
-    return Promise.resolve({ source: 'remote' });
+    return Promise.resolve({ source: "remote" });
   }
 }
 

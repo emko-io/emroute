@@ -11,8 +11,15 @@
  * via DOM queries.
  */
 
-import type { ModalOptions, OverlayService, PopoverOptions, ToastFunction, ToastHandle, ToastOptions } from './overlay.type.ts';
-import { overlayCSS } from './overlay.css.ts';
+import type {
+  ModalOptions,
+  OverlayService,
+  PopoverOptions,
+  ToastFunction,
+  ToastHandle,
+  ToastOptions,
+} from "./overlay.type.ts";
+import { overlayCSS } from "./overlay.css.ts";
 
 const ANIMATION_SAFETY_TIMEOUT = 300;
 
@@ -22,7 +29,7 @@ const ANIMATION_SAFETY_TIMEOUT = 300;
  * safety timeout in case the transition event never fires.
  */
 function animateDismiss(el: HTMLElement, onDone: () => void): void {
-  el.setAttribute('data-dismissing', '');
+  el.setAttribute("data-dismissing", "");
 
   let done = false;
   const finish = () => {
@@ -31,7 +38,7 @@ function animateDismiss(el: HTMLElement, onDone: () => void): void {
     onDone();
   };
 
-  el.addEventListener('transitionend', finish, { once: true });
+  el.addEventListener("transitionend", finish, { once: true });
   setTimeout(finish, ANIMATION_SAFETY_TIMEOUT);
 }
 
@@ -46,32 +53,32 @@ function fillTemplate(
   onConfirm?: () => void,
   onReject?: () => void,
 ): void {
-  const msgEl = el.querySelector('[data-toast-message]');
+  const msgEl = el.querySelector("[data-toast-message]");
   if (msgEl && options.message) {
     msgEl.textContent = options.message;
   }
 
   if (options.type) {
-    el.setAttribute('data-toast-type', options.type);
+    el.setAttribute("data-toast-type", options.type);
   }
 
-  const confirmBtn = el.querySelector('[data-toast-confirm]') as HTMLElement | null;
+  const confirmBtn = el.querySelector("[data-toast-confirm]") as HTMLElement | null;
   if (confirmBtn) {
     if (options.confirm) {
       confirmBtn.textContent = options.confirm;
       confirmBtn.hidden = false;
-      if (onConfirm) confirmBtn.addEventListener('click', onConfirm, { once: true });
+      if (onConfirm) confirmBtn.addEventListener("click", onConfirm, { once: true });
     } else {
       confirmBtn.hidden = true;
     }
   }
 
-  const rejectBtn = el.querySelector('[data-toast-reject]') as HTMLElement | null;
+  const rejectBtn = el.querySelector("[data-toast-reject]") as HTMLElement | null;
   if (rejectBtn) {
     if (options.reject) {
       rejectBtn.textContent = options.reject;
       rejectBtn.hidden = false;
-      if (onReject) rejectBtn.addEventListener('click', onReject, { once: true });
+      if (onReject) rejectBtn.addEventListener("click", onReject, { once: true });
     } else {
       rejectBtn.hidden = true;
     }
@@ -90,27 +97,27 @@ function buildFallback(
   onReject?: () => void,
 ): void {
   if (options.type) {
-    el.setAttribute('data-toast-type', options.type);
+    el.setAttribute("data-toast-type", options.type);
   }
 
-  const span = document.createElement('span');
-  span.setAttribute('data-toast-message', '');
-  span.textContent = options.message ?? '';
+  const span = document.createElement("span");
+  span.setAttribute("data-toast-message", "");
+  span.textContent = options.message ?? "";
   el.appendChild(span);
 
   if (options.confirm) {
-    const btn = document.createElement('button');
-    btn.setAttribute('data-toast-confirm', '');
+    const btn = document.createElement("button");
+    btn.setAttribute("data-toast-confirm", "");
     btn.textContent = options.confirm;
-    if (onConfirm) btn.addEventListener('click', onConfirm, { once: true });
+    if (onConfirm) btn.addEventListener("click", onConfirm, { once: true });
     el.appendChild(btn);
   }
 
   if (options.reject) {
-    const btn = document.createElement('button');
-    btn.setAttribute('data-toast-reject', '');
+    const btn = document.createElement("button");
+    btn.setAttribute("data-toast-reject", "");
     btn.textContent = options.reject;
-    if (onReject) btn.addEventListener('click', onReject, { once: true });
+    if (onReject) btn.addEventListener("click", onReject, { once: true });
     el.appendChild(btn);
   }
 }
@@ -135,13 +142,12 @@ export function createOverlayService(): OverlayService {
   // Popover state
   let popoverEl: HTMLDivElement | null = null;
   let popoverAnchorObserver: MutationObserver | null = null;
-  const supportsAnchor = typeof CSS !== 'undefined' &&
-    CSS.supports('anchor-name', '--a');
+  const supportsAnchor = typeof CSS !== "undefined" && CSS.supports("anchor-name", "--a");
 
   function injectCSS(): void {
     if (styleInjected) return;
     styleInjected = true;
-    const style = document.createElement('style');
+    const style = document.createElement("style");
     style.textContent = overlayCSS;
     document.head.appendChild(style);
   }
@@ -149,11 +155,11 @@ export function createOverlayService(): OverlayService {
   function ensureDialog(): HTMLDialogElement {
     if (dialog) return dialog;
     injectCSS();
-    dialog = document.createElement('dialog');
-    dialog.setAttribute('data-overlay-modal', '');
+    dialog = document.createElement("dialog");
+    dialog.setAttribute("data-overlay-modal", "");
     document.body.appendChild(dialog);
 
-    dialog.addEventListener('click', (e) => {
+    dialog.addEventListener("click", (e) => {
       if (e.target === dialog) {
         closeModal(undefined);
       }
@@ -165,8 +171,8 @@ export function createOverlayService(): OverlayService {
   function ensureToastContainer(): HTMLDivElement {
     if (toastContainer) return toastContainer;
     injectCSS();
-    toastContainer = document.createElement('div');
-    toastContainer.setAttribute('data-overlay-toast-container', '');
+    toastContainer = document.createElement("div");
+    toastContainer.setAttribute("data-overlay-toast-container", "");
     document.body.appendChild(toastContainer);
     return toastContainer;
   }
@@ -174,9 +180,9 @@ export function createOverlayService(): OverlayService {
   function ensurePopover(): HTMLDivElement {
     if (popoverEl) return popoverEl;
     injectCSS();
-    popoverEl = document.createElement('div');
-    popoverEl.setAttribute('data-overlay-popover', '');
-    popoverEl.setAttribute('popover', '');
+    popoverEl = document.createElement("div");
+    popoverEl.setAttribute("data-overlay-popover", "");
+    popoverEl.setAttribute("popover", "");
     document.body.appendChild(popoverEl);
     return popoverEl;
   }
@@ -187,7 +193,7 @@ export function createOverlayService(): OverlayService {
     const d = ensureDialog();
 
     // Clean up any lingering dismiss state from a previous close
-    d.removeAttribute('data-dismissing');
+    d.removeAttribute("data-dismissing");
 
     // Immediately dismiss popover — modal takes over the top layer
     hidePopoverImmediate();
@@ -205,7 +211,7 @@ export function createOverlayService(): OverlayService {
       }
     }
 
-    d.innerHTML = '';
+    d.innerHTML = "";
     options.render(d);
     modalOnClose = options.onClose;
 
@@ -241,7 +247,7 @@ export function createOverlayService(): OverlayService {
   function clearDeadToasts(container: HTMLDivElement): void {
     for (const child of [...container.children]) {
       const el = child as HTMLElement;
-      if (el.hasAttribute('data-dismissing')) {
+      if (el.hasAttribute("data-dismissing")) {
         el.remove();
       }
     }
@@ -253,15 +259,15 @@ export function createOverlayService(): OverlayService {
     // Clean up dead toasts before adding a new one
     clearDeadToasts(container);
 
-    const el = document.createElement('div');
-    el.setAttribute('data-overlay-toast', '');
+    const el = document.createElement("div");
+    el.setAttribute("data-overlay-toast", "");
 
     const isConfirmation = !!(options.confirm || options.reject);
     const timeout = isConfirmation ? 0 : (options.timeout ?? 0);
     if (timeout === 0) {
-      el.setAttribute('data-toast-manual', '');
+      el.setAttribute("data-toast-manual", "");
     } else {
-      el.style.setProperty('--overlay-toast-duration', `${timeout}ms`);
+      el.style.setProperty("--overlay-toast-duration", `${timeout}ms`);
     }
 
     // Confirmation promise plumbing
@@ -274,10 +280,16 @@ export function createOverlayService(): OverlayService {
     }
 
     const onConfirm = confirmResolve
-      ? () => { confirmResolve!(true); dismiss(); }
+      ? () => {
+          confirmResolve!(true);
+          dismiss();
+        }
       : undefined;
     const onReject = confirmResolve
-      ? () => { confirmResolve!(false); dismiss(); }
+      ? () => {
+          confirmResolve!(false);
+          dismiss();
+        }
       : undefined;
 
     // Render content
@@ -286,7 +298,7 @@ export function createOverlayService(): OverlayService {
       options.render(el);
     } else {
       // Template-based or fallback
-      const template = document.querySelector<HTMLTemplateElement>('#overlay-toast');
+      const template = document.querySelector<HTMLTemplateElement>("#overlay-toast");
       if (template) {
         const clone = template.content.cloneNode(true) as DocumentFragment;
         el.appendChild(clone);
@@ -304,24 +316,24 @@ export function createOverlayService(): OverlayService {
     function dismiss(): void {
       if (dismissed) return;
       dismissed = true;
-      el.setAttribute('data-dismissing', '');
+      el.setAttribute("data-dismissing", "");
     }
 
     function update(opts: { message?: string; type?: string; timeout?: number }): void {
       if (opts.message !== undefined) {
-        const msgEl = el.querySelector('[data-toast-message]');
+        const msgEl = el.querySelector("[data-toast-message]");
         if (msgEl) msgEl.textContent = opts.message;
       }
       if (opts.type !== undefined) {
-        el.setAttribute('data-toast-type', opts.type);
+        el.setAttribute("data-toast-type", opts.type);
       }
       if (opts.timeout !== undefined) {
-        el.style.setProperty('--overlay-toast-duration', `${opts.timeout}ms`);
+        el.style.setProperty("--overlay-toast-duration", `${opts.timeout}ms`);
         // Restart animation by removing and re-adding the manual flag
         if (opts.timeout === 0) {
-          el.setAttribute('data-toast-manual', '');
+          el.setAttribute("data-toast-manual", "");
         } else {
-          el.removeAttribute('data-toast-manual');
+          el.removeAttribute("data-toast-manual");
         }
       }
     }
@@ -330,7 +342,8 @@ export function createOverlayService(): OverlayService {
 
     // For confirmation toasts, return a handle that is also PromiseLike<boolean>
     if (confirmPromise) {
-      (handle as ToastHandle & PromiseLike<boolean>).then = confirmPromise.then.bind(confirmPromise);
+      (handle as ToastHandle & PromiseLike<boolean>).then =
+        confirmPromise.then.bind(confirmPromise);
     }
 
     return handle;
@@ -338,13 +351,13 @@ export function createOverlayService(): OverlayService {
 
   // Attach convenience methods
   toast.success = (message: string, timeout?: number): ToastHandle =>
-    toast({ message, type: 'success', timeout: timeout ?? 5000 });
+    toast({ message, type: "success", timeout: timeout ?? 5000 });
   toast.error = (message: string, timeout?: number): ToastHandle =>
-    toast({ message, type: 'error', timeout: timeout ?? 5000 });
+    toast({ message, type: "error", timeout: timeout ?? 5000 });
   toast.warning = (message: string, timeout?: number): ToastHandle =>
-    toast({ message, type: 'warning', timeout: timeout ?? 5000 });
+    toast({ message, type: "warning", timeout: timeout ?? 5000 });
   toast.info = (message: string, timeout?: number): ToastHandle =>
-    toast({ message, type: 'info', timeout: timeout ?? 5000 });
+    toast({ message, type: "info", timeout: timeout ?? 5000 });
 
   // --- Popover ---
 
@@ -358,23 +371,23 @@ export function createOverlayService(): OverlayService {
     } catch {
       // Not shown — ignore
     }
-    el.removeAttribute('data-dismissing');
+    el.removeAttribute("data-dismissing");
 
-    el.innerHTML = '';
+    el.innerHTML = "";
     options.render(el);
 
     // Anchor positioning
     if (supportsAnchor) {
-      const anchorName = '--overlay-anchor';
-      options.anchor.style.setProperty('anchor-name', anchorName);
-      el.style.setProperty('position-anchor', anchorName);
-      el.style.removeProperty('top');
-      el.style.removeProperty('left');
+      const anchorName = "--overlay-anchor";
+      options.anchor.style.setProperty("anchor-name", anchorName);
+      el.style.setProperty("position-anchor", anchorName);
+      el.style.removeProperty("top");
+      el.style.removeProperty("left");
     } else {
       const rect = options.anchor.getBoundingClientRect();
       el.style.top = `${rect.bottom + globalThis.scrollY}px`;
       el.style.left = `${rect.left + globalThis.scrollX}px`;
-      el.style.position = 'absolute';
+      el.style.position = "absolute";
     }
 
     el.showPopover();
@@ -410,7 +423,7 @@ export function createOverlayService(): OverlayService {
     } catch {
       // Not shown — ignore
     }
-    popoverEl.removeAttribute('data-dismissing');
+    popoverEl.removeAttribute("data-dismissing");
   }
 
   function cleanupPopoverAnchorObserver(): void {
@@ -428,10 +441,10 @@ export function createOverlayService(): OverlayService {
     // Check if popover is showing via matches(':popover-open')
     let isOpen: boolean;
     try {
-      isOpen = popoverEl.matches(':popover-open');
+      isOpen = popoverEl.matches(":popover-open");
     } catch {
       // :popover-open may not be supported — fall back
-      isOpen = popoverEl.hasAttribute('popover') && popoverEl.style.display !== 'none';
+      isOpen = popoverEl.hasAttribute("popover") && popoverEl.style.display !== "none";
     }
 
     if (!isOpen) return;
@@ -455,7 +468,7 @@ export function createOverlayService(): OverlayService {
       modalResolve = null;
       modalOnClose = undefined;
 
-      dialog.removeAttribute('data-dismissing');
+      dialog.removeAttribute("data-dismissing");
       dialog.close();
 
       if (resolve) resolve(undefined);
@@ -468,13 +481,13 @@ export function createOverlayService(): OverlayService {
     // Dismiss all toasts via CSS
     if (toastContainer) {
       for (const child of toastContainer.children) {
-        (child as HTMLElement).setAttribute('data-dismissing', '');
+        (child as HTMLElement).setAttribute("data-dismissing", "");
       }
     }
 
     // Close declarative popovers found in the DOM
     try {
-      for (const el of document.querySelectorAll(':popover-open')) {
+      for (const el of document.querySelectorAll(":popover-open")) {
         (el as HTMLElement).hidePopover();
       }
     } catch {
@@ -482,7 +495,7 @@ export function createOverlayService(): OverlayService {
     }
 
     // Close declarative dialogs found in the DOM (skip our own)
-    for (const el of document.querySelectorAll<HTMLDialogElement>('dialog[open]')) {
+    for (const el of document.querySelectorAll<HTMLDialogElement>("dialog[open]")) {
       if (el !== dialog) el.close();
     }
   }

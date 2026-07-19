@@ -9,7 +9,7 @@
  * ```
  */
 
-import type { ParsedWidgetBlock } from '../type/widget.type.ts';
+import type { ParsedWidgetBlock } from "../type/widget.type.ts";
 
 const WIDGET_PATTERN = /```widget:(?<name>[a-z][a-z0-9-]*)\n(?<params>.*?)```/gs;
 
@@ -33,10 +33,10 @@ export function parseWidgetBlocks(markdown: string): ParsedWidgetBlock[] {
     if (paramsJson) {
       try {
         const parsed = JSON.parse(paramsJson);
-        if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {
+        if (typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)) {
           block.params = parsed;
         } else {
-          block.parseError = 'Params must be a JSON object';
+          block.parseError = "Params must be a JSON object";
         }
       } catch (e) {
         block.parseError = `Invalid JSON: ${e instanceof Error ? e.message : String(e)}`;
@@ -55,9 +55,7 @@ export function replaceWidgetBlocks(
   markdown: string,
   replacements: Map<ParsedWidgetBlock, string>,
 ): string {
-  const sortedBlocks = [...replacements.entries()].sort(
-    ([a], [b]) => b.startIndex - a.startIndex,
-  );
+  const sortedBlocks = [...replacements.entries()].sort(([a], [b]) => b.startIndex - a.startIndex);
 
   let result = markdown;
   for (const [block, replacement] of sortedBlocks) {

@@ -5,8 +5,8 @@
  * client-side emroute runtime which takes over routing via the Navigation API.
  */
 
-import { bootEmrouteApp, MarkdownElement } from '@emkodev/emroute/spa';
-import { renderMarkdown } from '@emkodev/emkoma/render';
+import { bootEmrouteApp, MarkdownElement } from "@emkodev/emroute/spa";
+import { renderMarkdown } from "@emkodev/emkoma/render";
 
 MarkdownElement.setRenderer({ render: renderMarkdown });
 

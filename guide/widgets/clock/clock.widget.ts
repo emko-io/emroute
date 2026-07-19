@@ -1,4 +1,4 @@
-import { WidgetComponent } from '@emkodev/emroute';
+import { WidgetComponent } from "@emkodev/emroute";
 
 interface ClockData {
   /** ISO timestamp from `getData()` — captured server-side in SSR, client-side in SPA. */
@@ -6,7 +6,7 @@ interface ClockData {
 }
 
 class ClockWidget extends WidgetComponent<Record<string, never>, ClockData> {
-  override readonly name = 'clock';
+  override readonly name = "clock";
 
   private timer?: number;
 
@@ -14,24 +14,24 @@ class ClockWidget extends WidgetComponent<Record<string, never>, ClockData> {
     return Promise.resolve({ iso: new Date().toISOString() });
   }
 
-  override renderHTML({ data }: this['RenderArgs']): string {
-    if (!data) return '<time>--:--:--</time>';
+  override renderHTML({ data }: this["RenderArgs"]): string {
+    if (!data) return "<time>--:--:--</time>";
     return `<time datetime="${data.iso}">${formatTime(data.iso)}</time>`;
   }
 
-  override renderMarkdown({ data }: this['RenderArgs']): string {
-    if (!data) return '`--:--:--`';
+  override renderMarkdown({ data }: this["RenderArgs"]): string {
+    if (!data) return "`--:--:--`";
     return `\`${formatTime(data.iso)}\``;
   }
 
   override hydrate(): void {
-    const el = this.element?.shadowRoot?.querySelector('time');
+    const el = this.element?.shadowRoot?.querySelector("time");
     if (!el) return;
 
     this.timer = globalThis.setInterval(() => {
       const now = new Date();
       el.textContent = formatTime(now.toISOString());
-      el.setAttribute('datetime', now.toISOString());
+      el.setAttribute("datetime", now.toISOString());
     }, 1000);
   }
 
@@ -45,7 +45,7 @@ class ClockWidget extends WidgetComponent<Record<string, never>, ClockData> {
 
 function formatTime(iso: string): string {
   const d = new Date(iso);
-  const pad = (n: number) => String(n).padStart(2, '0');
+  const pad = (n: number) => String(n).padStart(2, "0");
   return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 }
 

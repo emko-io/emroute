@@ -8,23 +8,23 @@
  * Refresh via `deno task sitemap` after adding or removing routes.
  */
 
-import { UniversalFsRuntime } from '../../runtime/universal/fs/universal-fs.runtime.ts';
-import { ROUTES_MANIFEST_PATH } from '../../runtime/abstract.runtime.ts';
-import { generateSitemap } from '../../runtime/sitemap.generator.ts';
-import { resolve } from 'node:path';
+import { UniversalFsRuntime } from "../../runtime/universal/fs/universal-fs.runtime.ts";
+import { ROUTES_MANIFEST_PATH } from "../../runtime/abstract.runtime.ts";
+import { generateSitemap } from "../../runtime/sitemap.generator.ts";
+import { resolve } from "node:path";
 
-const SITE_URL = 'https://emroute.emko.dev';
+const SITE_URL = "https://emroute.emko.dev";
 
-const guideRoot = resolve(import.meta.dirname!, '..');
+const guideRoot = resolve(import.meta.dirname!, "..");
 const runtime = new UniversalFsRuntime(guideRoot);
 
 const tree = await (await runtime.query(ROUTES_MANIFEST_PATH)).json();
 const xml = await generateSitemap(tree, {
   baseUrl: SITE_URL,
-  defaults: { changefreq: 'weekly', priority: 0.5 },
-  routes: { '/': { priority: 1.0 } },
+  defaults: { changefreq: "weekly", priority: 0.5 },
+  routes: { "/": { priority: 1.0 } },
 });
 
-const out = resolve(guideRoot, 'sitemap.xml');
+const out = resolve(guideRoot, "sitemap.xml");
 await Deno.writeTextFile(out, xml);
 console.log(`Wrote ${out} (${xml.length} bytes)`);

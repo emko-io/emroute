@@ -1,5 +1,5 @@
-import { stat, readdir, mkdir, unlink } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { stat, readdir, mkdir, unlink } from "node:fs/promises";
+import { resolve } from "node:path";
 import {
   CONTENT_TYPES,
   type FetchParams,
@@ -9,7 +9,7 @@ import {
   type RuntimeConfig,
   WIDGETS_MANIFEST_PATH,
   ELEMENTS_MANIFEST_PATH,
-} from '../../abstract.runtime.ts';
+} from "../../abstract.runtime.ts";
 
 export class BunFsRuntime extends Runtime {
   private readonly root: string;
@@ -17,39 +17,30 @@ export class BunFsRuntime extends Runtime {
   constructor(root: string, config: RuntimeConfig = {}) {
     super(config);
     const abs = resolve(root);
-    this.root = abs.endsWith('/') ? abs.slice(0, -1) : abs;
+    this.root = abs.endsWith("/") ? abs.slice(0, -1) : abs;
   }
 
-  handle(
-    resource: FetchParams[0],
-    init?: FetchParams[1],
-  ): FetchReturn {
+  handle(resource: FetchParams[0], init?: FetchParams[1]): FetchReturn {
     const [pathname, method, body] = this.parse(resource, init);
     const path = `${this.root}${pathname}`;
 
     switch (method) {
-      case 'PUT':
+      case "PUT":
         return this.write(path, body);
-      case 'DELETE':
+      case "DELETE":
         return this.delete(path);
       default:
         return this.read(path);
     }
   }
 
+  query(resource: FetchParams[0], options: FetchParams[1] & { as: "text" }): Promise<string>;
+  query(resource: FetchParams[0], options?: FetchParams[1]): FetchReturn;
   query(
     resource: FetchParams[0],
-    options: FetchParams[1] & { as: 'text' },
-  ): Promise<string>;
-  query(
-    resource: FetchParams[0],
-    options?: FetchParams[1],
-  ): FetchReturn;
-  query(
-    resource: FetchParams[0],
-    options?: FetchParams[1] & { as?: 'text' },
+    options?: FetchParams[1] & { as?: "text" },
   ): Promise<Response | string> {
-    if (options?.as === 'text') {
+    if (options?.as === "text") {
       const pathname = this.parsePath(resource);
       return Bun.file(`${this.root}${pathname}`).text();
     }
@@ -57,24 +48,17 @@ export class BunFsRuntime extends Runtime {
   }
 
   private parsePath(resource: FetchParams[0]): string {
-    if (typeof resource === 'string') return decodeURIComponent(resource);
+    if (typeof resource === "string") return decodeURIComponent(resource);
     if (resource instanceof URL) return decodeURIComponent(resource.pathname);
     return decodeURIComponent(new URL(resource.url).pathname);
   }
 
-  private parse(
-    resource: FetchParams[0],
-    init?: RequestInit,
-  ): [string, string, BodyInit | null] {
+  private parse(resource: FetchParams[0], init?: RequestInit): [string, string, BodyInit | null] {
     const pathname = this.parsePath(resource);
-    if (typeof resource === 'string' || resource instanceof URL) {
-      return [pathname, init?.method ?? 'GET', init?.body ?? null];
+    if (typeof resource === "string" || resource instanceof URL) {
+      return [pathname, init?.method ?? "GET", init?.body ?? null];
     }
-    return [
-      pathname,
-      init?.method ?? resource.method,
-      init?.body ?? resource.body,
-    ];
+    return [pathname, init?.method ?? resource.method, init?.body ?? resource.body];
   }
 
   private async read(path: string): Promise<Response> {
@@ -86,29 +70,29 @@ export class BunFsRuntime extends Runtime {
       }
 
       // Serve .ts as transpiled JavaScript with merged companion files.
-      if (path.endsWith('.ts')) {
+      if (path.endsWith(".ts")) {
         return this.serveTranspiled(path);
       }
 
       const content = new Uint8Array(await Bun.file(path).arrayBuffer());
-      const ext = path.slice(path.lastIndexOf('.')).toLowerCase();
+      const ext = path.slice(path.lastIndexOf(".")).toLowerCase();
       const headers: HeadersInit = {
-        'Content-Type': CONTENT_TYPES.get(ext) ?? 'application/octet-stream',
-        'Content-Length': content.byteLength.toString(),
+        "Content-Type": CONTENT_TYPES.get(ext) ?? "application/octet-stream",
+        "Content-Length": content.byteLength.toString(),
       };
 
       if (info.mtime) {
-        headers['Last-Modified'] = info.mtime.toUTCString();
+        headers["Last-Modified"] = info.mtime.toUTCString();
       }
 
       return new Response(content, { status: 200, headers });
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") {
         const pathname = path.slice(this.root.length);
         if (pathname === ROUTES_MANIFEST_PATH) return this.resolveRoutesManifest();
         if (pathname === WIDGETS_MANIFEST_PATH) return this.resolveWidgetsManifest();
         if (pathname === ELEMENTS_MANIFEST_PATH) return this.resolveElementsManifest();
-        return new Response('Not Found', { status: 404 });
+        return new Response("Not Found", { status: 404 });
       }
       return new Response(`Internal Error: ${error}`, { status: 500 });
     }
@@ -124,10 +108,10 @@ export class BunFsRuntime extends Runtime {
     const js = await this.transpileModule(virtualPath, source);
 
     const headers: HeadersInit = {
-      'Content-Type': 'application/javascript; charset=utf-8',
+      "Content-Type": "application/javascript; charset=utf-8",
     };
     if (file.lastModified) {
-      headers['Last-Modified'] = new Date(file.lastModified).toUTCString();
+      headers["Last-Modified"] = new Date(file.lastModified).toUTCString();
     }
 
     return new Response(js, { status: 200, headers });
@@ -137,7 +121,7 @@ export class BunFsRuntime extends Runtime {
     const entries: string[] = [];
     const dirents = await readdir(path, { withFileTypes: true });
     for (const entry of dirents) {
-      entries.push(entry.name + (entry.isDirectory() ? '/' : ''));
+      entries.push(entry.name + (entry.isDirectory() ? "/" : ""));
     }
     return Response.json(entries);
   }
@@ -147,7 +131,7 @@ export class BunFsRuntime extends Runtime {
       const content = body
         ? new Uint8Array(await new Response(body).arrayBuffer())
         : new Uint8Array();
-      const dir = path.slice(0, path.lastIndexOf('/'));
+      const dir = path.slice(0, path.lastIndexOf("/"));
       if (dir) await mkdir(dir, { recursive: true });
       await Bun.write(path, content);
       return new Response(null, { status: 204 });
@@ -161,8 +145,8 @@ export class BunFsRuntime extends Runtime {
       await unlink(path);
       return new Response(null, { status: 204 });
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
-        return new Response('Not Found', { status: 404 });
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+        return new Response("Not Found", { status: 404 });
       }
       return new Response(`Delete failed: ${error}`, { status: 500 });
     }
@@ -172,11 +156,11 @@ export class BunFsRuntime extends Runtime {
     // Cache-busting query string makes Bun treat each call as a unique
     // module, bypassing the module cache. Unlike blob URLs, a real file
     // path preserves filesystem context for bare specifier resolution.
-    return import(this.root + path + '?t=' + Date.now());
+    return import(this.root + path + "?t=" + Date.now());
   }
 
   override async transpile(source: string): Promise<string> {
-    const transpiler = new Bun.Transpiler({ loader: 'ts' });
+    const transpiler = new Bun.Transpiler({ loader: "ts" });
     return transpiler.transformSync(source);
   }
 }

@@ -8,7 +8,7 @@
  *   <widget-page-title title="About Us"></widget-page-title>
  */
 
-import { WidgetComponent } from '../../core/component/widget.component.ts';
+import { WidgetComponent } from "../../core/component/widget.component.ts";
 
 interface PageTitleParams {
   title: string;
@@ -19,32 +19,29 @@ interface PageTitleData {
 }
 
 export class PageTitleWidget extends WidgetComponent<PageTitleParams, PageTitleData> {
-  override readonly name = 'page-title';
+  override readonly name = "page-title";
 
-  override getData(
-    args: { params: PageTitleParams; signal?: AbortSignal },
-  ): Promise<PageTitleData | null> {
+  override getData(args: {
+    params: PageTitleParams;
+    signal?: AbortSignal;
+  }): Promise<PageTitleData | null> {
     return Promise.resolve({ title: args.params.title });
   }
 
-  override renderHTML(
-    args: { data: PageTitleData | null; params: PageTitleParams },
-  ): string {
+  override renderHTML(args: { data: PageTitleData | null; params: PageTitleParams }): string {
     const title = args.data?.title ?? args.params.title;
-    if (title && typeof document !== 'undefined') {
+    if (title && typeof document !== "undefined") {
       document.title = title;
     }
-    return '';
+    return "";
   }
 
-  override renderMarkdown(
-    _args: { data: PageTitleData | null; params: PageTitleParams },
-  ): string {
-    return '';
+  override renderMarkdown(_args: { data: PageTitleData | null; params: PageTitleParams }): string {
+    return "";
   }
 
   override validateParams(params: PageTitleParams): string | undefined {
-    if (!params.title || typeof params.title !== 'string') {
+    if (!params.title || typeof params.title !== "string") {
       return 'page-title widget requires a "title" string param';
     }
     return undefined;

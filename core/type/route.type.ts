@@ -4,7 +4,7 @@
  * Pure routing types. No rendering, no navigation, no browser concerns.
  */
 
-export type { RouteNode, RouteFiles } from './route-tree.type.ts';
+export type { RouteNode, RouteFiles } from "./route-tree.type.ts";
 
 /** Parameters extracted from URL patterns. */
 export type RouteParams = Readonly<Record<string, string>>;
@@ -16,7 +16,7 @@ export interface RouteInfo {
 }
 
 /** Supported file patterns in file-based routing. */
-export type RouteFileType = 'page' | 'error' | 'redirect';
+export type RouteFileType = "page" | "error" | "redirect";
 
 /** Redirect configuration. */
 export interface RedirectConfig {
@@ -29,7 +29,7 @@ export interface RouteConfig {
   pattern: string;
   type: RouteFileType;
   modulePath: string;
-  files?: import('./route-tree.type.ts').RouteFiles;
+  files?: import("./route-tree.type.ts").RouteFiles;
   parent?: string;
   statusCode?: number;
 }
@@ -61,7 +61,7 @@ export interface NavigateOptions {
 }
 
 /** Router event types. */
-export type RouterEventType = 'navigate' | 'error' | 'load';
+export type RouterEventType = "navigate" | "error" | "load";
 
 /** Router event payload. */
 export interface RouterEvent {

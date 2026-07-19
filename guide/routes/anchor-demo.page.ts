@@ -1,4 +1,4 @@
-import { PageComponent } from '@emkodev/emroute';
+import { PageComponent } from "@emkodev/emroute";
 
 /**
  * Live demonstration of the `anchor` attribute + `:target` highlighting.
@@ -9,29 +9,41 @@ import { PageComponent } from '@emkodev/emroute';
  * No JavaScript drives the highlight — this is native browser behavior.
  */
 class AnchorDemoPage extends PageComponent<Record<string, never>, null> {
-  override readonly name = 'anchor-demo';
+  override readonly name = "anchor-demo";
 
   private static readonly PANELS = [
-    { anchor: 'morning', title: 'Morning', blurb: 'First stop. Jump here and the panel lights up.' },
-    { anchor: 'noon', title: 'Noon', blurb: 'The middle of the page — scrolled into view on demand.' },
-    { anchor: 'evening', title: 'Evening', blurb: 'Far down the page. One link brings you straight here.' },
+    {
+      anchor: "morning",
+      title: "Morning",
+      blurb: "First stop. Jump here and the panel lights up.",
+    },
+    {
+      anchor: "noon",
+      title: "Noon",
+      blurb: "The middle of the page — scrolled into view on demand.",
+    },
+    {
+      anchor: "evening",
+      title: "Evening",
+      blurb: "Far down the page. One link brings you straight here.",
+    },
   ];
 
   override renderHTML(): string {
-    const links = AnchorDemoPage.PANELS
-      .map((p) => `<a href="anchor-demo#anchor-${p.anchor}">${p.title}</a>`)
-      .join('');
+    const links = AnchorDemoPage.PANELS.map(
+      (p) => `<a href="anchor-demo#anchor-${p.anchor}">${p.title}</a>`,
+    ).join("");
 
-    const panels = AnchorDemoPage.PANELS
-      .map((p) => `<section class="ad-panel">
+    const panels = AnchorDemoPage.PANELS.map(
+      (p) => `<section class="ad-panel">
         <widget-clock anchor="${p.anchor}"></widget-clock>
         <div class="ad-panel-body">
           <h2>${p.title} clock</h2>
           <p>${p.blurb}</p>
           <code>&lt;widget-clock anchor="${p.anchor}"&gt;</code> → <code>id="anchor-${p.anchor}"</code>
         </div>
-      </section>`)
-      .join('');
+      </section>`,
+    ).join("");
 
     return `<style>${AnchorDemoPage.CSS}</style>
 <div class="ad">
@@ -52,13 +64,14 @@ class AnchorDemoPage extends PageComponent<Record<string, never>, null> {
   }
 
   override renderMarkdown(): string {
-    const links = AnchorDemoPage.PANELS
-      .map((p) => `[${p.title}](anchor-demo#anchor-${p.anchor})`)
-      .join(' · ');
+    const links = AnchorDemoPage.PANELS.map(
+      (p) => `[${p.title}](anchor-demo#anchor-${p.anchor})`,
+    ).join(" · ");
 
-    const panels = AnchorDemoPage.PANELS
-      .map((p) => `## ${p.title} clock {#anchor-${p.anchor}}\n\n${p.blurb}\n\n\`\`\`widget:clock\n{"anchor":"${p.anchor}"}\n\`\`\``)
-      .join('\n\n');
+    const panels = AnchorDemoPage.PANELS.map(
+      (p) =>
+        `## ${p.title} clock {#anchor-${p.anchor}}\n\n${p.blurb}\n\n\`\`\`widget:clock\n{"anchor":"${p.anchor}"}\n\`\`\``,
+    ).join("\n\n");
 
     return `# Anchor & highlight
 

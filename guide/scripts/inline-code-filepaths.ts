@@ -18,18 +18,18 @@
  * Skips bold path labels that aren't followed by a code fence.
  */
 
-import { walk } from 'jsr:@std/fs@1/walk';
+import { walk } from "jsr:@std/fs@1/walk";
 
-const root = new URL('../routes/', import.meta.url).pathname;
+const root = new URL("../routes/", import.meta.url).pathname;
 
 const labelPattern = /^\*\*`([^`]+)`\*\*\s*$/;
 
 function quoteIfNeeded(s: string): string {
-  return s.includes(' ') ? `"${s}"` : s;
+  return s.includes(" ") ? `"${s}"` : s;
 }
 
 function processFile(text: string): { result: string; count: number } {
-  const lines = text.split('\n');
+  const lines = text.split("\n");
   const out: string[] = [];
   let i = 0;
   let count = 0;
@@ -45,7 +45,7 @@ function processFile(text: string): { result: string; count: number } {
 
     // Look ahead past blank lines for a code fence
     let j = i + 1;
-    while (j < lines.length && lines[j]!.trim() === '') j++;
+    while (j < lines.length && lines[j]!.trim() === "") j++;
 
     const fenceMatch = j < lines.length ? lines[j]!.match(/^(`{3,})(.*)$/) : null;
     if (!fenceMatch) {
@@ -77,20 +77,20 @@ function processFile(text: string): { result: string; count: number } {
     count++;
   }
 
-  return { result: out.join('\n'), count };
+  return { result: out.join("\n"), count };
 }
 
 let totalLabels = 0;
 let totalFiles = 0;
-for await (const entry of walk(root, { exts: ['.md'] })) {
-  if (!entry.isFile || !entry.name.endsWith('.page.md')) continue;
+for await (const entry of walk(root, { exts: [".md"] })) {
+  if (!entry.isFile || !entry.name.endsWith(".page.md")) continue;
   const text = await Deno.readTextFile(entry.path);
   const { result, count } = processFile(text);
   if (count > 0) {
     await Deno.writeTextFile(entry.path, result);
     totalLabels += count;
     totalFiles++;
-    console.log(`${count}  ${entry.path.replace(root, '')}`);
+    console.log(`${count}  ${entry.path.replace(root, "")}`);
   }
 }
 console.log(`\nInlined ${totalLabels} filepath labels across ${totalFiles} files.`);

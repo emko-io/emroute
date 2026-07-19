@@ -5,16 +5,12 @@
  * Provides the shared render() pipeline; subclasses supply format-specific rendering.
  */
 
-import type {
-  MatchedRoute,
-  RouteConfig,
-  RouteInfo,
-} from '../type/route.type.ts';
-import type { ComponentContext } from '../type/component.type.ts';
-import type { Logger } from '../type/logger.type.ts';
-import defaultPageComponent, { type PageComponent } from '../component/page.component.ts';
-import { DEFAULT_ROOT_ROUTE, type Pipeline } from '../pipeline/pipeline.ts';
-import { assertSafeRedirect } from '../util/html.util.ts';
+import type { MatchedRoute, RouteConfig, RouteInfo } from "../type/route.type.ts";
+import type { ComponentContext } from "../type/component.type.ts";
+import type { Logger } from "../type/logger.type.ts";
+import defaultPageComponent, { type PageComponent } from "../component/page.component.ts";
+import { DEFAULT_ROOT_ROUTE, type Pipeline } from "../pipeline/pipeline.ts";
+import { assertSafeRedirect } from "../util/html.util.ts";
 /** Options for SSR renderers. */
 export interface SsrRendererOptions {
   /** @deprecated Widgets are resolved from the manifest via Runtime. This option is ignored. */
@@ -50,7 +46,11 @@ export abstract class SsrRenderer {
         try {
           const ri: RouteInfo = { url, params: {} };
           const result = await this.renderRouteContent(ri, statusPage, undefined, signal);
-          return { content: this.stripSlots(result.content), status: 404, ...(result.title !== undefined ? { title: result.title } : {}) };
+          return {
+            content: this.stripSlots(result.content),
+            status: 404,
+            ...(result.title !== undefined ? { title: result.title } : {}),
+          };
         } catch (e) {
           this.logger.error(
             `[${this.label}] Failed to render 404 status page for ${url.pathname}`,
@@ -62,7 +62,7 @@ export abstract class SsrRenderer {
     }
 
     // Handle redirect
-    if (matched.route.type === 'redirect') {
+    if (matched.route.type === "redirect") {
       const module = await this.pipeline.loadModule<{ default: { to: string; status?: number } }>(
         matched.route.modulePath,
       );
@@ -108,13 +108,13 @@ export abstract class SsrRenderer {
 
       const boundary = await this.pipeline.findErrorBoundary(url.pathname);
       if (boundary) {
-        const result = await this.tryRenderErrorModule(boundary.modulePath, url, 'boundary');
+        const result = await this.tryRenderErrorModule(boundary.modulePath, url, "boundary");
         if (result) return result;
       }
 
       const errorHandler = await this.pipeline.getErrorHandler();
       if (errorHandler) {
-        const result = await this.tryRenderErrorModule(errorHandler.modulePath, url, 'handler');
+        const result = await this.tryRenderErrorModule(errorHandler.modulePath, url, "handler");
         if (result) return result;
       }
 
@@ -137,7 +137,7 @@ export abstract class SsrRenderer {
       const routePattern = hierarchy[i]!;
       let route = await this.pipeline.findRoute(routePattern);
 
-      if (!route && routePattern === '/') {
+      if (!route && routePattern === "/") {
         route = DEFAULT_ROOT_ROUTE;
       }
 
@@ -153,9 +153,9 @@ export abstract class SsrRenderer {
       ),
     );
 
-    let result = '';
+    let result = "";
     let pageTitle: string | undefined;
-    let lastRenderedPattern = '';
+    let lastRenderedPattern = "";
 
     for (let i = 0; i < segments.length; i++) {
       const { content, title } = results[i]!;
@@ -164,7 +164,7 @@ export abstract class SsrRenderer {
         pageTitle = title;
       }
 
-      if (result === '') {
+      if (result === "") {
         result = content;
       } else {
         const injected = this.injectSlot(result, content, lastRenderedPattern);
@@ -208,8 +208,18 @@ export abstract class SsrRenderer {
       : undefined;
     const component: PageComponent = loadedModule?.default ?? defaultPageComponent;
 
-    const context = await this.pipeline.buildContext(routeInfo, route, signal, isLeaf, loadedModule);
-    const data = await component.getData({ params: routeInfo.params, ...(signal ? { signal } : {}), context });
+    const context = await this.pipeline.buildContext(
+      routeInfo,
+      route,
+      signal,
+      isLeaf,
+      loadedModule,
+    );
+    const data = await component.getData({
+      params: routeInfo.params,
+      ...(signal ? { signal } : {}),
+      context,
+    });
     const content = this.renderContent(component, { data, params: routeInfo.params, context });
     const title = component.getTitle({ data, params: routeInfo.params, context });
 
@@ -218,7 +228,7 @@ export abstract class SsrRenderer {
 
   protected abstract renderContent(
     component: PageComponent,
-    args: PageComponent['RenderArgs'],
+    args: PageComponent["RenderArgs"],
   ): string;
 
   protected renderComponent(
@@ -229,12 +239,12 @@ export abstract class SsrRenderer {
     return this.renderContent(component, { data, params: {}, context });
   }
 
-  private static readonly EMPTY_URL = new URL('http://error');
+  private static readonly EMPTY_URL = new URL("http://error");
 
   private async tryRenderErrorModule(
     modulePath: string,
     url: URL,
-    kind: 'boundary' | 'handler',
+    kind: "boundary" | "handler",
   ): Promise<{ content: string; status: number } | null> {
     try {
       const module = await this.pipeline.loadModule<{ default: PageComponent }>(modulePath);
@@ -242,7 +252,7 @@ export abstract class SsrRenderer {
       const minCtx: ComponentContext = {
         url: SsrRenderer.EMPTY_URL,
         params: {},
-        pathname: '',
+        pathname: "",
         searchParams: new URLSearchParams(),
       };
       const data = await component.getData({ params: {}, context: minCtx });

@@ -19,29 +19,29 @@
  *   |:---:|        center (":text:" wrap)
  */
 
-import { walk } from 'jsr:@std/fs@1/walk';
+import { walk } from "jsr:@std/fs@1/walk";
 
 interface Cell {
   text: string;
 }
 
-type Align = 'left' | 'center' | 'right';
+type Align = "left" | "center" | "right";
 
 function splitRow(line: string): string[] {
   // Strip leading/trailing pipe, then split on unescaped pipes.
-  const trimmed = line.trim().replace(/^\|/, '').replace(/\|$/, '');
+  const trimmed = line.trim().replace(/^\|/, "").replace(/\|$/, "");
   const cells: string[] = [];
-  let buf = '';
+  let buf = "";
   for (let i = 0; i < trimmed.length; i++) {
     const ch = trimmed[i];
-    if (ch === '\\' && trimmed[i + 1] === '|') {
-      buf += '|';
+    if (ch === "\\" && trimmed[i + 1] === "|") {
+      buf += "|";
       i++;
       continue;
     }
-    if (ch === '|') {
+    if (ch === "|") {
       cells.push(buf.trim());
-      buf = '';
+      buf = "";
       continue;
     }
     buf += ch;
@@ -52,10 +52,10 @@ function splitRow(line: string): string[] {
 
 function parseAlign(divider: string): Align {
   const d = divider.trim();
-  if (d.startsWith(':') && d.endsWith(':')) return 'center';
-  if (d.endsWith(':')) return 'right';
-  if (d.startsWith(':')) return 'left';
-  return 'left';
+  if (d.startsWith(":") && d.endsWith(":")) return "center";
+  if (d.endsWith(":")) return "right";
+  if (d.startsWith(":")) return "left";
+  return "left";
 }
 
 function isDividerRow(cells: string[]): boolean {
@@ -63,8 +63,8 @@ function isDividerRow(cells: string[]): boolean {
 }
 
 function applyAlign(text: string, align: Align): string {
-  if (align === 'center') return `:${text}:`;
-  if (align === 'right') return `${text}:`;
+  if (align === "center") return `:${text}:`;
+  if (align === "right") return `${text}:`;
   return text; // left = no marker
 }
 
@@ -74,27 +74,23 @@ function convertTable(lines: string[]): string {
   const dividerCells = splitRow(lines[1]!);
   const alignments = dividerCells.map(parseAlign);
 
-  const head = headCells.map((c, i) => applyAlign(c, alignments[i] ?? 'left'));
+  const head = headCells.map((c, i) => applyAlign(c, alignments[i] ?? "left"));
 
   const body: string[][] = [];
   for (let i = 2; i < lines.length; i++) {
     const row = splitRow(lines[i]!);
     // pad/truncate to head length
-    while (row.length < head.length) row.push('');
+    while (row.length < head.length) row.push("");
     body.push(row.slice(0, head.length));
   }
 
-  const json = JSON.stringify(
-    body.length > 0 ? { head, body } : { head },
-    null,
-    2,
-  );
+  const json = JSON.stringify(body.length > 0 ? { head, body } : { head }, null, 2);
 
-  return '```table\n' + json + '\n```';
+  return "```table\n" + json + "\n```";
 }
 
 function convertFile(content: string): { result: string; count: number } {
-  const lines = content.split('\n');
+  const lines = content.split("\n");
   const out: string[] = [];
   let i = 0;
   let count = 0;
@@ -120,15 +116,15 @@ function convertFile(content: string): { result: string; count: number } {
 
     // Detect start of a GFM table: a line starting with `|` followed by a divider row.
     if (
-      line.trim().startsWith('|') &&
+      line.trim().startsWith("|") &&
       i + 1 < lines.length &&
       isDividerRow(splitRow(lines[i + 1]!))
     ) {
       const tableLines: string[] = [];
       while (
         i < lines.length &&
-        lines[i]!.trim().startsWith('|') &&
-        lines[i]!.trim().endsWith('|')
+        lines[i]!.trim().startsWith("|") &&
+        lines[i]!.trim().endsWith("|")
       ) {
         tableLines.push(lines[i]!);
         i++;
@@ -147,23 +143,23 @@ function convertFile(content: string): { result: string; count: number } {
     i++;
   }
 
-  return { result: out.join('\n'), count };
+  return { result: out.join("\n"), count };
 }
 
-const root = new URL('../routes/', import.meta.url).pathname;
+const root = new URL("../routes/", import.meta.url).pathname;
 let totalTables = 0;
 let totalFiles = 0;
 
-for await (const entry of walk(root, { exts: ['.md'] })) {
+for await (const entry of walk(root, { exts: [".md"] })) {
   if (!entry.isFile) continue;
-  if (!entry.name.endsWith('.page.md')) continue;
+  if (!entry.name.endsWith(".page.md")) continue;
   const text = await Deno.readTextFile(entry.path);
   const { result, count } = convertFile(text);
   if (count > 0) {
     await Deno.writeTextFile(entry.path, result);
     totalTables += count;
     totalFiles++;
-    console.log(`${count}  ${entry.path.replace(root, '')}`);
+    console.log(`${count}  ${entry.path.replace(root, "")}`);
   }
 }
 

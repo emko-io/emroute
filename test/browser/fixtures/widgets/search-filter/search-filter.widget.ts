@@ -1,4 +1,4 @@
-import { escapeHtml, WidgetComponent } from '@emkodev/emroute';
+import { escapeHtml, WidgetComponent } from "@emkodev/emroute";
 
 interface SearchFilterData {
   placeholder: string;
@@ -9,26 +9,27 @@ class SearchFilterWidget extends WidgetComponent<
   { placeholder?: string; target?: string },
   SearchFilterData
 > {
-  override readonly name = 'search-filter';
+  override readonly name = "search-filter";
 
-  override getData(
-    { params }: { params: { placeholder?: string; target?: string } },
-  ) {
+  override getData({ params }: { params: { placeholder?: string; target?: string } }) {
     return Promise.resolve({
-      placeholder: params.placeholder ?? 'Search...',
-      target: params.target ?? '',
+      placeholder: params.placeholder ?? "Search...",
+      target: params.target ?? "",
     });
   }
 
-  override renderHTML(
-    { data }: { data: SearchFilterData | null; params: Record<string, unknown> },
-  ): string {
-    if (!data) return '';
+  override renderHTML({
+    data,
+  }: {
+    data: SearchFilterData | null;
+    params: Record<string, unknown>;
+  }): string {
+    if (!data) return "";
     const handler = data.target
-      ? `oninput="var q=this.value.toLowerCase();document.querySelectorAll('#${
-        escapeHtml(data.target)
-      }>*').forEach(function(el){var t=(el.shadowRoot||el).textContent.toLowerCase();el.style.display=t.indexOf(q)>=0?'':'none'})"`
-      : '';
+      ? `oninput="var q=this.value.toLowerCase();document.querySelectorAll('#${escapeHtml(
+          data.target,
+        )}>*').forEach(function(el){var t=(el.shadowRoot||el).textContent.toLowerCase();el.style.display=t.indexOf(q)>=0?'':'none'})"`
+      : "";
     return `<div style="margin-bottom:1rem">
   <input type="text"
     placeholder="${escapeHtml(data.placeholder)}"

@@ -30,11 +30,10 @@ class GuideRuntime extends UniversalFsRuntime {
 
   override async handle(
     resource: Parameters<UniversalFsRuntime["handle"]>[0],
-    init?: Parameters<UniversalFsRuntime["handle"]>[1]
+    init?: Parameters<UniversalFsRuntime["handle"]>[1],
   ): Promise<Response> {
     const pathname = resourcePath(resource);
-    const method =
-      init?.method ?? (resource instanceof Request ? resource.method : "GET");
+    const method = init?.method ?? (resource instanceof Request ? resource.method : "GET");
 
     if (method === "GET" && pathname.endsWith(".ts")) {
       try {
@@ -115,7 +114,7 @@ const ssrEmroute = await Emroute.create(
 <body><router-slot></router-slot></body>
 </html>`,
   },
-  runtime
+  runtime,
 );
 
 // ── Instance B: pure PWA, no SSR ───────────────────────────────────
@@ -135,7 +134,7 @@ const pwaEmroute = await Emroute.create(
 </body>
 </html>`,
   },
-  runtime
+  runtime,
 );
 
 // ── Dispatch ───────────────────────────────────────────────────────
@@ -150,11 +149,6 @@ Deno.serve({ port }, async (req) => {
   const url = new URL(req.url);
 
   const target =
-    url.pathname === APP_BASE || url.pathname.startsWith(APP_BASE_SLASH)
-      ? pwaEmroute
-      : ssrEmroute;
-  return (
-    (await target.handleRequest(req)) ??
-    new Response("Not Found", { status: 404 })
-  );
+    url.pathname === APP_BASE || url.pathname.startsWith(APP_BASE_SLASH) ? pwaEmroute : ssrEmroute;
+  return (await target.handleRequest(req)) ?? new Response("Not Found", { status: 404 });
 });

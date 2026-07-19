@@ -13,7 +13,7 @@
 
 interface NavigationNavigateOptions {
   state?: unknown;
-  history?: 'auto' | 'push' | 'replace';
+  history?: "auto" | "push" | "replace";
 }
 
 interface NavigationResult {
@@ -41,12 +41,12 @@ interface NavigationDestination {
 
 interface NavigationInterceptOptions {
   handler?: () => Promise<void>;
-  focusReset?: 'after-transition' | 'manual';
-  scroll?: 'after-transition' | 'manual';
+  focusReset?: "after-transition" | "manual";
+  scroll?: "after-transition" | "manual";
 }
 
 interface NavigateEvent extends Event {
-  readonly navigationType: 'push' | 'replace' | 'reload' | 'traverse';
+  readonly navigationType: "push" | "replace" | "reload" | "traverse";
   readonly destination: NavigationDestination;
   readonly canIntercept: boolean;
   readonly userInitiated: boolean;
@@ -74,19 +74,19 @@ interface Navigation extends EventTarget {
   traverseTo(key: string): NavigationResult;
   updateCurrentEntry(options: NavigationUpdateCurrentEntryOptions): void;
   addEventListener(
-    type: 'navigate',
+    type: "navigate",
     listener: (event: NavigateEvent) => void,
     options?: AddEventListenerOptions,
   ): void;
   addEventListener(
-    type: 'navigatesuccess' | 'navigateerror' | 'currententrychange',
+    type: "navigatesuccess" | "navigateerror" | "currententrychange",
     listener: (event: Event) => void,
     options?: AddEventListenerOptions,
   ): void;
 }
 
 interface NavigationTransition {
-  readonly navigationType: 'push' | 'replace' | 'reload' | 'traverse';
+  readonly navigationType: "push" | "replace" | "reload" | "traverse";
   readonly from: NavigationHistoryEntry;
   readonly finished: Promise<void>;
 }

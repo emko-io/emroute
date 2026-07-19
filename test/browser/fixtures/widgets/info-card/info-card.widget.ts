@@ -20,7 +20,7 @@
  * - SPA: ComponentElement.connectedCallback parses attributes
  */
 
-import { WidgetComponent } from '@emkodev/emroute';
+import { WidgetComponent } from "@emkodev/emroute";
 
 interface InfoCardData {
   title: string;
@@ -32,7 +32,7 @@ class InfoCardWidget extends WidgetComponent<
   { title: string; description?: string; badge?: string },
   InfoCardData
 > {
-  override readonly name = 'info-card';
+  override readonly name = "info-card";
 
   override getData({
     params,
@@ -41,17 +41,12 @@ class InfoCardWidget extends WidgetComponent<
   }) {
     return Promise.resolve({
       title: params.title,
-      description: params.description ?? 'No description provided.',
-      badge: params.badge ?? 'info',
+      description: params.description ?? "No description provided.",
+      badge: params.badge ?? "info",
     });
   }
 
-  override renderHTML({
-    data,
-  }: {
-    data: InfoCardData | null;
-    params: Record<string, unknown>;
-  }) {
+  override renderHTML({ data }: { data: InfoCardData | null; params: Record<string, unknown> }) {
     if (!data) return '<div class="widget-info-card">Loading...</div>';
     return `<div class="widget-info-card">
   <span class="info-badge">${data.badge}</span>
@@ -66,7 +61,7 @@ class InfoCardWidget extends WidgetComponent<
     data: InfoCardData | null;
     params: Record<string, unknown>;
   }) {
-    if (!data) return '';
+    if (!data) return "";
     return `**[${data.badge}] ${data.title}**: ${data.description}`;
   }
 }

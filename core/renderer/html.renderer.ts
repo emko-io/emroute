@@ -6,14 +6,14 @@
  * Expands <mark-down> tags server-side when a markdown renderer is provided.
  */
 
-import type { RouteConfig, RouteInfo } from '../type/route.type.ts';
-import type { MarkdownRenderer } from '../type/markdown.type.ts';
-import type { PageComponent } from '../component/page.component.ts';
-import type { Pipeline } from '../pipeline/pipeline.ts';
-import { DEFAULT_ROOT_ROUTE } from '../pipeline/pipeline.ts';
-import { escapeHtml, STATUS_MESSAGES, unescapeHtml } from '../util/html.util.ts';
-import { resolveWidgetTags } from '../util/widget-resolve.util.ts';
-import { SsrRenderer, type SsrRendererOptions } from './ssr.renderer.ts';
+import type { RouteConfig, RouteInfo } from "../type/route.type.ts";
+import type { MarkdownRenderer } from "../type/markdown.type.ts";
+import type { PageComponent } from "../component/page.component.ts";
+import type { Pipeline } from "../pipeline/pipeline.ts";
+import { DEFAULT_ROOT_ROUTE } from "../pipeline/pipeline.ts";
+import { escapeHtml, STATUS_MESSAGES, unescapeHtml } from "../util/html.util.ts";
+import { resolveWidgetTags } from "../util/widget-resolve.util.ts";
+import { SsrRenderer, type SsrRendererOptions } from "./ssr.renderer.ts";
 
 /** Options for SSR HTML Renderer. */
 export interface SsrHtmlRendererOptions extends SsrRendererOptions {
@@ -21,7 +21,7 @@ export interface SsrHtmlRendererOptions extends SsrRendererOptions {
 }
 
 export class SsrHtmlRenderer extends SsrRenderer {
-  protected override readonly label = 'SSR HTML';
+  protected override readonly label = "SSR HTML";
   private markdownRenderer: MarkdownRenderer | null;
   private markdownReady: Promise<void> | null = null;
 
@@ -35,7 +35,7 @@ export class SsrHtmlRenderer extends SsrRenderer {
   }
 
   protected override injectSlot(parent: string, child: string, parentPattern: string): string {
-    const escaped = parentPattern.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const escaped = parentPattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     return parent.replace(
       new RegExp(`<router-slot\\b[^>]*\\bpattern="${escaped}"[^>]*></router-slot>`),
       child,
@@ -43,7 +43,7 @@ export class SsrHtmlRenderer extends SsrRenderer {
   }
 
   protected override stripSlots(result: string): string {
-    return result.replace(/<router-slot[^>]*><\/router-slot>/g, '');
+    return result.replace(/<router-slot[^>]*><\/router-slot>/g, "");
   }
 
   protected override async renderRouteContent(
@@ -56,7 +56,12 @@ export class SsrHtmlRenderer extends SsrRenderer {
       return { content: `<router-slot pattern="${route.pattern}"></router-slot>` };
     }
 
-    const { content: rawContent, title } = await this.loadRouteContent(routeInfo, route, isLeaf, signal);
+    const { content: rawContent, title } = await this.loadRouteContent(
+      routeInfo,
+      route,
+      isLeaf,
+      signal,
+    );
     let content = rawContent;
 
     content = await this.expandMarkdown(content);
@@ -70,13 +75,16 @@ export class SsrHtmlRenderer extends SsrRenderer {
       content,
       (name) => {
         if (!widgetCache.has(name)) {
-          widgetCache.set(name, this.pipeline.loadWidgetModule(name).catch((e) => {
-            this.logger.error(
-              `[${this.label}] Failed to load widget "${name}"`,
-              e instanceof Error ? e : undefined,
-            );
-            return undefined;
-          }));
+          widgetCache.set(
+            name,
+            this.pipeline.loadWidgetModule(name).catch((e) => {
+              this.logger.error(
+                `[${this.label}] Failed to load widget "${name}"`,
+                e instanceof Error ? e : undefined,
+              );
+              return undefined;
+            }),
+          );
         }
         return widgetCache.get(name)!;
       },
@@ -90,7 +98,7 @@ export class SsrHtmlRenderer extends SsrRenderer {
 
   protected override renderContent(
     component: PageComponent,
-    args: PageComponent['RenderArgs'],
+    args: PageComponent["RenderArgs"],
   ): string {
     return component.renderHTML(args);
   }
@@ -101,7 +109,7 @@ export class SsrHtmlRenderer extends SsrRenderer {
 
   protected override renderStatusPage(status: number, url: URL): string {
     return `
-      <h1>${STATUS_MESSAGES[status] ?? 'Error'}</h1>
+      <h1>${STATUS_MESSAGES[status] ?? "Error"}</h1>
       <p>Path: ${escapeHtml(url.pathname)}</p>
     `;
   }
@@ -124,7 +132,7 @@ export class SsrHtmlRenderer extends SsrRenderer {
 
   private async expandMarkdown(content: string): Promise<string> {
     if (!this.markdownRenderer) return content;
-    if (!content.includes('<mark-down>')) return content;
+    if (!content.includes("<mark-down>")) return content;
 
     if (this.markdownReady) {
       await this.markdownReady;

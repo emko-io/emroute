@@ -20,9 +20,9 @@
  * | Neither         | Bare <router-slot>     | router-slot placeholder |
  */
 
-import { test, expect } from 'bun:test';
-import type { ComponentContext } from '../../core/type/component.type.ts';
-import { PageComponent } from '../../core/component/page.component.ts';
+import { test, expect } from "bun:test";
+import type { ComponentContext } from "../../core/type/component.type.ts";
+import { PageComponent } from "../../core/component/page.component.ts";
 
 // ============================================================================
 // Test Fixtures & Helpers
@@ -31,10 +31,8 @@ import { PageComponent } from '../../core/component/page.component.ts';
 /**
  * Create a mock ComponentContext with optional file content
  */
-function createMockContext(
-  overrides?: Partial<ComponentContext>,
-): ComponentContext {
-  const url = new URL('/test', 'http://test');
+function createMockContext(overrides?: Partial<ComponentContext>): ComponentContext {
+  const url = new URL("/test", "http://test");
   return {
     url,
     pathname: url.pathname,
@@ -59,9 +57,9 @@ function createRenderArgs(context?: ComponentContext) {
 // renderHTML Fallback Chain Tests
 // ============================================================================
 
-test('renderHTML - .html + .md: returns HTML file content', () => {
+test("renderHTML - .html + .md: returns HTML file content", () => {
   const htmlContent = '<div class="page">HTML Content</div>';
-  const mdContent = '# Markdown Content';
+  const mdContent = "# Markdown Content";
   const context = createMockContext({
     files: { html: htmlContent, md: mdContent },
   });
@@ -72,9 +70,9 @@ test('renderHTML - .html + .md: returns HTML file content', () => {
   expect(result).toEqual(htmlContent);
 });
 
-test('renderHTML - .html + .md: HTML file takes precedence over md', () => {
-  const htmlContent = '<p>HTML wins</p>';
-  const mdContent = '# Markdown loses';
+test("renderHTML - .html + .md: HTML file takes precedence over md", () => {
+  const htmlContent = "<p>HTML wins</p>";
+  const mdContent = "# Markdown loses";
   const context = createMockContext({
     files: { html: htmlContent, md: mdContent },
   });
@@ -83,11 +81,11 @@ test('renderHTML - .html + .md: HTML file takes precedence over md', () => {
   const result = component.renderHTML(createRenderArgs(context));
 
   expect(result).toEqual(htmlContent);
-  expect(result.includes('Markdown loses')).toEqual(false);
+  expect(result.includes("Markdown loses")).toEqual(false);
 });
 
-test('renderHTML - .html only: returns HTML file content', () => {
-  const htmlContent = '<section>Only HTML</section>';
+test("renderHTML - .html only: returns HTML file content", () => {
+  const htmlContent = "<section>Only HTML</section>";
   const context = createMockContext({
     files: { html: htmlContent },
   });
@@ -98,8 +96,8 @@ test('renderHTML - .html only: returns HTML file content', () => {
   expect(result).toEqual(htmlContent);
 });
 
-test('renderHTML - .md only: wraps markdown in <mark-down> and includes slot', () => {
-  const mdContent = '# Page Title\n\nPage body';
+test("renderHTML - .md only: wraps markdown in <mark-down> and includes slot", () => {
+  const mdContent = "# Page Title\n\nPage body";
   const context = createMockContext({
     files: { md: mdContent },
   });
@@ -107,14 +105,14 @@ test('renderHTML - .md only: wraps markdown in <mark-down> and includes slot', (
   const component = new PageComponent();
   const result = component.renderHTML(createRenderArgs(context));
 
-  expect(result).toContain('<mark-down>');
-  expect(result).toContain('</mark-down>');
-  expect(result).toContain('<router-slot></router-slot>');
+  expect(result).toContain("<mark-down>");
+  expect(result).toContain("</mark-down>");
+  expect(result).toContain("<router-slot></router-slot>");
   // Markdown content should be included (it gets HTML escaped)
-  expect(result).toContain('# Page Title');
+  expect(result).toContain("# Page Title");
 });
 
-test('renderHTML - .md only: escapes markdown content', () => {
+test("renderHTML - .md only: escapes markdown content", () => {
   const mdContent = '<script>alert("xss")</script>';
   const context = createMockContext({
     files: { md: mdContent },
@@ -123,12 +121,12 @@ test('renderHTML - .md only: escapes markdown content', () => {
   const component = new PageComponent();
   const result = component.renderHTML(createRenderArgs(context));
 
-  expect(result).toContain('&lt;script&gt;');
-  expect(result).toContain('&lt;/script&gt;');
-  expect(result.includes('<script>')).toEqual(false);
+  expect(result).toContain("&lt;script&gt;");
+  expect(result).toContain("&lt;/script&gt;");
+  expect(result.includes("<script>")).toEqual(false);
 });
 
-test('renderHTML - Neither .html nor .md: returns bare <router-slot>', () => {
+test("renderHTML - Neither .html nor .md: returns bare <router-slot>", () => {
   const context = createMockContext({
     files: {},
   });
@@ -136,25 +134,25 @@ test('renderHTML - Neither .html nor .md: returns bare <router-slot>', () => {
   const component = new PageComponent();
   const result = component.renderHTML(createRenderArgs(context));
 
-  expect(result).toEqual('<router-slot></router-slot>');
+  expect(result).toEqual("<router-slot></router-slot>");
 });
 
-test('renderHTML - No files object: returns bare <router-slot>', () => {
+test("renderHTML - No files object: returns bare <router-slot>", () => {
   const context = createMockContext({});
 
   const component = new PageComponent();
   const result = component.renderHTML(createRenderArgs(context));
 
-  expect(result).toEqual('<router-slot></router-slot>');
+  expect(result).toEqual("<router-slot></router-slot>");
 });
 
 // ============================================================================
 // CSS Inclusion Tests
 // ============================================================================
 
-test('renderHTML - CSS file: prepends <style> tag to HTML', () => {
-  const cssContent = '.page { color: blue; }';
-  const htmlContent = '<div>Styled</div>';
+test("renderHTML - CSS file: prepends <style> tag to HTML", () => {
+  const cssContent = ".page { color: blue; }";
+  const htmlContent = "<div>Styled</div>";
   const context = createMockContext({
     files: { css: cssContent, html: htmlContent },
   });
@@ -162,13 +160,13 @@ test('renderHTML - CSS file: prepends <style> tag to HTML', () => {
   const component = new PageComponent();
   const result = component.renderHTML(createRenderArgs(context));
 
-  expect(result).toContain('<style>.page { color: blue; }</style>');
-  expect(result).toContain('<div>Styled</div>');
+  expect(result).toContain("<style>.page { color: blue; }</style>");
+  expect(result).toContain("<div>Styled</div>");
 });
 
-test('renderHTML - CSS + .md: CSS prepended to <mark-down> wrapper', () => {
-  const cssContent = 'body { margin: 0; }';
-  const mdContent = '# Styled Markdown';
+test("renderHTML - CSS + .md: CSS prepended to <mark-down> wrapper", () => {
+  const cssContent = "body { margin: 0; }";
+  const mdContent = "# Styled Markdown";
   const context = createMockContext({
     files: { css: cssContent, md: mdContent },
   });
@@ -176,12 +174,12 @@ test('renderHTML - CSS + .md: CSS prepended to <mark-down> wrapper', () => {
   const component = new PageComponent();
   const result = component.renderHTML(createRenderArgs(context));
 
-  expect(result).toContain('<style>body { margin: 0; }</style>');
-  expect(result).toContain('<mark-down>');
+  expect(result).toContain("<style>body { margin: 0; }</style>");
+  expect(result).toContain("<mark-down>");
 });
 
-test('renderHTML - No CSS: no <style> tag included', () => {
-  const htmlContent = '<p>No styles</p>';
+test("renderHTML - No CSS: no <style> tag included", () => {
+  const htmlContent = "<p>No styles</p>";
   const context = createMockContext({
     files: { html: htmlContent },
   });
@@ -189,16 +187,16 @@ test('renderHTML - No CSS: no <style> tag included', () => {
   const component = new PageComponent();
   const result = component.renderHTML(createRenderArgs(context));
 
-  expect(result.includes('<style>')).toEqual(false);
+  expect(result.includes("<style>")).toEqual(false);
 });
 
 // ============================================================================
 // <mark-down> Tag Replacement Tests
 // ============================================================================
 
-test('renderHTML - .html with <mark-down></mark-down>: replaces with .md content', () => {
-  const htmlContent = '<div><mark-down></mark-down></div>';
-  const mdContent = '# Embedded Markdown';
+test("renderHTML - .html with <mark-down></mark-down>: replaces with .md content", () => {
+  const htmlContent = "<div><mark-down></mark-down></div>";
+  const mdContent = "# Embedded Markdown";
   const context = createMockContext({
     files: { html: htmlContent, md: mdContent },
   });
@@ -206,12 +204,12 @@ test('renderHTML - .html with <mark-down></mark-down>: replaces with .md content
   const component = new PageComponent();
   const result = component.renderHTML(createRenderArgs(context));
 
-  expect(result).toContain('<mark-down># Embedded Markdown</mark-down>');
+  expect(result).toContain("<mark-down># Embedded Markdown</mark-down>");
 });
 
-test('renderHTML - .html with <mark-down></mark-down>: escapes .md content', () => {
-  const htmlContent = '<div><mark-down></mark-down></div>';
-  const mdContent = '<tag>content</tag>';
+test("renderHTML - .html with <mark-down></mark-down>: escapes .md content", () => {
+  const htmlContent = "<div><mark-down></mark-down></div>";
+  const mdContent = "<tag>content</tag>";
   const context = createMockContext({
     files: { html: htmlContent, md: mdContent },
   });
@@ -219,12 +217,12 @@ test('renderHTML - .html with <mark-down></mark-down>: escapes .md content', () 
   const component = new PageComponent();
   const result = component.renderHTML(createRenderArgs(context));
 
-  expect(result).toContain('&lt;tag&gt;');
-  expect(result.includes('<tag>')).toEqual(false);
+  expect(result).toContain("&lt;tag&gt;");
+  expect(result.includes("<tag>")).toEqual(false);
 });
 
-test('renderHTML - .html with <mark-down></mark-down> but no .md: leaves tag empty', () => {
-  const htmlContent = '<div><mark-down></mark-down></div>';
+test("renderHTML - .html with <mark-down></mark-down> but no .md: leaves tag empty", () => {
+  const htmlContent = "<div><mark-down></mark-down></div>";
   const context = createMockContext({
     files: { html: htmlContent },
   });
@@ -233,12 +231,12 @@ test('renderHTML - .html with <mark-down></mark-down> but no .md: leaves tag emp
   const result = component.renderHTML(createRenderArgs(context));
 
   expect(result).toEqual(htmlContent);
-  expect(result).toContain('<mark-down></mark-down>');
+  expect(result).toContain("<mark-down></mark-down>");
 });
 
-test('renderHTML - .html without <mark-down></mark-down>: ignores .md', () => {
-  const htmlContent = '<div>No placeholder</div>';
-  const mdContent = '# This is ignored';
+test("renderHTML - .html without <mark-down></mark-down>: ignores .md", () => {
+  const htmlContent = "<div>No placeholder</div>";
+  const mdContent = "# This is ignored";
   const context = createMockContext({
     files: { html: htmlContent, md: mdContent },
   });
@@ -247,12 +245,12 @@ test('renderHTML - .html without <mark-down></mark-down>: ignores .md', () => {
   const result = component.renderHTML(createRenderArgs(context));
 
   expect(result).toEqual(htmlContent);
-  expect(result.includes('This is ignored')).toEqual(false);
+  expect(result.includes("This is ignored")).toEqual(false);
 });
 
-test('renderHTML - Multiple <mark-down></mark-down>: only first is replaced', () => {
-  const htmlContent = '<div><mark-down></mark-down> and <mark-down></mark-down></div>';
-  const mdContent = '# Content';
+test("renderHTML - Multiple <mark-down></mark-down>: only first is replaced", () => {
+  const htmlContent = "<div><mark-down></mark-down> and <mark-down></mark-down></div>";
+  const mdContent = "# Content";
   const context = createMockContext({
     files: { html: htmlContent, md: mdContent },
   });
@@ -261,8 +259,8 @@ test('renderHTML - Multiple <mark-down></mark-down>: only first is replaced', ()
   const result = component.renderHTML(createRenderArgs(context));
 
   // Only the first placeholder should be replaced
-  const firstReplaced = result.includes('<mark-down># Content</mark-down>');
-  const hasSecondPlaceholder = result.includes('<mark-down></mark-down>');
+  const firstReplaced = result.includes("<mark-down># Content</mark-down>");
+  const hasSecondPlaceholder = result.includes("<mark-down></mark-down>");
 
   expect(firstReplaced && hasSecondPlaceholder).toEqual(true);
 });
@@ -271,8 +269,8 @@ test('renderHTML - Multiple <mark-down></mark-down>: only first is replaced', ()
 // renderMarkdown Fallback Chain Tests
 // ============================================================================
 
-test('renderMarkdown - .md present: returns markdown file content', () => {
-  const mdContent = '# Page Title\n\nContent here';
+test("renderMarkdown - .md present: returns markdown file content", () => {
+  const mdContent = "# Page Title\n\nContent here";
   const context = createMockContext({
     files: { md: mdContent },
   });
@@ -283,9 +281,9 @@ test('renderMarkdown - .md present: returns markdown file content', () => {
   expect(result).toEqual(mdContent);
 });
 
-test('renderMarkdown - .md + .html: returns only .md content', () => {
-  const mdContent = '# Markdown';
-  const htmlContent = '<p>HTML</p>';
+test("renderMarkdown - .md + .html: returns only .md content", () => {
+  const mdContent = "# Markdown";
+  const htmlContent = "<p>HTML</p>";
   const context = createMockContext({
     files: { md: mdContent, html: htmlContent },
   });
@@ -294,11 +292,11 @@ test('renderMarkdown - .md + .html: returns only .md content', () => {
   const result = component.renderMarkdown(createRenderArgs(context));
 
   expect(result).toEqual(mdContent);
-  expect(result.includes('HTML')).toEqual(false);
+  expect(result.includes("HTML")).toEqual(false);
 });
 
-test('renderMarkdown - Only .html present: returns router-slot placeholder', () => {
-  const htmlContent = '<div>HTML only</div>';
+test("renderMarkdown - Only .html present: returns router-slot placeholder", () => {
+  const htmlContent = "<div>HTML only</div>";
   const context = createMockContext({
     files: { html: htmlContent },
   });
@@ -306,10 +304,10 @@ test('renderMarkdown - Only .html present: returns router-slot placeholder', () 
   const component = new PageComponent();
   const result = component.renderMarkdown(createRenderArgs(context));
 
-  expect(result).toEqual('```router-slot\n```');
+  expect(result).toEqual("```router-slot\n```");
 });
 
-test('renderMarkdown - No files: returns router-slot placeholder', () => {
+test("renderMarkdown - No files: returns router-slot placeholder", () => {
   const context = createMockContext({
     files: {},
   });
@@ -317,19 +315,19 @@ test('renderMarkdown - No files: returns router-slot placeholder', () => {
   const component = new PageComponent();
   const result = component.renderMarkdown(createRenderArgs(context));
 
-  expect(result).toEqual('```router-slot\n```');
+  expect(result).toEqual("```router-slot\n```");
 });
 
-test('renderMarkdown - No files object: returns router-slot placeholder', () => {
+test("renderMarkdown - No files object: returns router-slot placeholder", () => {
   const context = createMockContext({});
 
   const component = new PageComponent();
   const result = component.renderMarkdown(createRenderArgs(context));
 
-  expect(result).toEqual('```router-slot\n```');
+  expect(result).toEqual("```router-slot\n```");
 });
 
-test('renderMarkdown - router-slot placeholder has correct format', () => {
+test("renderMarkdown - router-slot placeholder has correct format", () => {
   const context = createMockContext({
     files: {},
   });
@@ -338,17 +336,17 @@ test('renderMarkdown - router-slot placeholder has correct format', () => {
   const result = component.renderMarkdown(createRenderArgs(context));
 
   // Must be exactly this format with newline
-  expect(result).toEqual('```router-slot\n```');
-  expect(result.includes('```router-slot')).toEqual(true);
+  expect(result).toEqual("```router-slot\n```");
+  expect(result.includes("```router-slot")).toEqual(true);
 });
 
 // ============================================================================
 // Fallback Table Comprehensive Tests
 // ============================================================================
 
-test('Fallback table - .html + .md', () => {
-  const htmlContent = '<article>HTML Article</article>';
-  const mdContent = '# Markdown Article';
+test("Fallback table - .html + .md", () => {
+  const htmlContent = "<article>HTML Article</article>";
+  const mdContent = "# Markdown Article";
   const context = createMockContext({
     files: { html: htmlContent, md: mdContent },
   });
@@ -363,8 +361,8 @@ test('Fallback table - .html + .md', () => {
   expect(mdResult).toEqual(mdContent);
 });
 
-test('Fallback table - .html only', () => {
-  const htmlContent = '<header>HTML Header</header>';
+test("Fallback table - .html only", () => {
+  const htmlContent = "<header>HTML Header</header>";
   const context = createMockContext({
     files: { html: htmlContent },
   });
@@ -376,11 +374,11 @@ test('Fallback table - .html only', () => {
   // renderHTML should return HTML file
   expect(htmlResult).toEqual(htmlContent);
   // renderMarkdown should return router-slot placeholder
-  expect(mdResult).toEqual('```router-slot\n```');
+  expect(mdResult).toEqual("```router-slot\n```");
 });
 
-test('Fallback table - .md only', () => {
-  const mdContent = '# Markdown Page\n\nContent';
+test("Fallback table - .md only", () => {
+  const mdContent = "# Markdown Page\n\nContent";
   const context = createMockContext({
     files: { md: mdContent },
   });
@@ -390,14 +388,14 @@ test('Fallback table - .md only', () => {
   const mdResult = component.renderMarkdown(createRenderArgs(context));
 
   // renderHTML should wrap markdown with <mark-down> and add slot
-  expect(htmlResult).toContain('<mark-down>');
-  expect(htmlResult).toContain('</mark-down>');
-  expect(htmlResult).toContain('<router-slot></router-slot>');
+  expect(htmlResult).toContain("<mark-down>");
+  expect(htmlResult).toContain("</mark-down>");
+  expect(htmlResult).toContain("<router-slot></router-slot>");
   // renderMarkdown should return Markdown file
   expect(mdResult).toEqual(mdContent);
 });
 
-test('Fallback table - Neither .html nor .md', () => {
+test("Fallback table - Neither .html nor .md", () => {
   const context = createMockContext({
     files: {},
   });
@@ -407,18 +405,18 @@ test('Fallback table - Neither .html nor .md', () => {
   const mdResult = component.renderMarkdown(createRenderArgs(context));
 
   // renderHTML should return bare slot
-  expect(htmlResult).toEqual('<router-slot></router-slot>');
+  expect(htmlResult).toEqual("<router-slot></router-slot>");
   // renderMarkdown should return router-slot placeholder
-  expect(mdResult).toEqual('```router-slot\n```');
+  expect(mdResult).toEqual("```router-slot\n```");
 });
 
 // ============================================================================
 // Slot Presence Tests (Parent/Child Nesting)
 // ============================================================================
 
-test('Slot presence - .html + .md with slot: both modes nest properly', () => {
+test("Slot presence - .html + .md with slot: both modes nest properly", () => {
   const htmlContent = '<div class="layout"><router-slot></router-slot></div>';
-  const mdContent = '# Layout\n\n```router-slot\n```';
+  const mdContent = "# Layout\n\n```router-slot\n```";
   const context = createMockContext({
     files: { html: htmlContent, md: mdContent },
   });
@@ -428,13 +426,13 @@ test('Slot presence - .html + .md with slot: both modes nest properly', () => {
   const mdResult = component.renderMarkdown(createRenderArgs(context));
 
   // HTML mode should have slot
-  expect(htmlResult).toContain('<router-slot></router-slot>');
+  expect(htmlResult).toContain("<router-slot></router-slot>");
   // Markdown mode should have slot
-  expect(mdResult).toContain('```router-slot');
+  expect(mdResult).toContain("```router-slot");
 });
 
-test('Slot presence - .md only with no explicit slot: auto-adds slot in HTML', () => {
-  const mdContent = '# Content';
+test("Slot presence - .md only with no explicit slot: auto-adds slot in HTML", () => {
+  const mdContent = "# Content";
   const context = createMockContext({
     files: { md: mdContent },
   });
@@ -443,10 +441,10 @@ test('Slot presence - .md only with no explicit slot: auto-adds slot in HTML', (
   const htmlResult = component.renderHTML(createRenderArgs(context));
 
   // Even though .md has no explicit slot, renderHTML adds one for nesting
-  expect(htmlResult).toContain('<router-slot></router-slot>');
+  expect(htmlResult).toContain("<router-slot></router-slot>");
 });
 
-test('Slot presence - No files: both modes produce slots', () => {
+test("Slot presence - No files: both modes produce slots", () => {
   const context = createMockContext({
     files: {},
   });
@@ -456,41 +454,41 @@ test('Slot presence - No files: both modes produce slots', () => {
   const mdResult = component.renderMarkdown(createRenderArgs(context));
 
   // HTML mode: bare slot
-  expect(htmlResult).toEqual('<router-slot></router-slot>');
+  expect(htmlResult).toEqual("<router-slot></router-slot>");
   // Markdown mode: slot placeholder
-  expect(mdResult).toEqual('```router-slot\n```');
+  expect(mdResult).toEqual("```router-slot\n```");
 });
 
 // ============================================================================
 // Edge Cases & Special Scenarios
 // ============================================================================
 
-test('Edge case - Empty HTML string', () => {
+test("Edge case - Empty HTML string", () => {
   const context = createMockContext({
-    files: { html: '' },
+    files: { html: "" },
   });
 
   const component = new PageComponent();
   const result = component.renderHTML(createRenderArgs(context));
 
   // Empty string is falsy, so it falls through to the next fallback: bare slot
-  expect(result).toEqual('<router-slot></router-slot>');
+  expect(result).toEqual("<router-slot></router-slot>");
 });
 
-test('Edge case - Empty Markdown string', () => {
+test("Edge case - Empty Markdown string", () => {
   const context = createMockContext({
-    files: { md: '' },
+    files: { md: "" },
   });
 
   const component = new PageComponent();
   const htmlResult = component.renderHTML(createRenderArgs(context));
 
   // Empty markdown is falsy, so it falls through to the next fallback: bare slot
-  expect(htmlResult).toEqual('<router-slot></router-slot>');
+  expect(htmlResult).toEqual("<router-slot></router-slot>");
 });
 
-test('Edge case - Markdown with special HTML characters', () => {
-  const mdContent = '# Title\n\n```html\n<div>&nbsp;</div>\n```';
+test("Edge case - Markdown with special HTML characters", () => {
+  const mdContent = "# Title\n\n```html\n<div>&nbsp;</div>\n```";
   const context = createMockContext({
     files: { md: mdContent },
   });
@@ -499,12 +497,12 @@ test('Edge case - Markdown with special HTML characters', () => {
   const htmlResult = component.renderHTML(createRenderArgs(context));
 
   // HTML should be escaped when wrapped in mark-down
-  expect(htmlResult).toContain('&lt;div&gt;');
+  expect(htmlResult).toContain("&lt;div&gt;");
 });
 
-test('Edge case - CSS with HTML characters', () => {
+test("Edge case - CSS with HTML characters", () => {
   const cssContent = 'body::before { content: "<"; }';
-  const htmlContent = '<p>Test</p>';
+  const htmlContent = "<p>Test</p>";
   const context = createMockContext({
     files: { css: cssContent, html: htmlContent },
   });
@@ -516,8 +514,8 @@ test('Edge case - CSS with HTML characters', () => {
   expect(result).toContain('body::before { content: "<"; }');
 });
 
-test('Edge case - HTML with newlines and indentation', () => {
-  const htmlContent = '<div>\n  <p>Indented</p>\n</div>';
+test("Edge case - HTML with newlines and indentation", () => {
+  const htmlContent = "<div>\n  <p>Indented</p>\n</div>";
   const context = createMockContext({
     files: { html: htmlContent },
   });
@@ -529,8 +527,8 @@ test('Edge case - HTML with newlines and indentation', () => {
   expect(result).toEqual(htmlContent);
 });
 
-test('Edge case - Markdown with code blocks containing router-slot', () => {
-  const mdContent = '# Example\n\n```\nrouter-slot\n```\n\nNot a real slot';
+test("Edge case - Markdown with code blocks containing router-slot", () => {
+  const mdContent = "# Example\n\n```\nrouter-slot\n```\n\nNot a real slot";
   const context = createMockContext({
     files: { md: mdContent },
   });
@@ -542,8 +540,8 @@ test('Edge case - Markdown with code blocks containing router-slot', () => {
   expect(result).toEqual(mdContent);
 });
 
-test('Edge case - .html with multiple <mark-down> tags but no .md', () => {
-  const htmlContent = '<div><mark-down></mark-down> and <mark-down></mark-down></div>';
+test("Edge case - .html with multiple <mark-down> tags but no .md", () => {
+  const htmlContent = "<div><mark-down></mark-down> and <mark-down></mark-down></div>";
   const context = createMockContext({
     files: { html: htmlContent },
   });
@@ -555,10 +553,10 @@ test('Edge case - .html with multiple <mark-down> tags but no .md', () => {
   expect(result).toEqual(htmlContent);
 });
 
-test('Edge case - CSS + markdown with <mark-down> placeholder in HTML', () => {
-  const cssContent = 'p { color: red; }';
-  const mdContent = '# Title';
-  const htmlContent = '<div><mark-down></mark-down></div>';
+test("Edge case - CSS + markdown with <mark-down> placeholder in HTML", () => {
+  const cssContent = "p { color: red; }";
+  const mdContent = "# Title";
+  const htmlContent = "<div><mark-down></mark-down></div>";
   const context = createMockContext({
     files: { css: cssContent, md: mdContent, html: htmlContent },
   });
@@ -567,30 +565,28 @@ test('Edge case - CSS + markdown with <mark-down> placeholder in HTML', () => {
   const result = component.renderHTML(createRenderArgs(context));
 
   // CSS should be prepended
-  expect(result).toContain('<style>p { color: red; }</style>');
+  expect(result).toContain("<style>p { color: red; }</style>");
   // Markdown should replace the placeholder
-  expect(result).toContain('<mark-down># Title</mark-down>');
+  expect(result).toContain("<mark-down># Title</mark-down>");
 });
 
 // ============================================================================
 // Default Instance Tests
 // ============================================================================
 
-test('Default instance - exported default is PageComponent instance', async () => {
+test("Default instance - exported default is PageComponent instance", async () => {
   // Import the default export
-  const { default: defaultInstance } = await import(
-    '../../core/component/page.component.ts'
-  );
+  const { default: defaultInstance } = await import("../../core/component/page.component.ts");
 
   expect(defaultInstance instanceof PageComponent).toEqual(true);
-  expect(defaultInstance.name).toEqual('page');
+  expect(defaultInstance.name).toEqual("page");
 });
 
 // ============================================================================
 // getData Override Tests
 // ============================================================================
 
-test('getData - default returns null', async () => {
+test("getData - default returns null", async () => {
   const component = new PageComponent();
   const result = await component.getData({
     params: {},
@@ -604,7 +600,7 @@ test('getData - default returns null', async () => {
 // getTitle Override Tests
 // ============================================================================
 
-test('getTitle - default returns undefined', () => {
+test("getTitle - default returns undefined", () => {
   const component = new PageComponent();
   const result = component.getTitle(createRenderArgs());
 

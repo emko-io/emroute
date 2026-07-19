@@ -14,7 +14,7 @@ export interface ToastHandle {
   update(opts: { message?: string; type?: string; timeout?: number }): void;
 }
 
-export type ToastType = 'success' | 'error' | 'warning' | 'info';
+export type ToastType = "success" | "error" | "warning" | "info";
 
 export interface ToastFunction {
   (options: ToastOptions): ToastHandle;
@@ -37,7 +37,8 @@ export interface OverlayService {
   dismissAll(): void;
 }
 
-export interface ModalOptions<T = undefined> { // eslint-disable-line @typescript-eslint/no-unused-vars
+export interface ModalOptions<T = undefined> {
+  // eslint-disable-line @typescript-eslint/no-unused-vars
   render(dialog: HTMLDialogElement): void;
   onClose?(): void;
 }

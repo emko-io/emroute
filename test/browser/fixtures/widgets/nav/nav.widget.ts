@@ -6,7 +6,7 @@
  * file for styling, demonstrating the widget CSS feature.
  */
 
-import { WidgetComponent } from '@emkodev/emroute';
+import { WidgetComponent } from "@emkodev/emroute";
 
 interface NavLink {
   label: string;
@@ -19,56 +19,57 @@ interface NavData {
 }
 
 class NavWidget extends WidgetComponent<Record<string, unknown>, NavData> {
-  override readonly name = 'nav';
+  override readonly name = "nav";
 
-  override getData(args: this['DataArgs']): Promise<NavData> {
-    const pathname = args.context.pathname ?? '/';
+  override getData(args: this["DataArgs"]): Promise<NavData> {
+    const pathname = args.context.pathname ?? "/";
 
     const links: NavLink[] = [
-      { label: 'Home', href: '/', active: false },
-      { label: 'About', href: '/about', active: false },
-      { label: 'Articles', href: '/articles', active: false },
-      { label: 'Projects', href: '/projects', active: false },
-      { label: 'Dashboard', href: '/dashboard', active: false },
-      { label: 'Guide', href: '/guide', active: false },
-      { label: 'Blog', href: '/blog', active: false },
-      { label: 'Profile', href: '/profile', active: false },
-      { label: 'Docs', href: '/docs', active: false },
+      { label: "Home", href: "/", active: false },
+      { label: "About", href: "/about", active: false },
+      { label: "Articles", href: "/articles", active: false },
+      { label: "Projects", href: "/projects", active: false },
+      { label: "Dashboard", href: "/dashboard", active: false },
+      { label: "Guide", href: "/guide", active: false },
+      { label: "Blog", href: "/blog", active: false },
+      { label: "Profile", href: "/profile", active: false },
+      { label: "Docs", href: "/docs", active: false },
     ];
 
     for (const link of links) {
-      link.active = pathname === link.href ||
-        (link.href !== '/' && pathname.startsWith(link.href + '/')) ||
-        (link.href !== '/' && pathname.startsWith(link.href));
+      link.active =
+        pathname === link.href ||
+        (link.href !== "/" && pathname.startsWith(link.href + "/")) ||
+        (link.href !== "/" && pathname.startsWith(link.href));
     }
     // Special case: Home is active only for exact match
-    links[0]!.active = pathname === '/';
+    links[0]!.active = pathname === "/";
 
     return Promise.resolve({ links });
   }
 
-  override renderHTML(args: this['RenderArgs']): string {
+  override renderHTML(args: this["RenderArgs"]): string {
     const { data } = args;
 
     if (!data) return `<nav class="site-nav">Loading...</nav>`;
 
     const items = data.links
       .map((link) => {
-        const cls = link.active ? ' class="active"' : '';
-        return `<a href="${link.href.slice(1) || '.'}"${cls}>${link.label}</a>`;
+        const cls = link.active ? ' class="active"' : "";
+        return `<a href="${link.href.slice(1) || "."}"${cls}>${link.label}</a>`;
       })
-      .join('\n      ');
+      .join("\n      ");
 
     return `<nav class="site-nav">
       ${items}
     </nav>`;
   }
 
-  override renderMarkdown({ data }: this['RenderArgs']): string {
-    if (!data) return '';
+  override renderMarkdown({ data }: this["RenderArgs"]): string {
+    if (!data) return "";
     return data.links
-      .map((l) => l.active ? `**${l.label}**` : `[${l.label}](${l.href})`)
-      .join(' | ');
+      .map((l) => (l.active ? `**${l.label}**` : `[${l.label}](${l.href})`))
+      .join(" | ");
   }
 }
 

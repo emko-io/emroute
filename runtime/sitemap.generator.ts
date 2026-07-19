@@ -17,19 +17,12 @@
  * @see https://www.sitemaps.org/protocol.html
  */
 
-import { escapeHtml } from '../core/util/html.util.ts';
-import { DEFAULT_BASE_PATH } from '../core/type/base-path.type.ts';
-import type { RouteNode } from '../core/type/route-tree.type.ts';
+import { escapeHtml } from "../core/util/html.util.ts";
+import { DEFAULT_BASE_PATH } from "../core/type/base-path.type.ts";
+import type { RouteNode } from "../core/type/route-tree.type.ts";
 
 /** Valid changefreq values per sitemaps.org protocol. */
-export type Changefreq =
-  | 'always'
-  | 'hourly'
-  | 'daily'
-  | 'weekly'
-  | 'monthly'
-  | 'yearly'
-  | 'never';
+export type Changefreq = "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never";
 
 /** Per-route sitemap overrides. */
 export interface SitemapRouteOptions {
@@ -78,18 +71,18 @@ interface SitemapEntry {
 
 const XML_HEADER = '<?xml version="1.0" encoding="UTF-8"?>';
 const URLSET_OPEN = '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
-const URLSET_CLOSE = '</urlset>';
+const URLSET_CLOSE = "</urlset>";
 const MAX_URLS = 50_000;
 
 /** Check if a route pattern contains dynamic or wildcard segments. */
 function isDynamic(pattern: string): boolean {
-  return pattern.includes(':') || pattern.includes('*');
+  return pattern.includes(":") || pattern.includes("*");
 }
 
 /** Build the absolute URL for a route path. */
-function buildLoc(baseUrl: string, path: string, basePath = ''): string {
-  const base = baseUrl.replace(/\/+$/, '');
-  if (path === '/' && basePath) return `${base}${basePath}/`;
+function buildLoc(baseUrl: string, path: string, basePath = ""): string {
+  const base = baseUrl.replace(/\/+$/, "");
+  if (path === "/" && basePath) return `${base}${basePath}/`;
   return `${base}${basePath}${path}`;
 }
 
@@ -107,10 +100,7 @@ function expandDynamic(pattern: string, values: string[]): string[] {
 }
 
 /** Resolve route options: per-route override > defaults > empty. */
-function resolveOptions(
-  pattern: string,
-  options: SitemapOptions,
-): SitemapRouteOptions {
+function resolveOptions(pattern: string, options: SitemapOptions): SitemapRouteOptions {
   return { ...options.defaults, ...options.routes?.[pattern] };
 }
 
@@ -129,7 +119,7 @@ function serializeEntry(entry: SitemapEntry): string {
   }
 
   lines.push(`  </url>`);
-  return lines.join('\n');
+  return lines.join("\n");
 }
 
 /**
@@ -139,12 +129,8 @@ function serializeEntry(entry: SitemapEntry): string {
 function collectPatterns(node: RouteNode, prefix: string, out: string[]): void {
   // This node has page files — it's a page route
   if (node.files && !node.redirect) {
-    out.push(prefix || '/');
-  } else if (
-    prefix &&
-    node.wildcard?.child.files &&
-    !node.wildcard.child.redirect
-  ) {
+    out.push(prefix || "/");
+  } else if (prefix && node.wildcard?.child.files && !node.wildcard.child.redirect) {
     // A wildcard also matches its own base with an empty rest, so the section
     // landing page (routes/setup/index.page.ts → /setup) is a static URL.
     // The root is excluded: RouteTrie.match does not fall back to a wildcard
@@ -182,7 +168,7 @@ export async function generateSitemap(
   const bp = options.basePath ?? DEFAULT_BASE_PATH.html;
 
   const patterns: string[] = [];
-  collectPatterns(routeTree, '', patterns);
+  collectPatterns(routeTree, "", patterns);
 
   for (const pattern of patterns) {
     const routeOpts = resolveOptions(pattern, options);
@@ -212,7 +198,7 @@ export async function generateSitemap(
     if (entries.length >= MAX_URLS) break;
   }
 
-  const urlEntries = entries.slice(0, MAX_URLS).map(serializeEntry).join('\n');
+  const urlEntries = entries.slice(0, MAX_URLS).map(serializeEntry).join("\n");
 
   return `${XML_HEADER}\n${URLSET_OPEN}\n${urlEntries}\n${URLSET_CLOSE}\n`;
 }

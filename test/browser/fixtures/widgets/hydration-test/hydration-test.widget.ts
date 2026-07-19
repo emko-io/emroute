@@ -1,4 +1,4 @@
-import { WidgetComponent } from '@emkodev/emroute';
+import { WidgetComponent } from "@emkodev/emroute";
 
 // Track browser-side getData calls (resets per page load)
 declare global {
@@ -11,11 +11,11 @@ interface HydrationData {
 }
 
 class HydrationTestWidget extends WidgetComponent<Record<string, never>, HydrationData> {
-  override readonly name = 'hydration-test';
+  override readonly name = "hydration-test";
   private clickCount = 0;
   private handleClick = () => {
     this.clickCount++;
-    const countSpan = this.element?.querySelector<HTMLElement>('#click-count');
+    const countSpan = this.element?.querySelector<HTMLElement>("#click-count");
     if (countSpan) {
       countSpan.textContent = String(this.clickCount);
     }
@@ -23,11 +23,11 @@ class HydrationTestWidget extends WidgetComponent<Record<string, never>, Hydrati
 
   override getData() {
     // Increment browser-side counter (only exists in browser context)
-    if (typeof globalThis !== 'undefined') {
+    if (typeof globalThis !== "undefined") {
       globalThis.__hydration_test_calls = (globalThis.__hydration_test_calls || 0) + 1;
     }
 
-    const ssrRendered = typeof document === 'undefined';
+    const ssrRendered = typeof document === "undefined";
     return Promise.resolve({
       ssrRendered,
       renderTime: Date.now(),
@@ -36,28 +36,27 @@ class HydrationTestWidget extends WidgetComponent<Record<string, never>, Hydrati
 
   override hydrate(): void {
     // Called after rendering (both SSR adoption and SPA navigation)
-    const button = this.element?.querySelector<HTMLElement>('#click-counter');
-    const statusSpan = this.element?.querySelector<HTMLElement>('#listener-state');
+    const button = this.element?.querySelector<HTMLElement>("#click-counter");
+    const statusSpan = this.element?.querySelector<HTMLElement>("#listener-state");
 
     if (button && statusSpan) {
-      button.addEventListener('click', this.handleClick);
+      button.addEventListener("click", this.handleClick);
 
-      statusSpan.textContent = 'attached';
-      statusSpan.setAttribute('data-attached-at', String(Date.now()));
+      statusSpan.textContent = "attached";
+      statusSpan.setAttribute("data-attached-at", String(Date.now()));
     }
   }
 
-  override renderHTML({ data }: this['RenderArgs']) {
-    if (!data) return '<p>Loading...</p>';
+  override renderHTML({ data }: this["RenderArgs"]) {
+    if (!data) return "<p>Loading...</p>";
 
     // In SSR (no document), render 0 — browser-side counter hasn't started yet
-    const browserCalls = typeof document !== 'undefined'
-      ? globalThis.__hydration_test_calls || 0
-      : 0;
+    const browserCalls =
+      typeof document !== "undefined" ? globalThis.__hydration_test_calls || 0 : 0;
 
     return `<div id="hydration-content" data-ssr="${data.ssrRendered}">
   <h1>Hydration Test</h1>
-  <p id="render-context">${data.ssrRendered ? 'SSR rendered' : 'SPA rendered'}</p>
+  <p id="render-context">${data.ssrRendered ? "SSR rendered" : "SPA rendered"}</p>
   <p id="render-time">Render time: ${data.renderTime}</p>
   <p id="timestamp">Timestamp: ${data.renderTime}</p>
   <p id="browser-calls">Browser getData calls: <span id="call-count">${browserCalls}</span></p>
@@ -70,18 +69,18 @@ class HydrationTestWidget extends WidgetComponent<Record<string, never>, Hydrati
 </div>`;
   }
 
-  override renderMarkdown({ data }: this['RenderArgs']) {
-    if (!data) return '';
+  override renderMarkdown({ data }: this["RenderArgs"]) {
+    if (!data) return "";
     return `# Hydration Test\n\nBrowser getData calls: ${
-      typeof globalThis !== 'undefined' ? globalThis.__hydration_test_calls || 0 : 'N/A'
+      typeof globalThis !== "undefined" ? globalThis.__hydration_test_calls || 0 : "N/A"
     }`;
   }
 
   override destroy(): void {
     // Remove event listeners to prevent memory leaks
-    const button = this.element?.querySelector<HTMLElement>('#click-counter');
+    const button = this.element?.querySelector<HTMLElement>("#click-counter");
     if (button) {
-      button.removeEventListener('click', this.handleClick);
+      button.removeEventListener("click", this.handleClick);
     }
   }
 }

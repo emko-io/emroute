@@ -15,9 +15,9 @@
 
 // deno-lint-ignore-file no-explicit-any no-unused-vars
 
-import { test, expect, describe } from 'bun:test';
-import { createOverlayService } from '../../src/overlay/overlay.service.ts';
-import type { OverlayService } from '../../src/overlay/overlay.type.ts';
+import { test, expect, describe } from "bun:test";
+import { createOverlayService } from "../../src/overlay/overlay.service.ts";
+import type { OverlayService } from "../../src/overlay/overlay.type.ts";
 
 /**
  * Mock DOM environment for testing without a full DOM implementation
@@ -36,13 +36,14 @@ class MockCSSStyleDeclaration {
 }
 
 class MockHTMLElement {
-  tagName = 'DIV';
-  innerHTML = '';
-  textContent = '';
+  tagName = "DIV";
+  innerHTML = "";
+  textContent = "";
   hidden = false;
   style: MockCSSStyleDeclaration = new MockCSSStyleDeclaration();
   attributes: Map<string, string> = new Map();
-  private eventListeners: Map<string, Set<{ handler: (e: Event) => void; once: boolean }>> = new Map();
+  private eventListeners: Map<string, Set<{ handler: (e: Event) => void; once: boolean }>> =
+    new Map();
   children: MockHTMLElement[] = [];
   parentNode: MockHTMLElement | null = null;
 
@@ -121,8 +122,8 @@ class MockHTMLElement {
   }
 
   matches(selector: string): boolean {
-    if (selector === ':popover-open') {
-      return this.hasAttribute('popover') && this.style.display !== 'none';
+    if (selector === ":popover-open") {
+      return this.hasAttribute("popover") && this.style.display !== "none";
     }
     return false;
   }
@@ -132,11 +133,11 @@ class MockHTMLElement {
   }
 
   showPopover(): void {
-    this.style.display = 'block';
+    this.style.display = "block";
   }
 
   hidePopover(): void {
-    this.style.display = 'none';
+    this.style.display = "none";
   }
 
   getBoundingClientRect(): DOMRect {
@@ -186,7 +187,7 @@ class MockTemplateElement extends MockHTMLElement {
 
   constructor() {
     super();
-    this.tagName = 'TEMPLATE';
+    this.tagName = "TEMPLATE";
     this.content = new MockDocumentFragment();
   }
 }
@@ -240,10 +241,10 @@ class MockDocument {
   }
 
   createElement(tag: string): MockHTMLElement {
-    if (tag === 'dialog') {
+    if (tag === "dialog") {
       return new MockHTMLDialog();
     }
-    if (tag === 'template') {
+    if (tag === "template") {
       return new MockTemplateElement();
     }
     const el = new MockHTMLElement();
@@ -258,46 +259,46 @@ class MockDocument {
 
   querySelector(selector: string): MockHTMLElement | null {
     // Support #id selector for templates
-    if (selector.startsWith('#')) {
+    if (selector.startsWith("#")) {
       const id = selector.slice(1);
       return this.templates.get(id) ?? null;
     }
-    if (selector === 'dialog[data-overlay-modal]') {
+    if (selector === "dialog[data-overlay-modal]") {
       for (const child of this.body.children) {
-        if (child.getAttribute('data-overlay-modal') !== null) {
+        if (child.getAttribute("data-overlay-modal") !== null) {
           return child;
         }
       }
     }
-    if (selector === '[data-overlay-toast-container]') {
+    if (selector === "[data-overlay-toast-container]") {
       for (const child of this.body.children) {
-        if (child.getAttribute('data-overlay-toast-container') !== null) {
+        if (child.getAttribute("data-overlay-toast-container") !== null) {
           return child;
         }
       }
     }
-    if (selector === '[data-overlay-toast]') {
+    if (selector === "[data-overlay-toast]") {
       for (const child of this.body.children) {
-        if (child.getAttribute('data-overlay-toast') !== null) {
+        if (child.getAttribute("data-overlay-toast") !== null) {
           return child;
         }
         for (const grandchild of child.children) {
-          if (grandchild.getAttribute('data-overlay-toast') !== null) {
+          if (grandchild.getAttribute("data-overlay-toast") !== null) {
             return grandchild;
           }
         }
       }
     }
-    if (selector === '[data-overlay-popover]') {
+    if (selector === "[data-overlay-popover]") {
       for (const child of this.body.children) {
-        if (child.getAttribute('data-overlay-popover') !== null) {
+        if (child.getAttribute("data-overlay-popover") !== null) {
           return child;
         }
       }
     }
-    if (selector === 'style') {
+    if (selector === "style") {
       for (const child of this.head.children) {
-        if (child instanceof MockHTMLElement && child.constructor.name === 'MockHTMLElement') {
+        if (child instanceof MockHTMLElement && child.constructor.name === "MockHTMLElement") {
           return child;
         }
       }
@@ -307,7 +308,7 @@ class MockDocument {
 
   querySelectorAll(selector: string): MockHTMLElement[] {
     const result: MockHTMLElement[] = [];
-    if (selector === 'style') {
+    if (selector === "style") {
       return this.head.children;
     }
     return result;
@@ -355,7 +356,7 @@ function setupMocks(): void {
   (globalThis as any).MutationObserver = MockMutationObserver;
 
   // Create a simple MouseEvent mock if not available
-  if (typeof globalThis.MouseEvent === 'undefined') {
+  if (typeof globalThis.MouseEvent === "undefined") {
     (globalThis as any).MouseEvent = class extends Event {
       constructor(type: string, options?: EventInit) {
         super(type, options);
@@ -374,30 +375,30 @@ function teardownMocks(): void {
 
 /** Helper: build a toast template with standard data attributes. */
 function installToastTemplate(): void {
-  const tpl = mockDoc.createElement('template') as MockTemplateElement;
+  const tpl = mockDoc.createElement("template") as MockTemplateElement;
 
-  const wrapper = mockDoc.createElement('div');
-  wrapper.setAttribute('data-toast-wrapper', '');
+  const wrapper = mockDoc.createElement("div");
+  wrapper.setAttribute("data-toast-wrapper", "");
 
-  const msg = mockDoc.createElement('span');
-  msg.setAttribute('data-toast-message', '');
+  const msg = mockDoc.createElement("span");
+  msg.setAttribute("data-toast-message", "");
   wrapper.appendChild(msg);
 
-  const confirmBtn = mockDoc.createElement('button');
-  confirmBtn.setAttribute('data-toast-confirm', '');
+  const confirmBtn = mockDoc.createElement("button");
+  confirmBtn.setAttribute("data-toast-confirm", "");
   confirmBtn.hidden = true;
   wrapper.appendChild(confirmBtn);
 
-  const rejectBtn = mockDoc.createElement('button');
-  rejectBtn.setAttribute('data-toast-reject', '');
+  const rejectBtn = mockDoc.createElement("button");
+  rejectBtn.setAttribute("data-toast-reject", "");
   rejectBtn.hidden = true;
   wrapper.appendChild(rejectBtn);
 
   (tpl as MockTemplateElement).content.appendChild(wrapper);
-  mockDoc.addTemplate('overlay-toast', tpl as MockTemplateElement);
+  mockDoc.addTemplate("overlay-toast", tpl as MockTemplateElement);
 }
 
-test('OverlayService - create service', () => {
+test("OverlayService - create service", () => {
   const service = createOverlayService();
   expect(service.modal).toBeDefined();
   expect(service.closeModal).toBeDefined();
@@ -407,25 +408,25 @@ test('OverlayService - create service', () => {
   expect(service.dismissAll).toBeDefined();
 });
 
-test('OverlayService - service provides all methods', () => {
+test("OverlayService - service provides all methods", () => {
   const service = createOverlayService() as OverlayService;
-  expect(typeof service.modal).toEqual('function');
-  expect(typeof service.closeModal).toEqual('function');
-  expect(typeof service.toast).toEqual('function');
-  expect(typeof service.popover).toEqual('function');
-  expect(typeof service.closePopover).toEqual('function');
-  expect(typeof service.dismissAll).toEqual('function');
+  expect(typeof service.modal).toEqual("function");
+  expect(typeof service.closeModal).toEqual("function");
+  expect(typeof service.toast).toEqual("function");
+  expect(typeof service.popover).toEqual("function");
+  expect(typeof service.closePopover).toEqual("function");
+  expect(typeof service.dismissAll).toEqual("function");
 });
 
-test('OverlayService - toast convenience methods exist', () => {
+test("OverlayService - toast convenience methods exist", () => {
   const service = createOverlayService();
-  expect(typeof service.toast.success).toEqual('function');
-  expect(typeof service.toast.error).toEqual('function');
-  expect(typeof service.toast.warning).toEqual('function');
-  expect(typeof service.toast.info).toEqual('function');
+  expect(typeof service.toast.success).toEqual("function");
+  expect(typeof service.toast.error).toEqual("function");
+  expect(typeof service.toast.warning).toEqual("function");
+  expect(typeof service.toast.info).toEqual("function");
 });
 
-test('OverlayService - CSS injection on first modal', () => {
+test("OverlayService - CSS injection on first modal", () => {
   setupMocks();
 
   const service = createOverlayService();
@@ -433,7 +434,7 @@ test('OverlayService - CSS injection on first modal', () => {
 
   service.modal({
     render: (dialog) => {
-      dialog.textContent = 'Test Modal';
+      dialog.textContent = "Test Modal";
     },
   });
 
@@ -443,14 +444,14 @@ test('OverlayService - CSS injection on first modal', () => {
   teardownMocks();
 });
 
-test('OverlayService - CSS injection on first toast', () => {
+test("OverlayService - CSS injection on first toast", () => {
   setupMocks();
   const service = createOverlayService();
   const initialStyleCount = mockDoc.head.children.length;
 
   service.toast({
     render: (el) => {
-      el.textContent = 'Test Toast';
+      el.textContent = "Test Toast";
     },
     timeout: 0,
   });
@@ -461,7 +462,7 @@ test('OverlayService - CSS injection on first toast', () => {
   teardownMocks();
 });
 
-test('OverlayService - CSS injected only once across multiple overlays', () => {
+test("OverlayService - CSS injected only once across multiple overlays", () => {
   setupMocks();
   const service = createOverlayService();
 
@@ -470,13 +471,13 @@ test('OverlayService - CSS injected only once across multiple overlays', () => {
   // Create multiple overlays
   service.modal({
     render: (dialog) => {
-      dialog.textContent = 'Modal 1';
+      dialog.textContent = "Modal 1";
     },
   });
 
   service.toast({
     render: (el) => {
-      el.textContent = 'Toast 1';
+      el.textContent = "Toast 1";
     },
     timeout: 0,
   });
@@ -487,24 +488,24 @@ test('OverlayService - CSS injected only once across multiple overlays', () => {
   teardownMocks();
 });
 
-test('OverlayService - modal creates dialog element', () => {
+test("OverlayService - modal creates dialog element", () => {
   setupMocks();
   const service = createOverlayService();
 
   service.modal({
     render: (dialog) => {
-      dialog.textContent = 'Test Content';
+      dialog.textContent = "Test Content";
     },
   });
 
-  const dialog = mockDoc.querySelector('dialog[data-overlay-modal]');
+  const dialog = mockDoc.querySelector("dialog[data-overlay-modal]");
   expect(dialog).toBeDefined();
-  expect(dialog!.textContent).toEqual('Test Content');
+  expect(dialog!.textContent).toEqual("Test Content");
 
   teardownMocks();
 });
 
-test('OverlayService - modal appends to body', () => {
+test("OverlayService - modal appends to body", () => {
   setupMocks();
   const service = createOverlayService();
 
@@ -512,7 +513,7 @@ test('OverlayService - modal appends to body', () => {
 
   service.modal({
     render: (dialog) => {
-      dialog.textContent = 'Test Modal';
+      dialog.textContent = "Test Modal";
     },
   });
 
@@ -521,21 +522,21 @@ test('OverlayService - modal appends to body', () => {
   teardownMocks();
 });
 
-test('OverlayService - modal with return value resolves correctly', async () => {
+test("OverlayService - modal with return value resolves correctly", async () => {
   setupMocks();
   const service = createOverlayService();
 
   const modalPromise = service.modal<string>({
     render: (dialog) => {
-      dialog.textContent = 'Modal with value';
+      dialog.textContent = "Modal with value";
     },
   });
 
-  service.closeModal('test-value');
+  service.closeModal("test-value");
 
   // Simulate animation completion
-  const dialog = mockDoc.querySelector('dialog[data-overlay-modal]')!;
-  const handlers = (dialog as any).eventListeners?.get('transitionend');
+  const dialog = mockDoc.querySelector("dialog[data-overlay-modal]")!;
+  const handlers = (dialog as any).eventListeners?.get("transitionend");
   if (handlers) {
     for (const entry of handlers) {
       entry.handler();
@@ -545,18 +546,18 @@ test('OverlayService - modal with return value resolves correctly', async () => 
   await new Promise((resolve) => setTimeout(resolve, 350));
 
   const result = await modalPromise;
-  expect(result).toEqual('test-value');
+  expect(result).toEqual("test-value");
 
   teardownMocks();
 });
 
-test('OverlayService - modal with undefined return resolves correctly', async () => {
+test("OverlayService - modal with undefined return resolves correctly", async () => {
   setupMocks();
   const service = createOverlayService();
 
   const modalPromise = service.modal({
     render: (dialog) => {
-      dialog.textContent = 'Modal';
+      dialog.textContent = "Modal";
     },
   });
 
@@ -571,7 +572,7 @@ test('OverlayService - modal with undefined return resolves correctly', async ()
   teardownMocks();
 });
 
-test('OverlayService - modal close calls onClose callback', async () => {
+test("OverlayService - modal close calls onClose callback", async () => {
   setupMocks();
   const service = createOverlayService();
 
@@ -579,7 +580,7 @@ test('OverlayService - modal close calls onClose callback', async () => {
 
   service.modal({
     render: (dialog) => {
-      dialog.textContent = 'Modal';
+      dialog.textContent = "Modal";
     },
     onClose: () => {
       onCloseCalled = true;
@@ -589,8 +590,8 @@ test('OverlayService - modal close calls onClose callback', async () => {
   service.closeModal();
 
   // Simulate animation completion
-  const dialog = mockDoc.querySelector('dialog[data-overlay-modal]')!;
-  const handlers = (dialog as any).eventListeners?.get('transitionend');
+  const dialog = mockDoc.querySelector("dialog[data-overlay-modal]")!;
+  const handlers = (dialog as any).eventListeners?.get("transitionend");
   if (handlers) {
     for (const entry of handlers) {
       entry.handler();
@@ -604,52 +605,52 @@ test('OverlayService - modal close calls onClose callback', async () => {
   teardownMocks();
 });
 
-test('OverlayService - modal sets data-dismissing attribute on close', async () => {
+test("OverlayService - modal sets data-dismissing attribute on close", async () => {
   setupMocks();
   const service = createOverlayService();
 
   service.modal({
     render: (dialog) => {
-      dialog.textContent = 'Modal';
+      dialog.textContent = "Modal";
     },
   });
 
-  const dialog = mockDoc.querySelector('dialog[data-overlay-modal]')!;
-  expect(!dialog.hasAttribute('data-dismissing')).toBeTruthy();
+  const dialog = mockDoc.querySelector("dialog[data-overlay-modal]")!;
+  expect(!dialog.hasAttribute("data-dismissing")).toBeTruthy();
 
   service.closeModal();
-  expect(dialog.hasAttribute('data-dismissing')).toBeTruthy();
+  expect(dialog.hasAttribute("data-dismissing")).toBeTruthy();
 
   await new Promise((resolve) => setTimeout(resolve, 350));
 
   teardownMocks();
 });
 
-test('OverlayService - modal background click closes modal', async () => {
+test("OverlayService - modal background click closes modal", async () => {
   setupMocks();
   const service = createOverlayService();
 
   service.modal({
     render: (dialog) => {
-      dialog.innerHTML = '<p>Modal content</p>';
+      dialog.innerHTML = "<p>Modal content</p>";
     },
   });
 
-  const dialog = mockDoc.querySelector('dialog[data-overlay-modal]')!;
+  const dialog = mockDoc.querySelector("dialog[data-overlay-modal]")!;
 
   // Simulate click on backdrop
-  const clickEvent = new MouseEvent('click', { bubbles: true });
-  Object.defineProperty(clickEvent, 'target', { value: dialog });
+  const clickEvent = new MouseEvent("click", { bubbles: true });
+  Object.defineProperty(clickEvent, "target", { value: dialog });
   dialog.dispatchEvent(clickEvent);
 
-  expect(dialog.hasAttribute('data-dismissing')).toBeTruthy();
+  expect(dialog.hasAttribute("data-dismissing")).toBeTruthy();
 
   await new Promise((resolve) => setTimeout(resolve, 350));
 
   teardownMocks();
 });
 
-test('OverlayService - new modal replaces existing modal', () => {
+test("OverlayService - new modal replaces existing modal", () => {
   setupMocks();
   const service = createOverlayService();
 
@@ -657,29 +658,29 @@ test('OverlayService - new modal replaces existing modal', () => {
 
   service.modal({
     render: (dialog) => {
-      dialog.textContent = 'Modal 1';
+      dialog.textContent = "Modal 1";
     },
     onClose: () => {
       firstOnCloseCalled = true;
     },
   });
 
-  const dialog = mockDoc.querySelector('dialog[data-overlay-modal]')!;
-  expect(dialog.textContent).toEqual('Modal 1');
+  const dialog = mockDoc.querySelector("dialog[data-overlay-modal]")!;
+  expect(dialog.textContent).toEqual("Modal 1");
 
   service.modal({
     render: (dialog) => {
-      dialog.textContent = 'Modal 2';
+      dialog.textContent = "Modal 2";
     },
   });
 
-  expect(dialog.textContent).toEqual('Modal 2');
+  expect(dialog.textContent).toEqual("Modal 2");
   expect(firstOnCloseCalled).toBeTruthy();
 
   teardownMocks();
 });
 
-test('OverlayService - closeModal does nothing if no modal open', () => {
+test("OverlayService - closeModal does nothing if no modal open", () => {
   setupMocks();
   const service = createOverlayService();
 
@@ -689,107 +690,107 @@ test('OverlayService - closeModal does nothing if no modal open', () => {
   teardownMocks();
 });
 
-test('OverlayService - toast creates toast element', () => {
+test("OverlayService - toast creates toast element", () => {
   setupMocks();
   const service = createOverlayService();
 
   service.toast({
     render: (el) => {
-      el.textContent = 'Test Toast';
+      el.textContent = "Test Toast";
     },
     timeout: 0,
   });
 
-  const toast = mockDoc.querySelector('[data-overlay-toast]');
+  const toast = mockDoc.querySelector("[data-overlay-toast]");
   expect(toast).toBeDefined();
-  expect(toast!.textContent).toEqual('Test Toast');
+  expect(toast!.textContent).toEqual("Test Toast");
 
   teardownMocks();
 });
 
-test('OverlayService - toast appended to container', () => {
+test("OverlayService - toast appended to container", () => {
   setupMocks();
   const service = createOverlayService();
 
   service.toast({
     render: (el) => {
-      el.textContent = 'Toast 1';
+      el.textContent = "Toast 1";
     },
     timeout: 0,
   });
 
-  const container = mockDoc.querySelector('[data-overlay-toast-container]');
+  const container = mockDoc.querySelector("[data-overlay-toast-container]");
   expect(container).toBeDefined();
   expect(container!.children.length).toEqual(1);
-  expect(container!.children[0]!.textContent).toEqual('Toast 1');
+  expect(container!.children[0]!.textContent).toEqual("Toast 1");
 
   teardownMocks();
 });
 
-test('OverlayService - multiple toasts stack correctly', () => {
+test("OverlayService - multiple toasts stack correctly", () => {
   setupMocks();
   const service = createOverlayService();
 
   service.toast({
     render: (el) => {
-      el.textContent = 'Toast 1';
+      el.textContent = "Toast 1";
     },
     timeout: 0,
   });
 
   service.toast({
     render: (el) => {
-      el.textContent = 'Toast 2';
+      el.textContent = "Toast 2";
     },
     timeout: 0,
   });
 
-  const container = mockDoc.querySelector('[data-overlay-toast-container]');
+  const container = mockDoc.querySelector("[data-overlay-toast-container]");
   expect(container!.children.length).toEqual(2);
-  expect(container!.children[0]!.textContent).toEqual('Toast 1');
-  expect(container!.children[1]!.textContent).toEqual('Toast 2');
+  expect(container!.children[0]!.textContent).toEqual("Toast 1");
+  expect(container!.children[1]!.textContent).toEqual("Toast 2");
 
   teardownMocks();
 });
 
-test('OverlayService - toast dismiss sets data-dismissing', () => {
+test("OverlayService - toast dismiss sets data-dismissing", () => {
   setupMocks();
   const service = createOverlayService();
 
   const { dismiss } = service.toast({
     render: (el) => {
-      el.textContent = 'Dismissible Toast';
+      el.textContent = "Dismissible Toast";
     },
     timeout: 0,
   });
 
-  const container = mockDoc.querySelector('[data-overlay-toast-container]');
+  const container = mockDoc.querySelector("[data-overlay-toast-container]");
   expect(container!.children.length).toEqual(1);
 
   const toast = container!.children[0]!;
-  expect(!toast.hasAttribute('data-dismissing')).toBeTruthy();
+  expect(!toast.hasAttribute("data-dismissing")).toBeTruthy();
 
   dismiss();
 
-  expect(toast.hasAttribute('data-dismissing')).toBeTruthy();
+  expect(toast.hasAttribute("data-dismissing")).toBeTruthy();
   // Element stays in DOM -- CSS handles exit animation, cleared on next toast()
   expect(container!.children.length).toEqual(1);
 
   teardownMocks();
 });
 
-test('OverlayService - toast with timeout 0 does not auto-dismiss', async () => {
+test("OverlayService - toast with timeout 0 does not auto-dismiss", async () => {
   setupMocks();
   const service = createOverlayService();
 
   service.toast({
     render: (el) => {
-      el.textContent = 'Manual Toast';
+      el.textContent = "Manual Toast";
     },
     timeout: 0,
   });
 
-  const container = mockDoc.querySelector('[data-overlay-toast-container]');
+  const container = mockDoc.querySelector("[data-overlay-toast-container]");
   const initialCount = container!.children.length;
 
   await new Promise((resolve) => setTimeout(resolve, 100));
@@ -799,13 +800,13 @@ test('OverlayService - toast with timeout 0 does not auto-dismiss', async () => 
   teardownMocks();
 });
 
-test('OverlayService - toast dismiss called multiple times is safe', async () => {
+test("OverlayService - toast dismiss called multiple times is safe", async () => {
   setupMocks();
   const service = createOverlayService();
 
   const { dismiss } = service.toast({
     render: (el) => {
-      el.textContent = 'Toast';
+      el.textContent = "Toast";
     },
     timeout: 0,
   });
@@ -820,51 +821,51 @@ test('OverlayService - toast dismiss called multiple times is safe', async () =>
   teardownMocks();
 });
 
-test('OverlayService - toast returns ToastHandle with id', () => {
+test("OverlayService - toast returns ToastHandle with id", () => {
   setupMocks();
   const service = createOverlayService();
 
   const handle = service.toast({
     render: (el) => {
-      el.textContent = 'Toast';
+      el.textContent = "Toast";
     },
     timeout: 0,
   });
 
-  expect(typeof handle.id).toEqual('number');
-  expect(typeof handle.dismiss).toEqual('function');
-  expect(typeof handle.update).toEqual('function');
+  expect(typeof handle.id).toEqual("number");
+  expect(typeof handle.dismiss).toEqual("function");
+  expect(typeof handle.update).toEqual("function");
 
   teardownMocks();
 });
 
-test('OverlayService - popover creates popover element', () => {
+test("OverlayService - popover creates popover element", () => {
   setupMocks();
   const service = createOverlayService();
 
-  const anchor = mockDoc.createElement('div');
+  const anchor = mockDoc.createElement("div");
   mockDoc.body.appendChild(anchor);
 
   service.popover({
     anchor: anchor as any,
     render: (el) => {
-      el.textContent = 'Test Popover';
+      el.textContent = "Test Popover";
     },
   });
 
-  const popover = mockDoc.querySelector('[data-overlay-popover]');
+  const popover = mockDoc.querySelector("[data-overlay-popover]");
   expect(popover).toBeDefined();
-  expect(popover!.textContent).toEqual('Test Popover');
-  expect(popover!.getAttribute('popover')).toEqual('');
+  expect(popover!.textContent).toEqual("Test Popover");
+  expect(popover!.getAttribute("popover")).toEqual("");
 
   teardownMocks();
 });
 
-test('OverlayService - popover appended to body', () => {
+test("OverlayService - popover appended to body", () => {
   setupMocks();
   const service = createOverlayService();
 
-  const anchor = mockDoc.createElement('div');
+  const anchor = mockDoc.createElement("div");
   mockDoc.body.appendChild(anchor);
 
   const initialChildCount = mockDoc.body.children.length;
@@ -872,7 +873,7 @@ test('OverlayService - popover appended to body', () => {
   service.popover({
     anchor: anchor as any,
     render: (el) => {
-      el.textContent = 'Popover';
+      el.textContent = "Popover";
     },
   });
 
@@ -881,7 +882,7 @@ test('OverlayService - popover appended to body', () => {
   teardownMocks();
 });
 
-test('OverlayService - closePopover with no popover open', () => {
+test("OverlayService - closePopover with no popover open", () => {
   setupMocks();
   const service = createOverlayService();
 
@@ -891,73 +892,73 @@ test('OverlayService - closePopover with no popover open', () => {
   teardownMocks();
 });
 
-test('OverlayService - closePopover with popover showing', async () => {
+test("OverlayService - closePopover with popover showing", async () => {
   setupMocks();
   const service = createOverlayService();
 
-  const anchor = mockDoc.createElement('div');
+  const anchor = mockDoc.createElement("div");
   mockDoc.body.appendChild(anchor);
 
   service.popover({
     anchor: anchor as any,
     render: (el) => {
-      el.textContent = 'Popover';
+      el.textContent = "Popover";
     },
   });
 
-  const popover = mockDoc.querySelector('[data-overlay-popover]')!;
-  expect(!popover.hasAttribute('data-dismissing')).toBeTruthy();
+  const popover = mockDoc.querySelector("[data-overlay-popover]")!;
+  expect(!popover.hasAttribute("data-dismissing")).toBeTruthy();
 
   service.closePopover();
-  expect(popover.hasAttribute('data-dismissing')).toBeTruthy();
+  expect(popover.hasAttribute("data-dismissing")).toBeTruthy();
 
   await new Promise((resolve) => setTimeout(resolve, 350));
 
   teardownMocks();
 });
 
-test('OverlayService - new popover replaces existing popover', () => {
+test("OverlayService - new popover replaces existing popover", () => {
   setupMocks();
   const service = createOverlayService();
 
-  const anchor1 = mockDoc.createElement('div');
-  const anchor2 = mockDoc.createElement('div');
+  const anchor1 = mockDoc.createElement("div");
+  const anchor2 = mockDoc.createElement("div");
   mockDoc.body.appendChild(anchor1);
   mockDoc.body.appendChild(anchor2);
 
   service.popover({
     anchor: anchor1 as any,
     render: (el) => {
-      el.textContent = 'Popover 1';
+      el.textContent = "Popover 1";
     },
   });
 
-  const popover = mockDoc.querySelector('[data-overlay-popover]')!;
-  expect(popover.textContent).toEqual('Popover 1');
+  const popover = mockDoc.querySelector("[data-overlay-popover]")!;
+  expect(popover.textContent).toEqual("Popover 1");
 
   service.popover({
     anchor: anchor2 as any,
     render: (el) => {
-      el.textContent = 'Popover 2';
+      el.textContent = "Popover 2";
     },
   });
 
-  expect(popover.textContent).toEqual('Popover 2');
+  expect(popover.textContent).toEqual("Popover 2");
 
   teardownMocks();
 });
 
-test('OverlayService - dismissAll closes modal', async () => {
+test("OverlayService - dismissAll closes modal", async () => {
   setupMocks();
   const service = createOverlayService();
 
   const modalPromise = service.modal({
     render: (dialog) => {
-      dialog.textContent = 'Modal';
+      dialog.textContent = "Modal";
     },
   });
 
-  const dialog = mockDoc.querySelector('dialog[data-overlay-modal]')! as any;
+  const dialog = mockDoc.querySelector("dialog[data-overlay-modal]")! as any;
   expect(dialog.open).toBeTruthy();
 
   service.dismissAll();
@@ -974,63 +975,63 @@ test('OverlayService - dismissAll closes modal', async () => {
   teardownMocks();
 });
 
-test('OverlayService - dismissAll marks all toasts as dismissing', () => {
+test("OverlayService - dismissAll marks all toasts as dismissing", () => {
   setupMocks();
   const service = createOverlayService();
 
   service.toast({
     render: (el) => {
-      el.textContent = 'Toast 1';
+      el.textContent = "Toast 1";
     },
     timeout: 0,
   });
 
   service.toast({
     render: (el) => {
-      el.textContent = 'Toast 2';
+      el.textContent = "Toast 2";
     },
     timeout: 0,
   });
 
-  const container = mockDoc.querySelector('[data-overlay-toast-container]');
+  const container = mockDoc.querySelector("[data-overlay-toast-container]");
   expect(container!.children.length).toEqual(2);
 
   service.dismissAll();
 
   // Toasts stay in DOM with data-dismissing -- CSS handles exit
   for (const child of container!.children) {
-    expect(child.hasAttribute('data-dismissing')).toBeTruthy();
+    expect(child.hasAttribute("data-dismissing")).toBeTruthy();
   }
 
   teardownMocks();
 });
 
-test('OverlayService - dismissAll hides popover', async () => {
+test("OverlayService - dismissAll hides popover", async () => {
   setupMocks();
   const service = createOverlayService();
 
-  const anchor = mockDoc.createElement('div');
+  const anchor = mockDoc.createElement("div");
   mockDoc.body.appendChild(anchor);
 
   service.popover({
     anchor: anchor as any,
     render: (el) => {
-      el.textContent = 'Popover';
+      el.textContent = "Popover";
     },
   });
 
-  const popover = mockDoc.querySelector('[data-overlay-popover]')!;
+  const popover = mockDoc.querySelector("[data-overlay-popover]")!;
 
   service.dismissAll();
 
-  expect(!popover.hasAttribute('data-dismissing')).toBeTruthy();
+  expect(!popover.hasAttribute("data-dismissing")).toBeTruthy();
 
   await new Promise((resolve) => setTimeout(resolve, 10));
 
   teardownMocks();
 });
 
-test('OverlayService - dismissAll with nothing open is safe', () => {
+test("OverlayService - dismissAll with nothing open is safe", () => {
   setupMocks();
   const service = createOverlayService();
 
@@ -1040,36 +1041,36 @@ test('OverlayService - dismissAll with nothing open is safe', () => {
   teardownMocks();
 });
 
-test('OverlayService - modal hides popover when opened', async () => {
+test("OverlayService - modal hides popover when opened", async () => {
   setupMocks();
   const service = createOverlayService();
 
-  const anchor = mockDoc.createElement('div');
+  const anchor = mockDoc.createElement("div");
   mockDoc.body.appendChild(anchor);
 
   service.popover({
     anchor: anchor as any,
     render: (el) => {
-      el.textContent = 'Popover';
+      el.textContent = "Popover";
     },
   });
 
-  const popover = mockDoc.querySelector('[data-overlay-popover]')!;
+  const popover = mockDoc.querySelector("[data-overlay-popover]")!;
 
   service.modal({
     render: (dialog) => {
-      dialog.textContent = 'Modal';
+      dialog.textContent = "Modal";
     },
   });
 
-  expect(!popover.hasAttribute('data-dismissing')).toBeTruthy();
+  expect(!popover.hasAttribute("data-dismissing")).toBeTruthy();
 
   await new Promise((resolve) => setTimeout(resolve, 10));
 
   teardownMocks();
 });
 
-test('OverlayService - modal calls onClose when replaced', () => {
+test("OverlayService - modal calls onClose when replaced", () => {
   setupMocks();
   const service = createOverlayService();
 
@@ -1077,7 +1078,7 @@ test('OverlayService - modal calls onClose when replaced', () => {
 
   service.modal({
     render: (dialog) => {
-      dialog.textContent = 'Modal 1';
+      dialog.textContent = "Modal 1";
     },
     onClose: () => {
       onCloseCalled = true;
@@ -1086,7 +1087,7 @@ test('OverlayService - modal calls onClose when replaced', () => {
 
   service.modal({
     render: (dialog) => {
-      dialog.textContent = 'Modal 2';
+      dialog.textContent = "Modal 2";
     },
   });
 
@@ -1095,35 +1096,35 @@ test('OverlayService - modal calls onClose when replaced', () => {
   teardownMocks();
 });
 
-test('OverlayService - modal data-dismissing removed on new modal', async () => {
+test("OverlayService - modal data-dismissing removed on new modal", async () => {
   setupMocks();
   const service = createOverlayService();
 
   service.modal({
     render: (dialog) => {
-      dialog.textContent = 'Modal 1';
+      dialog.textContent = "Modal 1";
     },
   });
 
-  const dialog = mockDoc.querySelector('dialog[data-overlay-modal]')!;
+  const dialog = mockDoc.querySelector("dialog[data-overlay-modal]")!;
 
   service.closeModal();
-  expect(dialog.hasAttribute('data-dismissing')).toBeTruthy();
+  expect(dialog.hasAttribute("data-dismissing")).toBeTruthy();
 
   service.modal({
     render: (dialog) => {
-      dialog.textContent = 'Modal 2';
+      dialog.textContent = "Modal 2";
     },
   });
 
-  expect(!dialog.hasAttribute('data-dismissing')).toBeTruthy();
+  expect(!dialog.hasAttribute("data-dismissing")).toBeTruthy();
 
   await new Promise((resolve) => setTimeout(resolve, 350));
 
   teardownMocks();
 });
 
-test('OverlayService - toast render receives correct element', () => {
+test("OverlayService - toast render receives correct element", () => {
   setupMocks();
   const service = createOverlayService();
 
@@ -1132,23 +1133,23 @@ test('OverlayService - toast render receives correct element', () => {
   service.toast({
     render: (el) => {
       receivedEl = el;
-      el.textContent = 'Toast';
+      el.textContent = "Toast";
     },
     timeout: 0,
   });
 
   expect(receivedEl).toBeDefined();
-  expect(receivedEl.getAttribute('data-overlay-toast')).toEqual('');
-  expect(receivedEl.textContent).toEqual('Toast');
+  expect(receivedEl.getAttribute("data-overlay-toast")).toEqual("");
+  expect(receivedEl.textContent).toEqual("Toast");
 
   teardownMocks();
 });
 
-test('OverlayService - popover render receives correct element', async () => {
+test("OverlayService - popover render receives correct element", async () => {
   setupMocks();
   const service = createOverlayService();
 
-  const anchor = mockDoc.createElement('div');
+  const anchor = mockDoc.createElement("div");
   mockDoc.body.appendChild(anchor);
 
   let receivedEl: any = null;
@@ -1157,20 +1158,20 @@ test('OverlayService - popover render receives correct element', async () => {
     anchor: anchor as any,
     render: (el) => {
       receivedEl = el;
-      el.textContent = 'Popover';
+      el.textContent = "Popover";
     },
   });
 
   expect(receivedEl).toBeDefined();
-  expect(receivedEl.getAttribute('data-overlay-popover')).toEqual('');
-  expect(receivedEl.textContent).toEqual('Popover');
+  expect(receivedEl.getAttribute("data-overlay-popover")).toEqual("");
+  expect(receivedEl.textContent).toEqual("Popover");
 
   await new Promise((resolve) => setTimeout(resolve, 10));
 
   teardownMocks();
 });
 
-test('OverlayService - modal render receives correct element', () => {
+test("OverlayService - modal render receives correct element", () => {
   setupMocks();
   const service = createOverlayService();
 
@@ -1179,71 +1180,71 @@ test('OverlayService - modal render receives correct element', () => {
   service.modal({
     render: (el) => {
       receivedEl = el;
-      el.textContent = 'Modal';
+      el.textContent = "Modal";
     },
   });
 
   expect(receivedEl).toBeDefined();
-  expect(receivedEl.getAttribute('data-overlay-modal')).toEqual('');
-  expect(receivedEl.textContent).toEqual('Modal');
+  expect(receivedEl.getAttribute("data-overlay-modal")).toEqual("");
+  expect(receivedEl.textContent).toEqual("Modal");
 
   teardownMocks();
 });
 
-test('OverlayService - multiple toasts can be dismissed independently', () => {
+test("OverlayService - multiple toasts can be dismissed independently", () => {
   setupMocks();
   const service = createOverlayService();
 
   const { dismiss: dismiss1 } = service.toast({
     render: (el) => {
-      el.textContent = 'Toast 1';
+      el.textContent = "Toast 1";
     },
     timeout: 0,
   });
 
   const { dismiss: dismiss2 } = service.toast({
     render: (el) => {
-      el.textContent = 'Toast 2';
+      el.textContent = "Toast 2";
     },
     timeout: 0,
   });
 
-  const container = mockDoc.querySelector('[data-overlay-toast-container]')!;
+  const container = mockDoc.querySelector("[data-overlay-toast-container]")!;
   expect(container.children.length).toEqual(2);
 
   dismiss1();
-  expect(container.children[0]!.hasAttribute('data-dismissing')).toBeTruthy();
-  expect(!container.children[1]!.hasAttribute('data-dismissing')).toBeTruthy();
+  expect(container.children[0]!.hasAttribute("data-dismissing")).toBeTruthy();
+  expect(!container.children[1]!.hasAttribute("data-dismissing")).toBeTruthy();
 
   dismiss2();
-  expect(container.children[1]!.hasAttribute('data-dismissing')).toBeTruthy();
+  expect(container.children[1]!.hasAttribute("data-dismissing")).toBeTruthy();
 
   teardownMocks();
 });
 
-test('OverlayService - closeModal does nothing if called after new modal', async () => {
+test("OverlayService - closeModal does nothing if called after new modal", async () => {
   setupMocks();
   const service = createOverlayService();
 
   void service.modal<string>({
     render: (dialog) => {
-      dialog.textContent = 'Modal 1';
+      dialog.textContent = "Modal 1";
     },
   });
 
   service.modal({
     render: (dialog) => {
-      dialog.textContent = 'Modal 2';
+      dialog.textContent = "Modal 2";
     },
   });
 
-  const dialog = mockDoc.querySelector('dialog[data-overlay-modal]')!;
-  expect(dialog.textContent).toEqual('Modal 2');
+  const dialog = mockDoc.querySelector("dialog[data-overlay-modal]")!;
+  expect(dialog.textContent).toEqual("Modal 2");
 
   // This should not affect Modal 2
-  service.closeModal('should-be-ignored');
+  service.closeModal("should-be-ignored");
 
-  expect(dialog.textContent).toEqual('Modal 2');
+  expect(dialog.textContent).toEqual("Modal 2");
 
   await new Promise((resolve) => setTimeout(resolve, 350));
 
@@ -1252,353 +1253,353 @@ test('OverlayService - closeModal does nothing if called after new modal', async
 
 // --- Template-based toast tests ---
 
-test('OverlayService - toast with message uses template when available', () => {
+test("OverlayService - toast with message uses template when available", () => {
   setupMocks();
   installToastTemplate();
   const service = createOverlayService();
 
-  service.toast({ message: 'Hello from template', timeout: 3000 });
+  service.toast({ message: "Hello from template", timeout: 3000 });
 
-  const container = mockDoc.querySelector('[data-overlay-toast-container]')!;
+  const container = mockDoc.querySelector("[data-overlay-toast-container]")!;
   const toastEl = container.children[0]!;
 
   // Template was cloned: wrapper child should exist
   expect(toastEl.children.length).toBeGreaterThan(0);
 
   // data-toast-message filled
-  const msgEl = toastEl.querySelector('[data-toast-message]');
+  const msgEl = toastEl.querySelector("[data-toast-message]");
   expect(msgEl).toBeDefined();
-  expect(msgEl!.textContent).toEqual('Hello from template');
+  expect(msgEl!.textContent).toEqual("Hello from template");
 
   teardownMocks();
 });
 
-test('OverlayService - toast with message falls back to span when no template', () => {
+test("OverlayService - toast with message falls back to span when no template", () => {
   setupMocks();
   // No template installed
   const service = createOverlayService();
 
-  service.toast({ message: 'Fallback toast', timeout: 2000 });
+  service.toast({ message: "Fallback toast", timeout: 2000 });
 
-  const container = mockDoc.querySelector('[data-overlay-toast-container]')!;
+  const container = mockDoc.querySelector("[data-overlay-toast-container]")!;
   const toastEl = container.children[0]!;
 
-  const msgEl = toastEl.querySelector('[data-toast-message]');
+  const msgEl = toastEl.querySelector("[data-toast-message]");
   expect(msgEl).toBeDefined();
-  expect(msgEl!.tagName).toEqual('SPAN');
-  expect(msgEl!.textContent).toEqual('Fallback toast');
+  expect(msgEl!.tagName).toEqual("SPAN");
+  expect(msgEl!.textContent).toEqual("Fallback toast");
 
   teardownMocks();
 });
 
-test('OverlayService - toast message option fills data-toast-message', () => {
+test("OverlayService - toast message option fills data-toast-message", () => {
   setupMocks();
   const service = createOverlayService();
 
-  service.toast({ message: 'Test message content' });
+  service.toast({ message: "Test message content" });
 
-  const container = mockDoc.querySelector('[data-overlay-toast-container]')!;
+  const container = mockDoc.querySelector("[data-overlay-toast-container]")!;
   const toastEl = container.children[0]!;
-  const msgEl = toastEl.querySelector('[data-toast-message]');
-  expect(msgEl!.textContent).toEqual('Test message content');
+  const msgEl = toastEl.querySelector("[data-toast-message]");
+  expect(msgEl!.textContent).toEqual("Test message content");
 
   teardownMocks();
 });
 
-test('OverlayService - toast type option sets data-toast-type attribute', () => {
+test("OverlayService - toast type option sets data-toast-type attribute", () => {
   setupMocks();
   const service = createOverlayService();
 
-  service.toast({ message: 'Typed toast', type: 'error' });
+  service.toast({ message: "Typed toast", type: "error" });
 
-  const container = mockDoc.querySelector('[data-overlay-toast-container]')!;
+  const container = mockDoc.querySelector("[data-overlay-toast-container]")!;
   const toastEl = container.children[0]!;
-  expect(toastEl.getAttribute('data-toast-type')).toEqual('error');
+  expect(toastEl.getAttribute("data-toast-type")).toEqual("error");
 
   teardownMocks();
 });
 
-test('OverlayService - toast type set on template-cloned element', () => {
+test("OverlayService - toast type set on template-cloned element", () => {
   setupMocks();
   installToastTemplate();
   const service = createOverlayService();
 
-  service.toast({ message: 'Warning', type: 'warning' });
+  service.toast({ message: "Warning", type: "warning" });
 
-  const container = mockDoc.querySelector('[data-overlay-toast-container]')!;
+  const container = mockDoc.querySelector("[data-overlay-toast-container]")!;
   const toastEl = container.children[0]!;
-  expect(toastEl.getAttribute('data-toast-type')).toEqual('warning');
+  expect(toastEl.getAttribute("data-toast-type")).toEqual("warning");
 
   teardownMocks();
 });
 
-test('OverlayService - toast.success convenience method', () => {
+test("OverlayService - toast.success convenience method", () => {
   setupMocks();
   const service = createOverlayService();
 
-  const handle = service.toast.success('Operation completed');
+  const handle = service.toast.success("Operation completed");
 
-  const container = mockDoc.querySelector('[data-overlay-toast-container]')!;
+  const container = mockDoc.querySelector("[data-overlay-toast-container]")!;
   const toastEl = container.children[0]!;
-  expect(toastEl.getAttribute('data-toast-type')).toEqual('success');
+  expect(toastEl.getAttribute("data-toast-type")).toEqual("success");
 
-  const msgEl = toastEl.querySelector('[data-toast-message]');
-  expect(msgEl!.textContent).toEqual('Operation completed');
+  const msgEl = toastEl.querySelector("[data-toast-message]");
+  expect(msgEl!.textContent).toEqual("Operation completed");
 
   // Should have timeout (not manual)
-  expect(!toastEl.hasAttribute('data-toast-manual')).toBeTruthy();
-  expect(toastEl.style['--overlay-toast-duration']).toEqual('5000ms');
+  expect(!toastEl.hasAttribute("data-toast-manual")).toBeTruthy();
+  expect(toastEl.style["--overlay-toast-duration"]).toEqual("5000ms");
 
-  expect(typeof handle.id).toEqual('number');
-  expect(typeof handle.dismiss).toEqual('function');
-  expect(typeof handle.update).toEqual('function');
+  expect(typeof handle.id).toEqual("number");
+  expect(typeof handle.dismiss).toEqual("function");
+  expect(typeof handle.update).toEqual("function");
 
   teardownMocks();
 });
 
-test('OverlayService - toast.error convenience method', () => {
+test("OverlayService - toast.error convenience method", () => {
   setupMocks();
   const service = createOverlayService();
 
-  service.toast.error('Something went wrong');
+  service.toast.error("Something went wrong");
 
-  const container = mockDoc.querySelector('[data-overlay-toast-container]')!;
+  const container = mockDoc.querySelector("[data-overlay-toast-container]")!;
   const toastEl = container.children[0]!;
-  expect(toastEl.getAttribute('data-toast-type')).toEqual('error');
+  expect(toastEl.getAttribute("data-toast-type")).toEqual("error");
 
-  const msgEl = toastEl.querySelector('[data-toast-message]');
-  expect(msgEl!.textContent).toEqual('Something went wrong');
+  const msgEl = toastEl.querySelector("[data-toast-message]");
+  expect(msgEl!.textContent).toEqual("Something went wrong");
 
   teardownMocks();
 });
 
-test('OverlayService - toast.warning convenience method', () => {
+test("OverlayService - toast.warning convenience method", () => {
   setupMocks();
   const service = createOverlayService();
 
-  service.toast.warning('Be careful');
+  service.toast.warning("Be careful");
 
-  const container = mockDoc.querySelector('[data-overlay-toast-container]')!;
+  const container = mockDoc.querySelector("[data-overlay-toast-container]")!;
   const toastEl = container.children[0]!;
-  expect(toastEl.getAttribute('data-toast-type')).toEqual('warning');
+  expect(toastEl.getAttribute("data-toast-type")).toEqual("warning");
 
   teardownMocks();
 });
 
-test('OverlayService - toast.info convenience method', () => {
+test("OverlayService - toast.info convenience method", () => {
   setupMocks();
   const service = createOverlayService();
 
-  service.toast.info('FYI');
+  service.toast.info("FYI");
 
-  const container = mockDoc.querySelector('[data-overlay-toast-container]')!;
+  const container = mockDoc.querySelector("[data-overlay-toast-container]")!;
   const toastEl = container.children[0]!;
-  expect(toastEl.getAttribute('data-toast-type')).toEqual('info');
+  expect(toastEl.getAttribute("data-toast-type")).toEqual("info");
 
   teardownMocks();
 });
 
-test('OverlayService - toast.success with custom timeout', () => {
+test("OverlayService - toast.success with custom timeout", () => {
   setupMocks();
   const service = createOverlayService();
 
-  service.toast.success('Quick', 1000);
+  service.toast.success("Quick", 1000);
 
-  const container = mockDoc.querySelector('[data-overlay-toast-container]')!;
+  const container = mockDoc.querySelector("[data-overlay-toast-container]")!;
   const toastEl = container.children[0]!;
-  expect(toastEl.style['--overlay-toast-duration']).toEqual('1000ms');
+  expect(toastEl.style["--overlay-toast-duration"]).toEqual("1000ms");
 
   teardownMocks();
 });
 
-test('OverlayService - toast update changes message and type', () => {
+test("OverlayService - toast update changes message and type", () => {
   setupMocks();
   const service = createOverlayService();
 
-  const handle = service.toast({ message: 'Initial', type: 'info' });
+  const handle = service.toast({ message: "Initial", type: "info" });
 
-  const container = mockDoc.querySelector('[data-overlay-toast-container]')!;
+  const container = mockDoc.querySelector("[data-overlay-toast-container]")!;
   const toastEl = container.children[0]!;
 
-  expect(toastEl.querySelector('[data-toast-message]')!.textContent).toEqual('Initial');
-  expect(toastEl.getAttribute('data-toast-type')).toEqual('info');
+  expect(toastEl.querySelector("[data-toast-message]")!.textContent).toEqual("Initial");
+  expect(toastEl.getAttribute("data-toast-type")).toEqual("info");
 
-  handle.update({ message: 'Updated', type: 'success' });
+  handle.update({ message: "Updated", type: "success" });
 
-  expect(toastEl.querySelector('[data-toast-message]')!.textContent).toEqual('Updated');
-  expect(toastEl.getAttribute('data-toast-type')).toEqual('success');
+  expect(toastEl.querySelector("[data-toast-message]")!.textContent).toEqual("Updated");
+  expect(toastEl.getAttribute("data-toast-type")).toEqual("success");
 
   teardownMocks();
 });
 
-test('OverlayService - toast update changes timeout', () => {
+test("OverlayService - toast update changes timeout", () => {
   setupMocks();
   const service = createOverlayService();
 
-  const handle = service.toast({ message: 'Test', timeout: 3000 });
+  const handle = service.toast({ message: "Test", timeout: 3000 });
 
-  const container = mockDoc.querySelector('[data-overlay-toast-container]')!;
+  const container = mockDoc.querySelector("[data-overlay-toast-container]")!;
   const toastEl = container.children[0]!;
 
   handle.update({ timeout: 10000 });
-  expect(toastEl.style['--overlay-toast-duration']).toEqual('10000ms');
+  expect(toastEl.style["--overlay-toast-duration"]).toEqual("10000ms");
 
   // Setting timeout to 0 makes it manual
   handle.update({ timeout: 0 });
-  expect(toastEl.hasAttribute('data-toast-manual')).toBeTruthy();
+  expect(toastEl.hasAttribute("data-toast-manual")).toBeTruthy();
 
   teardownMocks();
 });
 
-test('OverlayService - toast dismiss still works with new handle', () => {
+test("OverlayService - toast dismiss still works with new handle", () => {
   setupMocks();
   const service = createOverlayService();
 
-  const handle = service.toast({ message: 'Dismissible' });
+  const handle = service.toast({ message: "Dismissible" });
 
-  const container = mockDoc.querySelector('[data-overlay-toast-container]')!;
+  const container = mockDoc.querySelector("[data-overlay-toast-container]")!;
   const toastEl = container.children[0]!;
 
-  expect(!toastEl.hasAttribute('data-dismissing')).toBeTruthy();
+  expect(!toastEl.hasAttribute("data-dismissing")).toBeTruthy();
 
   handle.dismiss();
 
-  expect(toastEl.hasAttribute('data-dismissing')).toBeTruthy();
+  expect(toastEl.hasAttribute("data-dismissing")).toBeTruthy();
 
   teardownMocks();
 });
 
-test('OverlayService - confirmation toast with confirm and reject buttons (fallback)', () => {
+test("OverlayService - confirmation toast with confirm and reject buttons (fallback)", () => {
   setupMocks();
   const service = createOverlayService();
 
   const handle = service.toast({
-    message: 'Are you sure?',
-    confirm: 'Yes',
-    reject: 'No',
+    message: "Are you sure?",
+    confirm: "Yes",
+    reject: "No",
   });
 
-  const container = mockDoc.querySelector('[data-overlay-toast-container]')!;
+  const container = mockDoc.querySelector("[data-overlay-toast-container]")!;
   const toastEl = container.children[0]!;
 
   // Should be manual (no auto-dismiss) because it has confirm
-  expect(toastEl.hasAttribute('data-toast-manual')).toBeTruthy();
+  expect(toastEl.hasAttribute("data-toast-manual")).toBeTruthy();
 
   // Confirm button exists
-  const confirmBtn = toastEl.querySelector('[data-toast-confirm]');
+  const confirmBtn = toastEl.querySelector("[data-toast-confirm]");
   expect(confirmBtn).toBeDefined();
-  expect(confirmBtn!.textContent).toEqual('Yes');
+  expect(confirmBtn!.textContent).toEqual("Yes");
 
   // Reject button exists
-  const rejectBtn = toastEl.querySelector('[data-toast-reject]');
+  const rejectBtn = toastEl.querySelector("[data-toast-reject]");
   expect(rejectBtn).toBeDefined();
-  expect(rejectBtn!.textContent).toEqual('No');
+  expect(rejectBtn!.textContent).toEqual("No");
 
   // Handle should be PromiseLike
-  expect(typeof (handle as any).then).toEqual('function');
+  expect(typeof (handle as any).then).toEqual("function");
 
   teardownMocks();
 });
 
-test('OverlayService - confirmation toast resolves true on confirm click', async () => {
+test("OverlayService - confirmation toast resolves true on confirm click", async () => {
   setupMocks();
   const service = createOverlayService();
 
   const handle = service.toast({
-    message: 'Confirm?',
-    confirm: 'OK',
-    reject: 'Cancel',
+    message: "Confirm?",
+    confirm: "OK",
+    reject: "Cancel",
   });
 
-  const container = mockDoc.querySelector('[data-overlay-toast-container]')!;
+  const container = mockDoc.querySelector("[data-overlay-toast-container]")!;
   const toastEl = container.children[0]!;
-  const confirmBtn = toastEl.querySelector('[data-toast-confirm]')!;
+  const confirmBtn = toastEl.querySelector("[data-toast-confirm]")!;
 
   // Click confirm
-  confirmBtn.dispatchEvent(new Event('click'));
+  confirmBtn.dispatchEvent(new Event("click"));
 
   const result = await (handle as any);
   expect(result).toEqual(true);
 
   // Should also be dismissed
-  expect(toastEl.hasAttribute('data-dismissing')).toBeTruthy();
+  expect(toastEl.hasAttribute("data-dismissing")).toBeTruthy();
 
   teardownMocks();
 });
 
-test('OverlayService - confirmation toast resolves false on reject click', async () => {
+test("OverlayService - confirmation toast resolves false on reject click", async () => {
   setupMocks();
   const service = createOverlayService();
 
   const handle = service.toast({
-    message: 'Confirm?',
-    confirm: 'OK',
-    reject: 'Cancel',
+    message: "Confirm?",
+    confirm: "OK",
+    reject: "Cancel",
   });
 
-  const container = mockDoc.querySelector('[data-overlay-toast-container]')!;
+  const container = mockDoc.querySelector("[data-overlay-toast-container]")!;
   const toastEl = container.children[0]!;
-  const rejectBtn = toastEl.querySelector('[data-toast-reject]')!;
+  const rejectBtn = toastEl.querySelector("[data-toast-reject]")!;
 
   // Click reject
-  rejectBtn.dispatchEvent(new Event('click'));
+  rejectBtn.dispatchEvent(new Event("click"));
 
   const result = await (handle as any);
   expect(result).toEqual(false);
 
   // Should also be dismissed
-  expect(toastEl.hasAttribute('data-dismissing')).toBeTruthy();
+  expect(toastEl.hasAttribute("data-dismissing")).toBeTruthy();
 
   teardownMocks();
 });
 
-test('OverlayService - confirmation toast with template cloning', () => {
+test("OverlayService - confirmation toast with template cloning", () => {
   setupMocks();
   installToastTemplate();
   const service = createOverlayService();
 
   service.toast({
-    message: 'Delete item?',
-    confirm: 'Delete',
-    reject: 'Keep',
+    message: "Delete item?",
+    confirm: "Delete",
+    reject: "Keep",
   });
 
-  const container = mockDoc.querySelector('[data-overlay-toast-container]')!;
+  const container = mockDoc.querySelector("[data-overlay-toast-container]")!;
   const toastEl = container.children[0]!;
 
-  const confirmBtn = toastEl.querySelector('[data-toast-confirm]');
+  const confirmBtn = toastEl.querySelector("[data-toast-confirm]");
   expect(confirmBtn).toBeDefined();
-  expect(confirmBtn!.textContent).toEqual('Delete');
+  expect(confirmBtn!.textContent).toEqual("Delete");
   expect(confirmBtn!.hidden).toEqual(false);
 
-  const rejectBtn = toastEl.querySelector('[data-toast-reject]');
+  const rejectBtn = toastEl.querySelector("[data-toast-reject]");
   expect(rejectBtn).toBeDefined();
-  expect(rejectBtn!.textContent).toEqual('Keep');
+  expect(rejectBtn!.textContent).toEqual("Keep");
   expect(rejectBtn!.hidden).toEqual(false);
 
   teardownMocks();
 });
 
-test('OverlayService - template hides confirm/reject buttons when not provided', () => {
+test("OverlayService - template hides confirm/reject buttons when not provided", () => {
   setupMocks();
   installToastTemplate();
   const service = createOverlayService();
 
-  service.toast({ message: 'No buttons', timeout: 3000 });
+  service.toast({ message: "No buttons", timeout: 3000 });
 
-  const container = mockDoc.querySelector('[data-overlay-toast-container]')!;
+  const container = mockDoc.querySelector("[data-overlay-toast-container]")!;
   const toastEl = container.children[0]!;
 
-  const confirmBtn = toastEl.querySelector('[data-toast-confirm]');
+  const confirmBtn = toastEl.querySelector("[data-toast-confirm]");
   expect(confirmBtn!.hidden).toEqual(true);
 
-  const rejectBtn = toastEl.querySelector('[data-toast-reject]');
+  const rejectBtn = toastEl.querySelector("[data-toast-reject]");
   expect(rejectBtn!.hidden).toEqual(true);
 
   teardownMocks();
 });
 
-test('OverlayService - render escape hatch still works', () => {
+test("OverlayService - render escape hatch still works", () => {
   setupMocks();
   installToastTemplate();
   const service = createOverlayService();
@@ -1607,15 +1608,15 @@ test('OverlayService - render escape hatch still works', () => {
   service.toast({
     render: (el) => {
       customRenderCalled = true;
-      el.textContent = 'Custom render';
+      el.textContent = "Custom render";
     },
     timeout: 0,
   });
 
   expect(customRenderCalled).toBeTruthy();
 
-  const container = mockDoc.querySelector('[data-overlay-toast-container]')!;
-  expect(container.children[0]!.textContent).toEqual('Custom render');
+  const container = mockDoc.querySelector("[data-overlay-toast-container]")!;
+  expect(container.children[0]!.textContent).toEqual("Custom render");
 
   teardownMocks();
 });

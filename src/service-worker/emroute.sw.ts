@@ -11,18 +11,14 @@
 
 /// <reference lib="webworker" />
 
-import { Emroute } from '../../core/server/emroute.server.ts';
-import { CacheRuntime } from '../../runtime/cache.runtime.ts';
-import { IdbRuntime } from '../../runtime/idb.runtime.ts';
-import {
-  type FetchParams,
-  type FetchReturn,
-  Runtime,
-} from '../../runtime/abstract.runtime.ts';
-import type { ContextProvider } from '../../core/type/component.type.ts';
-import type { MarkdownRenderer } from '../../core/type/markdown.type.ts';
-import type { SpaMode } from '../../core/type/widget.type.ts';
-import type { BasePath } from '../../core/server/emroute.server.ts';
+import { Emroute } from "../../core/server/emroute.server.ts";
+import { CacheRuntime } from "../../runtime/cache.runtime.ts";
+import { IdbRuntime } from "../../runtime/idb.runtime.ts";
+import { type FetchParams, type FetchReturn, Runtime } from "../../runtime/abstract.runtime.ts";
+import type { ContextProvider } from "../../core/type/component.type.ts";
+import type { MarkdownRenderer } from "../../core/type/markdown.type.ts";
+import type { SpaMode } from "../../core/type/widget.type.ts";
+import type { BasePath } from "../../core/server/emroute.server.ts";
 
 declare const self: ServiceWorkerGlobalScope;
 
@@ -65,14 +61,11 @@ class SwRuntime extends Runtime {
     super();
   }
 
-  handle(
-    resource: FetchParams[0],
-    init?: FetchParams[1],
-  ): FetchReturn {
-    const method = init?.method ?? 'GET';
+  handle(resource: FetchParams[0], init?: FetchParams[1]): FetchReturn {
+    const method = init?.method ?? "GET";
 
     // Writes go to IDB (user content)
-    if (method === 'PUT' || method === 'DELETE') {
+    if (method === "PUT" || method === "DELETE") {
       return this.idb.handle(resource, init);
     }
 
@@ -83,24 +76,21 @@ class SwRuntime extends Runtime {
     });
   }
 
+  query(resource: FetchParams[0], options: FetchParams[1] & { as: "text" }): Promise<string>;
+  query(resource: FetchParams[0], options?: FetchParams[1]): FetchReturn;
   query(
     resource: FetchParams[0],
-    options: FetchParams[1] & { as: 'text' },
-  ): Promise<string>;
-  query(
-    resource: FetchParams[0],
-    options?: FetchParams[1],
-  ): FetchReturn;
-  query(
-    resource: FetchParams[0],
-    options?: FetchParams[1] & { as?: 'text' },
+    options?: FetchParams[1] & { as?: "text" },
   ): Promise<Response | string> {
-    if (options?.as === 'text') {
+    if (options?.as === "text") {
       return this.handle(resource, options).then(async (r) => {
         if (r.status === 404) {
-          const path = typeof resource === 'string' ? resource
-            : resource instanceof URL ? resource.pathname
-            : new URL(resource.url).pathname;
+          const path =
+            typeof resource === "string"
+              ? resource
+              : resource instanceof URL
+                ? resource.pathname
+                : new URL(resource.url).pathname;
           throw new Error(`Not found: ${path}`);
         }
         return r.text();
@@ -137,7 +127,7 @@ export function createEmrouteSW(options: EmrouteSWOptions): void {
     cacheName,
     precache,
     content = [],
-    dbName = 'emroute-content',
+    dbName = "emroute-content",
     origin = self.location.origin,
   } = options;
 
@@ -149,19 +139,22 @@ export function createEmrouteSW(options: EmrouteSWOptions): void {
 
   async function getEmroute(): Promise<Emroute> {
     if (emroute) return emroute;
-    emroute = await Emroute.create({
-      spa: options.spa ?? 'only',
-      ...(options.basePath ? { basePath: options.basePath } : {}),
-      ...(options.title ? { title: options.title } : {}),
-      ...(options.markdownRenderer ? { markdownRenderer: options.markdownRenderer } : {}),
-      ...(options.extendContext ? { extendContext: options.extendContext } : {}),
-    }, swRuntime);
+    emroute = await Emroute.create(
+      {
+        spa: options.spa ?? "only",
+        ...(options.basePath ? { basePath: options.basePath } : {}),
+        ...(options.title ? { title: options.title } : {}),
+        ...(options.markdownRenderer ? { markdownRenderer: options.markdownRenderer } : {}),
+        ...(options.extendContext ? { extendContext: options.extendContext } : {}),
+      },
+      swRuntime,
+    );
     return emroute;
   }
 
   // ── Install: precache from network ──────────────────────────────────
 
-  self.addEventListener('install', (event) => {
+  self.addEventListener("install", (event) => {
     event.waitUntil(
       (async () => {
         // Framework assets → Cache API
@@ -172,10 +165,7 @@ export function createEmrouteSW(options: EmrouteSWOptions): void {
               try {
                 const response = await fetch(`${origin}${path}`);
                 if (response.ok) {
-                  await cache.put(
-                    new Request(`https://emroute-cache${path}`),
-                    response,
-                  );
+                  await cache.put(new Request(`https://emroute-cache${path}`), response);
                 }
               } catch {
                 console.error(`[emroute-sw] Failed to precache asset: ${path}`);
@@ -193,7 +183,7 @@ export function createEmrouteSW(options: EmrouteSWOptions): void {
                 if (response.ok) {
                   const data = new Uint8Array(await response.arrayBuffer());
                   await idbRuntime.handle(path, {
-                    method: 'PUT',
+                    method: "PUT",
                     body: data,
                   });
                 }
@@ -211,14 +201,14 @@ export function createEmrouteSW(options: EmrouteSWOptions): void {
 
   // ── Activate: claim clients, clean old caches ───────────────────────
 
-  self.addEventListener('activate', (event) => {
+  self.addEventListener("activate", (event) => {
     event.waitUntil(
       (async () => {
         // Delete old emroute caches
         const keys = await caches.keys();
         await Promise.all(
           keys
-            .filter((key) => key !== cacheName && key.startsWith('emroute'))
+            .filter((key) => key !== cacheName && key.startsWith("emroute"))
             .map((key) => caches.delete(key)),
         );
         await self.clients.claim();
@@ -228,7 +218,7 @@ export function createEmrouteSW(options: EmrouteSWOptions): void {
 
   // ── Fetch: serve from emroute or storage ────────────────────────────
 
-  self.addEventListener('fetch', (event) => {
+  self.addEventListener("fetch", (event) => {
     const url = new URL(event.request.url);
 
     // Only handle same-origin requests
@@ -239,13 +229,13 @@ export function createEmrouteSW(options: EmrouteSWOptions): void {
 
   async function handleFetch(request: Request, url: URL): Promise<Response> {
     // Navigation requests → emroute server
-    if (request.mode === 'navigate') {
+    if (request.mode === "navigate") {
       try {
         const server = await getEmroute();
         const response = await server.handleRequest(request);
         if (response) return response;
       } catch (e) {
-        console.error('[emroute-sw] Navigation error:', e);
+        console.error("[emroute-sw] Navigation error:", e);
       }
       // Fall through to storage/network
     }
@@ -258,7 +248,7 @@ export function createEmrouteSW(options: EmrouteSWOptions): void {
     try {
       return await fetch(request);
     } catch {
-      return new Response('Offline', { status: 503 });
+      return new Response("Offline", { status: 503 });
     }
   }
 }

@@ -1,4 +1,4 @@
-import { PageComponent, escapeHtml } from '@emkodev/emroute';
+import { PageComponent, escapeHtml } from "@emkodev/emroute";
 
 /**
  * Intended to scope only to routes nested under /collision-dynamic/:id/*
@@ -8,13 +8,13 @@ import { PageComponent, escapeHtml } from '@emkodev/emroute';
  * collision-dynamic/[id]/ directory share one node).
  */
 class CollisionDynamicBoundary extends PageComponent {
-  override readonly name = 'collision-dynamic-boundary';
+  override readonly name = "collision-dynamic-boundary";
 
   override renderMarkdown() {
-    return '# collision-dynamic/[id]/ boundary\n\nMeant for nested routes only — but caught this error regardless of where it came from.';
+    return "# collision-dynamic/[id]/ boundary\n\nMeant for nested routes only — but caught this error regardless of where it came from.";
   }
 
-  override renderHTML(args: this['RenderArgs']) {
+  override renderHTML(args: this["RenderArgs"]) {
     return `<mark-down>${escapeHtml(this.renderMarkdown(args))}</mark-down>`;
   }
 }

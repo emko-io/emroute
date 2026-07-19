@@ -6,68 +6,68 @@
  * embedded apps can use hash routing.
  */
 
-import { test, expect, describe, beforeAll, afterAll } from 'bun:test';
-import { createTestServer, type TestServer } from '../shared/setup.ts';
+import { test, expect, describe, beforeAll, afterAll } from "bun:test";
+import { createTestServer, type TestServer } from "../shared/setup.ts";
 
 let server: TestServer;
 
-function baseUrl(path = '/'): string {
+function baseUrl(path = "/"): string {
   return server.baseUrl(path);
 }
 
 describe("SPA mode 'leaf'", () => {
   beforeAll(async () => {
-    server = await createTestServer({ mode: 'leaf', port: 4102 });
+    server = await createTestServer({ mode: "leaf", port: 4102 });
   });
 
   afterAll(() => {
     server.stop();
   });
 
-  test('GET / redirects to /html/', async () => {
-    const res = await fetch(baseUrl('/'), { redirect: 'manual' });
+  test("GET / redirects to /html/", async () => {
+    const res = await fetch(baseUrl("/"), { redirect: "manual" });
     expect(res.status).toEqual(302);
-    const location = res.headers.get('location');
-    expect(location?.endsWith('/html/')).toBeTruthy();
+    const location = res.headers.get("location");
+    expect(location?.endsWith("/html/")).toBeTruthy();
   });
 
-  test('GET /about redirects to /html/about', async () => {
-    const res = await fetch(baseUrl('/about'), { redirect: 'manual' });
+  test("GET /about redirects to /html/about", async () => {
+    const res = await fetch(baseUrl("/about"), { redirect: "manual" });
     expect(res.status).toEqual(302);
-    const location = res.headers.get('location');
-    expect(location?.endsWith('/html/about')).toBeTruthy();
+    const location = res.headers.get("location");
+    expect(location?.endsWith("/html/about")).toBeTruthy();
   });
 
-  test('GET /html/about serves SSR HTML', async () => {
-    const res = await fetch(baseUrl('/html/about'));
+  test("GET /html/about serves SSR HTML", async () => {
+    const res = await fetch(baseUrl("/html/about"));
     expect(res.status).toEqual(200);
     const html = await res.text();
-    expect(html).toContain('<h1');
+    expect(html).toContain("<h1");
   });
 
-  test('GET /md/about serves SSR Markdown', async () => {
-    const res = await fetch(baseUrl('/md/about'));
+  test("GET /md/about serves SSR Markdown", async () => {
+    const res = await fetch(baseUrl("/md/about"));
     expect(res.status).toEqual(200);
-    expect(res.headers.get('content-type')?.includes('text/markdown')).toBeTruthy();
+    expect(res.headers.get("content-type")?.includes("text/markdown")).toBeTruthy();
     await res.text(); // consume body
   });
 
-  test('HTML shell includes <script> tags (JS bundles served)', async () => {
-    const res = await fetch(baseUrl('/html/'));
+  test("HTML shell includes <script> tags (JS bundles served)", async () => {
+    const res = await fetch(baseUrl("/html/"));
     const html = await res.text();
-    expect(html).toContain('<script');
+    expect(html).toContain("<script");
   });
 
-  test('<base> tag points to /html/ (not /app/)', async () => {
-    const res = await fetch(baseUrl('/html/'));
+  test("<base> tag points to /html/ (not /app/)", async () => {
+    const res = await fetch(baseUrl("/html/"));
     const html = await res.text();
     expect(html).toContain('href="/html/"');
     expect(html).not.toContain('href="/app/"');
   });
 
-  test('/html/ serves SSR content with data-ssr-route', async () => {
-    const res = await fetch(baseUrl('/html/'));
+  test("/html/ serves SSR content with data-ssr-route", async () => {
+    const res = await fetch(baseUrl("/html/"));
     const html = await res.text();
-    expect(html).toContain('data-ssr-route');
+    expect(html).toContain("data-ssr-route");
   });
 });

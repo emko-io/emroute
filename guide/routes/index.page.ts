@@ -1,5 +1,5 @@
-import { PageComponent } from '@emkodev/emroute';
-import { parseChunks, stripChunkMarkers, wrapMarkdown } from '@guide/chunks.util.ts';
+import { PageComponent } from "@emkodev/emroute";
+import { parseChunks, stripChunkMarkers, wrapMarkdown } from "@guide/chunks.util.ts";
 
 const LOGO_MARK = `<svg class="logo-mark" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <circle cx="40" cy="40" r="7.5" fill="currentColor" />
@@ -14,23 +14,23 @@ const LOGO_MARK = `<svg class="logo-mark" viewBox="0 0 80 80" fill="none" xmlns=
 </svg>`;
 
 class HomePage extends PageComponent<Record<string, never>, null> {
-  override readonly name = 'home';
+  override readonly name = "home";
 
-  override renderMarkdown({ context }: this['RenderArgs']): string {
-    if (!context.isLeaf) return '```router-slot\n```';
-    return stripChunkMarkers(context.files?.md ?? '');
+  override renderMarkdown({ context }: this["RenderArgs"]): string {
+    if (!context.isLeaf) return "```router-slot\n```";
+    return stripChunkMarkers(context.files?.md ?? "");
   }
 
-  override renderHTML({ context }: this['RenderArgs']): string {
-    const css = context.files?.css ?? '';
-    const style = css ? `<style>${css}</style>\n` : '';
-    const md = context.files?.md ?? '';
+  override renderHTML({ context }: this["RenderArgs"]): string {
+    const css = context.files?.css ?? "";
+    const style = css ? `<style>${css}</style>\n` : "";
+    const md = context.files?.md ?? "";
 
     if (!context.isLeaf) {
       const nav = parseChunks(md)
-        .filter((c) => c.name === 'nav')
+        .filter((c) => c.name === "nav")
         .map((c) => wrapMarkdown(c.content))
-        .join('');
+        .join("");
       return `${style}<div class="page">
   <aside class="page-sidebar">
     <a class="page-sidebar-brand" href=".">${LOGO_MARK}<span>emroute</span></a>
@@ -46,24 +46,25 @@ class HomePage extends PageComponent<Record<string, never>, null> {
   private renderLanding(md: string): string {
     const chunks = parseChunks(md);
     const byName = (n: string) => chunks.filter((c) => c.name === n);
-    const hero = byName('hero')[0]?.content ?? '';
-    const features = byName('feature');
-    const demo = byName('demo')[0]?.content;
-    const showcase = byName('showcase')[0]?.content;
-    const cta = byName('cta')[0]?.content;
+    const hero = byName("hero")[0]?.content ?? "";
+    const features = byName("feature");
+    const demo = byName("demo")[0]?.content;
+    const showcase = byName("showcase")[0]?.content;
+    const cta = byName("cta")[0]?.content;
 
-    const featuresHtml = features.length === 0
-      ? ''
-      : `<section class="home-features">${features
-          .map((f, i) => `<article class="home-feature" style="--i:${i}">
+    const featuresHtml =
+      features.length === 0
+        ? ""
+        : `<section class="home-features">${features
+            .map(
+              (f, i) => `<article class="home-feature" style="--i:${i}">
             <span class="home-feature-index">0${i + 1}</span>
             <div class="home-feature-body">${wrapMarkdown(f.content)}</div>
-          </article>`)
-          .join('')}</section>`;
+          </article>`,
+            )
+            .join("")}</section>`;
 
-    const demoHtml = demo
-      ? `<section class="home-demo">${wrapMarkdown(demo)}</section>`
-      : '';
+    const demoHtml = demo ? `<section class="home-demo">${wrapMarkdown(demo)}</section>` : "";
 
     const showcaseHtml = showcase
       ? `<section class="home-showcase">
@@ -77,11 +78,9 @@ class HomePage extends PageComponent<Record<string, never>, null> {
             <div class="home-showcase-body">${wrapMarkdown(showcase)}</div>
           </div>
         </section>`
-      : '';
+      : "";
 
-    const ctaHtml = cta
-      ? `<section class="home-cta">${wrapMarkdown(cta)}</section>`
-      : '';
+    const ctaHtml = cta ? `<section class="home-cta">${wrapMarkdown(cta)}</section>` : "";
 
     return `<div class="home">
   <div class="home-gradient" aria-hidden="true"></div>

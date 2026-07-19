@@ -5,11 +5,11 @@
  * Calls getData() + renderHTML() on widgets and injects SSR hydration data.
  */
 
-import type { Component } from '../component/abstract.component.ts';
-import type { ComponentContext, ContextProvider, FileContents } from '../type/component.type.ts';
-import { type Logger, defaultLogger } from '../type/logger.type.ts';
-import type { RouteInfo } from '../type/route.type.ts';
-import { RESERVED_ATTRS, SSR_ATTR, extractAnchorId, scopeWidgetCss } from './html.util.ts';
+import type { Component } from "../component/abstract.component.ts";
+import type { ComponentContext, ContextProvider, FileContents } from "../type/component.type.ts";
+import { type Logger, defaultLogger } from "../type/logger.type.ts";
+import type { RouteInfo } from "../type/route.type.ts";
+import { RESERVED_ATTRS, SSR_ATTR, extractAnchorId, scopeWidgetCss } from "./html.util.ts";
 
 /** Maximum nesting depth for widgets to prevent infinite loops */
 export const MAX_WIDGET_DEPTH = 10;
@@ -28,7 +28,7 @@ export async function resolveRecursively<T>(
   if (depth >= MAX_WIDGET_DEPTH) {
     logger.warn(
       `Widget nesting depth limit reached (${MAX_WIDGET_DEPTH}). ` +
-        'Possible circular dependency or excessive nesting.',
+        "Possible circular dependency or excessive nesting.",
     );
     return content;
   }
@@ -67,14 +67,14 @@ export function resolveWidgetTags(
   const parse = (content: string) => {
     const matches = content.matchAll(tagPattern).toArray();
     return matches.filter((match) => {
-      const attrsString = match.groups!.attrs || '';
+      const attrsString = match.groups!.attrs || "";
       return !ssrAttrPattern.test(attrsString);
     });
   };
 
   const resolve = async (match: RegExpExecArray): Promise<string> => {
     const widgetName = match.groups!.name!;
-    const attrsString = match.groups!.attrs?.trim() ?? '';
+    const attrsString = match.groups!.attrs?.trim() ?? "";
 
     try {
       const result = await getWidget(widgetName);
@@ -89,20 +89,23 @@ export function resolveWidgetTags(
         searchParams: routeInfo.url.searchParams,
         ...(files ? { files } : {}),
       };
-      const context: ComponentContext = contextProvider ? contextProvider(baseContext) : baseContext;
+      const context: ComponentContext = contextProvider
+        ? contextProvider(baseContext)
+        : baseContext;
 
       const data = await widget.getData({ params, context });
-      const hostStyle = '<style>@layer emroute-base { :host { display: block; } :host([hidden]) { display: none; } }</style>';
-      const cssStyle = files?.css ? `<style>${scopeWidgetCss(files.css, widgetName)}</style>` : '';
+      const hostStyle =
+        "<style>@layer emroute-base { :host { display: block; } :host([hidden]) { display: none; } }</style>";
+      const cssStyle = files?.css ? `<style>${scopeWidgetCss(files.css, widgetName)}</style>` : "";
       const rendered = hostStyle + cssStyle + widget.renderHTML({ data, params, context });
 
       const { attrs: hostAttrs, id: anchor } = extractAnchorId(attrsString);
-      const idAttr = anchor ? ` id="${escapeAttr(anchor).replaceAll('"', '&quot;')}"` : '';
+      const idAttr = anchor ? ` id="${escapeAttr(anchor).replaceAll('"', "&quot;")}"` : "";
 
       wrappers.set(match, {
         tagName: `widget-${widgetName}`,
-        attrs: (hostAttrs ? ` ${hostAttrs}` : '') + idAttr,
-        ssrData: widget.exposeSsrData ? escapeAttr(JSON.stringify(data)) : '',
+        attrs: (hostAttrs ? ` ${hostAttrs}` : "") + idAttr,
+        ssrData: widget.exposeSsrData ? escapeAttr(JSON.stringify(data)) : "",
       });
 
       return rendered;
@@ -122,7 +125,7 @@ export function resolveWidgetTags(
       const start = match.index!;
       const end = start + match[0].length;
       const wrap = wrappers.get(match);
-      const lightDomData = wrap?.ssrData ? wrap.ssrData : '';
+      const lightDomData = wrap?.ssrData ? wrap.ssrData : "";
       const replacement = wrap
         ? `<${wrap.tagName}${wrap.attrs} ${SSR_ATTR}><template shadowrootmode="open">${innerHtml}</template>${lightDomData}</${wrap.tagName}>`
         : innerHtml;
@@ -147,13 +150,13 @@ export function parseAttrsToParams(attrsString: string): Record<string, unknown>
     const key = attrName.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
     const rawValue = dq ?? sq ?? uq;
     if (rawValue === undefined) {
-      params[key] = '';
+      params[key] = "";
       continue;
     }
-    const raw = rawValue.replaceAll('&amp;', '&').replaceAll('&#39;', "'").replaceAll(
-      '&quot;',
-      '"',
-    );
+    const raw = rawValue
+      .replaceAll("&amp;", "&")
+      .replaceAll("&#39;", "'")
+      .replaceAll("&quot;", '"');
     try {
       params[key] = JSON.parse(raw);
     } catch {
@@ -165,5 +168,5 @@ export function parseAttrsToParams(attrsString: string): Record<string, unknown>
 }
 
 function escapeAttr(value: string): string {
-  return value.replaceAll('&', '&amp;').replaceAll("'", '&#39;');
+  return value.replaceAll("&", "&amp;").replaceAll("'", "&#39;");
 }

@@ -6,14 +6,24 @@ var ANCHOR_ID_PREFIX = "anchor-";
 function anchorId(value) {
   return ANCHOR_ID_PREFIX + value;
 }
-var RESERVED_ATTRS = new Set([SSR_ATTR, LAZY_ATTR, ANCHOR_ATTR, "style", "class", "id", "slot", "part"]);
+var RESERVED_ATTRS = new Set([
+  SSR_ATTR,
+  LAZY_ATTR,
+  ANCHOR_ATTR,
+  "style",
+  "class",
+  "id",
+  "slot",
+  "part",
+]);
 var ANCHOR_ATTR_RE = /\banchor\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i;
 function extractAnchorId(attrsString) {
   const m = attrsString.match(ANCHOR_ATTR_RE);
-  if (!m || m.index === undefined)
-    return { attrs: attrsString };
+  if (!m || m.index === undefined) return { attrs: attrsString };
   const value = m[1] ?? m[2] ?? m[3] ?? "";
-  const attrs = (attrsString.slice(0, m.index) + attrsString.slice(m.index + m[0].length)).replace(/\s+/g, " ").trim();
+  const attrs = (attrsString.slice(0, m.index) + attrsString.slice(m.index + m[0].length))
+    .replace(/\s+/g, " ")
+    .trim();
   return value ? { attrs, id: anchorId(value) } : { attrs };
 }
 var BLOCKED_PROTOCOLS = /^(javascript|data|vbscript):/i;
@@ -23,10 +33,22 @@ function assertSafeRedirect(url) {
   }
 }
 function escapeHtml(text) {
-  return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;").replaceAll("`", "&#96;");
+  return text
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;")
+    .replaceAll("`", "&#96;");
 }
 function unescapeHtml(text) {
-  return text.replaceAll("&#96;", "`").replaceAll("&#39;", "'").replaceAll("&quot;", '"').replaceAll("&gt;", ">").replaceAll("&lt;", "<").replaceAll("&amp;", "&");
+  return text
+    .replaceAll("&#96;", "`")
+    .replaceAll("&#39;", "'")
+    .replaceAll("&quot;", '"')
+    .replaceAll("&gt;", ">")
+    .replaceAll("&lt;", "<")
+    .replaceAll("&amp;", "&");
 }
 function scopeWidgetCss(css, _widgetName) {
   return `@layer emroute {
@@ -37,7 +59,7 @@ var STATUS_MESSAGES = {
   401: "Unauthorized",
   403: "Forbidden",
   404: "Not Found",
-  500: "Internal Server Error"
+  500: "Internal Server Error",
 };
 
 // dist/src/util/html.util.js
@@ -67,7 +89,10 @@ class SsrShadowRoot {
     this._adoptedStyleSheets = sheets;
   }
   get innerHTML() {
-    const adopted = this._adoptedStyleSheets.filter((s) => s.cssText).map((s) => `<style>${s.cssText}</style>`).join("");
+    const adopted = this._adoptedStyleSheets
+      .filter((s) => s.cssText)
+      .map((s) => `<style>${s.cssText}</style>`)
+      .join("");
     return adopted + this._innerHTML;
   }
   set innerHTML(value) {
@@ -92,23 +117,25 @@ class SsrShadowRoot {
 }
 
 class SsrElementInternals {
-  states = new Set;
+  states = new Set();
 }
 
 class SsrHTMLElement {
   _innerHTML = "";
   _shadowRoot = null;
-  _attributes = new Map;
-  style = new Proxy({}, {
-    set(_target, _prop, _value) {
-      return true;
+  _attributes = new Map();
+  style = new Proxy(
+    {},
+    {
+      set(_target, _prop, _value) {
+        return true;
+      },
+      get(_target, prop) {
+        if (typeof prop === "string") return "";
+        return;
+      },
     },
-    get(_target, prop) {
-      if (typeof prop === "string")
-        return "";
-      return;
-    }
-  });
+  );
   get innerHTML() {
     return this._innerHTML;
   }
@@ -136,7 +163,7 @@ class SsrHTMLElement {
     return this._shadowRoot;
   }
   attachInternals() {
-    return new SsrElementInternals;
+    return new SsrElementInternals();
   }
   getAttribute(name) {
     return this._attributes.get(name) ?? null;
@@ -164,8 +191,7 @@ class SsrHTMLElement {
 var HTMLElementBase = globalThis.HTMLElement ?? SsrHTMLElement;
 
 // dist/src/element/slot.element.js
-class RouterSlot extends HTMLElementBase {
-}
+class RouterSlot extends HTMLElementBase {}
 
 // dist/src/element/markdown.element.js
 class MarkdownElement extends HTMLElementBase {
@@ -182,7 +208,9 @@ class MarkdownElement extends HTMLElementBase {
   static async getRenderer() {
     const renderer = MarkdownElement.renderer;
     if (!renderer) {
-      throw new Error("No markdown renderer configured. Call MarkdownElement.setRenderer() before using <mark-down> elements.");
+      throw new Error(
+        "No markdown renderer configured. Call MarkdownElement.setRenderer() before using <mark-down> elements.",
+      );
     }
     if (MarkdownElement.rendererInitPromise) {
       await MarkdownElement.rendererInitPromise;
@@ -190,7 +218,7 @@ class MarkdownElement extends HTMLElementBase {
     return renderer;
   }
   async connectedCallback() {
-    this.abortController = new AbortController;
+    this.abortController = new AbortController();
     await this.loadContent();
   }
   disconnectedCallback() {
@@ -252,8 +280,8 @@ function filterUndefined(obj) {
 }
 
 class ComponentElement extends HTMLElementBase {
-  static lazyLoaders = new Map;
-  static sheetCache = new Map;
+  static lazyLoaders = new Map();
+  static sheetCache = new Map();
   static extendContext;
   static setContextProvider(provider) {
     ComponentElement.extendContext = provider;
@@ -294,7 +322,7 @@ class ComponentElement extends HTMLElementBase {
     const WidgetClass = component.constructor;
     const BoundElement = class extends ComponentElement {
       constructor() {
-        super(new WidgetClass, files);
+        super(new WidgetClass(), files);
       }
     };
     customElements.define(tagName, BoundElement);
@@ -306,15 +334,14 @@ class ComponentElement extends HTMLElementBase {
     }
     const BoundElement = class extends ComponentElement {
       constructor() {
-        super(new WidgetClass, files);
+        super(new WidgetClass(), files);
       }
     };
     customElements.define(tagName, BoundElement);
   }
   static registerLazy(name, loader) {
     const tagName = `widget-${name}`;
-    if (!globalThis.customElements || customElements.get(tagName))
-      return;
+    if (!globalThis.customElements || customElements.get(tagName)) return;
     ComponentElement.lazyLoaders.set(tagName, loader);
     const placeholder = {
       name,
@@ -322,7 +349,7 @@ class ComponentElement extends HTMLElementBase {
       renderHTML: () => "",
       renderMarkdown: () => "",
       renderError: () => "",
-      renderMarkdownError: () => ""
+      renderMarkdownError: () => "",
     };
     const BoundElement = class extends ComponentElement {
       constructor() {
@@ -350,11 +377,11 @@ class ComponentElement extends HTMLElementBase {
         for (const exp of Object.values(mod)) {
           if (exp && typeof exp === "object" && "getData" in exp) {
             const WidgetClass = exp.constructor;
-            this.component = new WidgetClass;
+            this.component = new WidgetClass();
             break;
           }
           if (typeof exp === "function" && exp.prototype?.getData) {
-            this.component = new exp;
+            this.component = new exp();
             break;
           }
         }
@@ -372,12 +399,11 @@ class ComponentElement extends HTMLElementBase {
       this.removeAttribute(ANCHOR_ATTR);
       this.id = anchorId(anchor);
     }
-    this.abortController = new AbortController;
+    this.abortController = new AbortController();
     const signal = this.abortController.signal;
     const params = {};
     for (const attr of this.attributes) {
-      if (RESERVED_ATTRS.has(attr.name))
-        continue;
+      if (RESERVED_ATTRS.has(attr.name)) continue;
       const key = attr.name.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
       try {
         params[key] = JSON.parse(attr.value);
@@ -394,8 +420,7 @@ class ComponentElement extends HTMLElementBase {
       }
     }
     const files = await this.loadFiles();
-    if (signal.aborted)
-      return;
+    if (signal.aborted) return;
     const currentUrl = globalThis.location ? new URL(location.href) : new URL("http://localhost/");
     const filteredFiles = filterUndefined(files);
     const base = {
@@ -403,7 +428,7 @@ class ComponentElement extends HTMLElementBase {
       pathname: currentUrl.pathname,
       searchParams: currentUrl.searchParams,
       params: this.params ?? {},
-      ...filteredFiles ? { files: filteredFiles } : {}
+      ...(filteredFiles ? { files: filteredFiles } : {}),
     };
     this.context = ComponentElement.extendContext ? ComponentElement.extendContext(base) : base;
     this.adoptCss();
@@ -464,10 +489,9 @@ class ComponentElement extends HTMLElementBase {
     this.deferred = null;
   }
   async reload() {
-    if (this.params === null)
-      return;
+    if (this.params === null) return;
     this.abortController?.abort();
-    this.abortController = new AbortController;
+    this.abortController = new AbortController();
     await this.loadData();
   }
   async loadFiles() {
@@ -476,8 +500,10 @@ class ComponentElement extends HTMLElementBase {
   static baseSheet = null;
   static getBaseSheet() {
     if (!ComponentElement.baseSheet) {
-      ComponentElement.baseSheet = new CSSStyleSheetBase;
-      ComponentElement.baseSheet.replaceSync("@layer emroute-base { :host { display: block; } :host([hidden]) { display: none; } }");
+      ComponentElement.baseSheet = new CSSStyleSheetBase();
+      ComponentElement.baseSheet.replaceSync(
+        "@layer emroute-base { :host { display: block; } :host([hidden]) { display: none; } }",
+      );
     }
     return ComponentElement.baseSheet;
   }
@@ -491,15 +517,14 @@ class ComponentElement extends HTMLElementBase {
     const name = this.component.name;
     let sheet = ComponentElement.sheetCache.get(name);
     if (!sheet) {
-      sheet = new CSSStyleSheetBase;
+      sheet = new CSSStyleSheetBase();
       sheet.replaceSync(scopeWidgetCss(css, name));
       ComponentElement.sheetCache.set(name, sheet);
     }
     this.shadowRoot.adoptedStyleSheets = [base, sheet];
   }
   async loadData() {
-    if (this.params === null)
-      return;
+    if (this.params === null) return;
     const signal = this.abortController?.signal;
     this.state = "loading";
     this.setCustomState("loading");
@@ -507,20 +532,17 @@ class ComponentElement extends HTMLElementBase {
     try {
       const promise = this.component.getData({
         params: this.params,
-        ...signal ? { signal } : {},
-        context: this.context
+        ...(signal ? { signal } : {}),
+        context: this.context,
       });
       this.dataPromise = promise;
       this.data = await promise;
-      if (signal?.aborted)
-        return;
+      if (signal?.aborted) return;
       this.state = "ready";
       this.setCustomState("ready");
     } catch (e) {
-      if (e instanceof DOMException && e.name === "AbortError")
-        return;
-      if (signal?.aborted)
-        return;
+      if (e instanceof DOMException && e.name === "AbortError") return;
+      if (signal?.aborted) return;
       this.setError(e instanceof Error ? e.message : String(e));
       return;
     }
@@ -544,17 +566,21 @@ class ComponentElement extends HTMLElementBase {
       return;
     }
     if (this.state === "error") {
-      this.shadowRoot.setHTMLUnsafe(this.component.renderError({
-        error: new Error(this.errorMessage),
-        params: this.params
-      }));
+      this.shadowRoot.setHTMLUnsafe(
+        this.component.renderError({
+          error: new Error(this.errorMessage),
+          params: this.params,
+        }),
+      );
       return;
     }
-    this.shadowRoot.setHTMLUnsafe(this.component.renderHTML({
-      data: this.state === "ready" ? this.data : null,
-      params: this.params,
-      context: this.context
-    }));
+    this.shadowRoot.setHTMLUnsafe(
+      this.component.renderHTML({
+        data: this.state === "ready" ? this.data : null,
+        params: this.params,
+        context: this.context,
+      }),
+    );
     if (this.state === "ready" && this.component.hydrate) {
       const args = { data: this.data, params: this.params, context: this.context };
       queueMicrotask(() => {
@@ -582,9 +608,13 @@ class RouteTrie {
   }
   findErrorBoundary(pathname) {
     pathname = this.normalizePath(pathname);
-    if (pathname === "/")
-      return this.tree.errorBoundary;
-    return this.walkForBoundary(this.tree, this.splitSegments(pathname), 0, this.tree.errorBoundary);
+    if (pathname === "/") return this.tree.errorBoundary;
+    return this.walkForBoundary(
+      this.tree,
+      this.splitSegments(pathname),
+      0,
+      this.tree.errorBoundary,
+    );
   }
   findRoute(pattern) {
     if (pattern === "/") {
@@ -601,8 +631,7 @@ class RouteTrie {
       } else {
         child = node.children?.[segment];
       }
-      if (!child)
-        return;
+      if (!child) return;
       node = child;
     }
     return node.files || node.redirect ? node : undefined;
@@ -632,11 +661,12 @@ class RouteTrie {
         return { node, pattern, params: { ...params } };
       }
       if (node.wildcard && (node.wildcard.child.files || node.wildcard.child.redirect)) {
-        const wp = pattern === "/" ? `/:${node.wildcard.param}*` : `${pattern}/:${node.wildcard.param}*`;
+        const wp =
+          pattern === "/" ? `/:${node.wildcard.param}*` : `${pattern}/:${node.wildcard.param}*`;
         return {
           node: node.wildcard.child,
           pattern: wp,
-          params: { ...params, [node.wildcard.param]: "" }
+          params: { ...params, [node.wildcard.param]: "" },
         };
       }
       return;
@@ -646,29 +676,27 @@ class RouteTrie {
     if (staticChild) {
       const childPattern = pattern === "/" ? `/${segment}` : `${pattern}/${segment}`;
       const result = this.walk(staticChild, segments, index + 1, params, childPattern);
-      if (result)
-        return result;
+      if (result) return result;
     }
     if (node.dynamic) {
       const { param, child } = node.dynamic;
       params[param] = this.safeDecode(segment);
       const childPattern = pattern === "/" ? `/:${param}` : `${pattern}/:${param}`;
       const result = this.walk(child, segments, index + 1, params, childPattern);
-      if (result)
-        return result;
+      if (result) return result;
       delete params[param];
     }
     if (node.wildcard && (node.wildcard.child.files || node.wildcard.child.redirect)) {
       const { param, child } = node.wildcard;
       let rest = this.safeDecode(segment);
-      for (let i = index + 1;i < segments.length; i++) {
+      for (let i = index + 1; i < segments.length; i++) {
         rest += "/" + this.safeDecode(segments[i]);
       }
       const wp = pattern === "/" ? `/:${param}*` : `${pattern}/:${param}*`;
       return {
         node: child,
         pattern: wp,
-        params: { ...params, [param]: rest }
+        params: { ...params, [param]: rest },
       };
     }
     return;
@@ -680,10 +708,20 @@ class RouteTrie {
     const segment = segments[index];
     const staticChild = node.children?.[segment];
     if (staticChild) {
-      return this.walkForBoundary(staticChild, segments, index + 1, staticChild.errorBoundary ?? deepest);
+      return this.walkForBoundary(
+        staticChild,
+        segments,
+        index + 1,
+        staticChild.errorBoundary ?? deepest,
+      );
     }
     if (node.dynamic) {
-      return this.walkForBoundary(node.dynamic.child, segments, index + 1, node.dynamic.child.errorBoundary ?? deepest);
+      return this.walkForBoundary(
+        node.dynamic.child,
+        segments,
+        index + 1,
+        node.dynamic.child.errorBoundary ?? deepest,
+      );
     }
     if (node.wildcard) {
       return node.wildcard.child.errorBoundary ?? deepest;
@@ -701,21 +739,24 @@ var ELEMENTS_MANIFEST_PATH = "/elements.manifest.json";
 var noop = () => {};
 var defaultLogger = { error: noop, warn: noop };
 function setLogger(_logger) {
-  console.warn("[emroute] setLogger() is deprecated. Pass `logger` in Emroute.create() config instead.");
+  console.warn(
+    "[emroute] setLogger() is deprecated. Pass `logger` in Emroute.create() config instead.",
+  );
 }
 
 // dist/core/pipeline/pipeline.js
 var DEFAULT_ROOT_ROUTE = {
   pattern: "/",
   type: "page",
-  modulePath: "__default_root__"
+  modulePath: "__default_root__",
 };
 function toRouteConfig(node, pattern) {
   return {
     pattern,
     type: node.redirect ? "redirect" : "page",
-    modulePath: node.redirect ?? node.files?.ts ?? node.files?.js ?? node.files?.html ?? node.files?.md ?? "",
-    ...node.files ? { files: node.files } : {}
+    modulePath:
+      node.redirect ?? node.files?.ts ?? node.files?.js ?? node.files?.html ?? node.files?.md ?? "",
+    ...(node.files ? { files: node.files } : {}),
   };
 }
 
@@ -749,34 +790,29 @@ class Pipeline {
   async findRoute(pattern) {
     const resolver = await this.getResolver();
     const node = resolver.findRoute(pattern);
-    if (!node)
-      return;
+    if (!node) return;
     return toRouteConfig(node, pattern);
   }
   async findErrorBoundary(pathname) {
     const resolver = await this.getResolver();
     const modulePath = resolver.findErrorBoundary(pathname);
-    if (!modulePath)
-      return;
+    if (!modulePath) return;
     return { pattern: pathname, modulePath };
   }
   async getStatusPage(status) {
     const resolver = await this.getResolver();
     const node = resolver.findRoute(`/${status}`);
-    if (!node)
-      return;
+    if (!node) return;
     return toRouteConfig(node, `/${status}`);
   }
   async getErrorHandler() {
     const resolver = await this.getResolver();
     const modulePath = resolver.findErrorBoundary("/");
-    if (!modulePath)
-      return;
+    if (!modulePath) return;
     return { pattern: "/", type: "error", modulePath };
   }
   buildRouteHierarchy(pattern) {
-    if (pattern === "/")
-      return ["/"];
+    if (pattern === "/") return ["/"];
     const segments = pattern.split("/").filter(Boolean);
     const hierarchy = ["/"];
     let current = "";
@@ -791,19 +827,16 @@ class Pipeline {
   }
   async findWidgetEntry(name) {
     const response = await this.runtime.query(WIDGETS_MANIFEST_PATH);
-    if (response.status === 404)
-      return;
+    if (response.status === 404) return;
     const entries = await response.json();
     return entries.find((e) => e.name === name);
   }
   async loadWidgetModule(name) {
     const entry = await this.findWidgetEntry(name);
-    if (!entry)
-      return;
+    if (!entry) return;
     const mod = await this.loadModule(entry.modulePath);
     const component = this.extractWidgetComponent(mod);
-    if (!component)
-      return;
+    if (!component) return;
     const inlined = this.getModuleFiles(mod);
     const files = inlined ?? (entry.files ? await this.loadFiles(entry.files) : {});
     return { component, files };
@@ -813,13 +846,12 @@ class Pipeline {
   }
   extractWidgetComponent(mod) {
     for (const value of Object.values(mod)) {
-      if (!value)
-        continue;
+      if (!value) continue;
       if (typeof value === "object" && "getData" in value) {
         return value;
       }
       if (typeof value === "function" && value.prototype?.getData) {
-        return new value;
+        return new value();
       }
     }
     return;
@@ -833,11 +865,9 @@ class Pipeline {
     return await this.runtime.loadModule(abs);
   }
   getModuleFiles(mod) {
-    if (!mod || typeof mod !== "object")
-      return;
+    if (!mod || typeof mod !== "object") return;
     const files = mod.__files;
-    if (!files || typeof files !== "object")
-      return;
+    if (!files || typeof files !== "object") return;
     return files;
   }
   async loadFiles(files) {
@@ -853,15 +883,12 @@ class Pipeline {
     const [html, md, css] = await Promise.all([
       files.html ? load(files.html) : undefined,
       files.md ? load(files.md) : undefined,
-      files.css ? load(files.css) : undefined
+      files.css ? load(files.css) : undefined,
     ]);
     const result = {};
-    if (html !== undefined)
-      result.html = html;
-    if (md !== undefined)
-      result.md = md;
-    if (css !== undefined)
-      result.css = css;
+    if (html !== undefined) result.html = html;
+    if (md !== undefined) result.md = md;
+    if (css !== undefined) result.css = css;
     return result;
   }
   toRouteInfo(matched, url) {
@@ -875,12 +902,9 @@ class Pipeline {
       files = inlined;
     } else if (rf) {
       const filePaths = {};
-      if (rf.html)
-        filePaths.html = rf.html;
-      if (rf.md)
-        filePaths.md = rf.md;
-      if (rf.css)
-        filePaths.css = rf.css;
+      if (rf.html) filePaths.html = rf.html;
+      if (rf.md) filePaths.md = rf.md;
+      if (rf.css) filePaths.css = rf.css;
       files = await this.loadFiles(filePaths);
     } else {
       files = {};
@@ -890,8 +914,8 @@ class Pipeline {
       pathname: routeInfo.url.pathname,
       searchParams: routeInfo.url.searchParams,
       files,
-      ...signal ? { signal } : {},
-      ...isLeaf !== undefined ? { isLeaf } : {}
+      ...(signal ? { signal } : {}),
+      ...(isLeaf !== undefined ? { isLeaf } : {}),
     };
     return this.contextProvider ? this.contextProvider(base) : base;
   }
@@ -899,25 +923,37 @@ class Pipeline {
 
 // dist/core/util/widget-resolve.util.js
 var MAX_WIDGET_DEPTH = 10;
-async function resolveRecursively(content, parse, resolve, replace, depth = 0, logger = defaultLogger) {
+async function resolveRecursively(
+  content,
+  parse,
+  resolve,
+  replace,
+  depth = 0,
+  logger = defaultLogger,
+) {
   if (depth >= MAX_WIDGET_DEPTH) {
-    logger.warn(`Widget nesting depth limit reached (${MAX_WIDGET_DEPTH}). ` + "Possible circular dependency or excessive nesting.");
+    logger.warn(
+      `Widget nesting depth limit reached (${MAX_WIDGET_DEPTH}). ` +
+        "Possible circular dependency or excessive nesting.",
+    );
     return content;
   }
   const widgets = parse(content);
-  if (widgets.length === 0)
-    return content;
-  const replacements = new Map;
-  await Promise.all(widgets.map(async (widget) => {
-    let rendered = await resolve(widget);
-    rendered = await resolveRecursively(rendered, parse, resolve, replace, depth + 1, logger);
-    replacements.set(widget, rendered);
-  }));
+  if (widgets.length === 0) return content;
+  const replacements = new Map();
+  await Promise.all(
+    widgets.map(async (widget) => {
+      let rendered = await resolve(widget);
+      rendered = await resolveRecursively(rendered, parse, resolve, replace, depth + 1, logger);
+      replacements.set(widget, rendered);
+    }),
+  );
   return replace(content, replacements);
 }
 function resolveWidgetTags(html, getWidget, routeInfo, contextProvider, logger = defaultLogger) {
-  const tagPattern = /<widget-(?<name>[a-z][a-z0-9-]*)(?<attrs>\s[^>]*)?>(?<content>.*?)<\/widget-\k<name>>/gis;
-  const wrappers = new Map;
+  const tagPattern =
+    /<widget-(?<name>[a-z][a-z0-9-]*)(?<attrs>\s[^>]*)?>(?<content>.*?)<\/widget-\k<name>>/gis;
+  const wrappers = new Map();
   const ssrAttrPattern = new RegExp(`\\s${SSR_ATTR}(?:\\s|=|$)`);
   const parse = (content) => {
     const matches = content.matchAll(tagPattern).toArray();
@@ -931,19 +967,19 @@ function resolveWidgetTags(html, getWidget, routeInfo, contextProvider, logger =
     const attrsString = match.groups.attrs?.trim() ?? "";
     try {
       const result = await getWidget(widgetName);
-      if (!result)
-        return match[0];
+      if (!result) return match[0];
       const { component: widget, files } = result;
       const params = parseAttrsToParams(attrsString);
       const baseContext = {
         ...routeInfo,
         pathname: routeInfo.url.pathname,
         searchParams: routeInfo.url.searchParams,
-        ...files ? { files } : {}
+        ...(files ? { files } : {}),
       };
       const context = contextProvider ? contextProvider(baseContext) : baseContext;
       const data = await widget.getData({ params, context });
-      const hostStyle = "<style>@layer emroute-base { :host { display: block; } :host([hidden]) { display: none; } }</style>";
+      const hostStyle =
+        "<style>@layer emroute-base { :host { display: block; } :host([hidden]) { display: none; } }</style>";
       const cssStyle = files?.css ? `<style>${scopeWidgetCss(files.css, widgetName)}</style>` : "";
       const rendered = hostStyle + cssStyle + widget.renderHTML({ data, params, context });
       const { attrs: hostAttrs, id: anchor } = extractAnchorId(attrsString);
@@ -951,11 +987,14 @@ function resolveWidgetTags(html, getWidget, routeInfo, contextProvider, logger =
       wrappers.set(match, {
         tagName: `widget-${widgetName}`,
         attrs: (hostAttrs ? ` ${hostAttrs}` : "") + idAttr,
-        ssrData: widget.exposeSsrData ? escapeAttr(JSON.stringify(data)) : ""
+        ssrData: widget.exposeSsrData ? escapeAttr(JSON.stringify(data)) : "",
       });
       return rendered;
     } catch (e) {
-      logger.error(`[SSR HTML] Widget "${widgetName}" render failed`, e instanceof Error ? e : undefined);
+      logger.error(
+        `[SSR HTML] Widget "${widgetName}" render failed`,
+        e instanceof Error ? e : undefined,
+      );
       return match[0];
     }
   };
@@ -967,7 +1006,9 @@ function resolveWidgetTags(html, getWidget, routeInfo, contextProvider, logger =
       const end = start + match[0].length;
       const wrap = wrappers.get(match);
       const lightDomData = wrap?.ssrData ? wrap.ssrData : "";
-      const replacement = wrap ? `<${wrap.tagName}${wrap.attrs} ${SSR_ATTR}><template shadowrootmode="open">${innerHtml}</template>${lightDomData}</${wrap.tagName}>` : innerHtml;
+      const replacement = wrap
+        ? `<${wrap.tagName}${wrap.attrs} ${SSR_ATTR}><template shadowrootmode="open">${innerHtml}</template>${lightDomData}</${wrap.tagName}>`
+        : innerHtml;
       result = result.slice(0, start) + replacement + result.slice(end);
     }
     return result;
@@ -976,20 +1017,22 @@ function resolveWidgetTags(html, getWidget, routeInfo, contextProvider, logger =
 }
 function parseAttrsToParams(attrsString) {
   const params = {};
-  if (!attrsString)
-    return params;
-  const attrPattern = /(?<attr>[a-z][a-z0-9-]*)(?:="(?<dq>[^"]*)"|='(?<sq>[^']*)'|=(?<uq>[^\s>]+))?/gi;
+  if (!attrsString) return params;
+  const attrPattern =
+    /(?<attr>[a-z][a-z0-9-]*)(?:="(?<dq>[^"]*)"|='(?<sq>[^']*)'|=(?<uq>[^\s>]+))?/gi;
   for (const match of attrsString.matchAll(attrPattern)) {
     const { attr: attrName, dq, sq, uq } = match.groups;
-    if (!attrName || RESERVED_ATTRS.has(attrName))
-      continue;
+    if (!attrName || RESERVED_ATTRS.has(attrName)) continue;
     const key = attrName.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
     const rawValue = dq ?? sq ?? uq;
     if (rawValue === undefined) {
       params[key] = "";
       continue;
     }
-    const raw = rawValue.replaceAll("&amp;", "&").replaceAll("&#39;", "'").replaceAll("&quot;", '"');
+    const raw = rawValue
+      .replaceAll("&amp;", "&")
+      .replaceAll("&#39;", "'")
+      .replaceAll("&quot;", '"');
     try {
       params[key] = JSON.parse(raw);
     } catch {
@@ -1017,7 +1060,7 @@ class Component {
     const markdown = this.renderMarkdown({
       data: args.data,
       params: args.params,
-      context: args.context
+      context: args.context,
     });
     return `<div data-component="${this.name}" data-markdown>${escapeHtml(markdown)}</div>`;
   }
@@ -1027,17 +1070,18 @@ class Component {
       const shadowRoot = this.element?.shadowRoot;
       const template = shadowRoot?.querySelector(`template#${templateId}`);
       if (!template) {
-        throw new Error(`[${this.name}] Template "#${templateId}" not found in shadow DOM. ` + "Ensure the <template> element exists in the companion HTML.");
+        throw new Error(
+          `[${this.name}] Template "#${templateId}" not found in shadow DOM. ` +
+            "Ensure the <template> element exists in the companion HTML.",
+        );
       }
       return (slots) => {
         const clone = template.content.cloneNode(true);
-        if (!slots)
-          return clone;
+        if (!slots) return clone;
         for (const [name, content] of Object.entries(slots)) {
           const selector = name === "default" ? "slot:not([name])" : `slot[name="${name}"]`;
           const slot = clone.querySelector(selector);
-          if (!slot)
-            continue;
+          if (!slot) continue;
           const temp = document.createElement("template");
           temp.innerHTML = content;
           slot.replaceWith(temp.content);
@@ -1051,8 +1095,7 @@ class Component {
     if (mdMatch) {
       const skeleton2 = mdMatch[1];
       return (slots) => {
-        if (!slots)
-          return skeleton2;
+        if (!slots) return skeleton2;
         let result = skeleton2;
         for (const [name, content] of Object.entries(slots)) {
           result = result.replaceAll(`slot:${name}`, content);
@@ -1063,17 +1106,25 @@ class Component {
     const htmlPattern = new RegExp(`<template\\s+id=["']${id}["'][^>]*>([\\s\\S]*?)</template>`);
     const htmlMatch = source.match(htmlPattern);
     if (!htmlMatch) {
-      throw new Error(`[${this.name}] Template "${id}" not found in source. ` + 'Expected <template id="' + id + '"> in HTML or ```template:' + id + " in markdown.");
+      throw new Error(
+        `[${this.name}] Template "${id}" not found in source. ` +
+          'Expected <template id="' +
+          id +
+          '"> in HTML or ```template:' +
+          id +
+          " in markdown.",
+      );
     }
     const skeleton = htmlMatch[1];
     return (slots) => {
-      if (!slots)
-        return skeleton;
+      if (!slots) return skeleton;
       let result = skeleton;
       for (const [name, content] of Object.entries(slots)) {
-        if (name === "default")
-          continue;
-        result = result.replaceAll(new RegExp(`<slot\\s+name=["']${name}["'][^>]*>[\\s\\S]*?</slot>`, "g"), content);
+        if (name === "default") continue;
+        result = result.replaceAll(
+          new RegExp(`<slot\\s+name=["']${name}["'][^>]*>[\\s\\S]*?</slot>`, "g"),
+          content,
+        );
       }
       if ("default" in slots) {
         result = result.replaceAll(/<slot\s*>[\s\S]*?<\/slot>/g, slots["default"]);
@@ -1097,18 +1148,26 @@ class PageComponent extends Component {
   pattern;
   renderHTML(args) {
     const files = args.context.files;
-    const style = files?.css ? `<style>${files.css}</style>
-` : "";
+    const style = files?.css
+      ? `<style>${files.css}</style>
+`
+      : "";
     if (files?.html) {
       let html = style + files.html;
       if (files.md && html.includes("<mark-down></mark-down>")) {
-        html = html.replace("<mark-down></mark-down>", `<mark-down>${escapeHtml(files.md)}</mark-down>`);
+        html = html.replace(
+          "<mark-down></mark-down>",
+          `<mark-down>${escapeHtml(files.md)}</mark-down>`,
+        );
       }
       return html;
     }
     if (files?.md) {
       const hasSlot = files.md.includes("```router-slot");
-      const slot = args.context.isLeaf || hasSlot ? "" : `
+      const slot =
+        args.context.isLeaf || hasSlot
+          ? ""
+          : `
 <router-slot></router-slot>`;
       return `${style}<mark-down>${escapeHtml(files.md)}</mark-down>${slot}`;
     }
@@ -1125,7 +1184,7 @@ class PageComponent extends Component {
     return;
   }
 }
-var page_component_default = new PageComponent;
+var page_component_default = new PageComponent();
 
 // dist/core/renderer/ssr.renderer.js
 class SsrRenderer {
@@ -1143,9 +1202,16 @@ class SsrRenderer {
         try {
           const ri = { url, params: {} };
           const result = await this.renderRouteContent(ri, statusPage, undefined, signal);
-          return { content: this.stripSlots(result.content), status: 404, ...result.title !== undefined ? { title: result.title } : {} };
+          return {
+            content: this.stripSlots(result.content),
+            status: 404,
+            ...(result.title !== undefined ? { title: result.title } : {}),
+          };
         } catch (e) {
-          this.logger.error(`[${this.label}] Failed to render 404 status page for ${url.pathname}`, e instanceof Error ? e : undefined);
+          this.logger.error(
+            `[${this.label}] Failed to render 404 status page for ${url.pathname}`,
+            e instanceof Error ? e : undefined,
+          );
         }
       }
       return { content: this.renderStatusPage(404, url), status: 404 };
@@ -1157,13 +1223,13 @@ class SsrRenderer {
       return {
         content: this.renderRedirect(redirectConfig.to),
         status: redirectConfig.status ?? 301,
-        redirect: redirectConfig.to
+        redirect: redirectConfig.to,
       };
     }
     const routeInfo = this.pipeline.toRouteInfo(matched, url);
     try {
       const { content, title } = await this.renderPage(routeInfo, matched, signal);
-      return { content, status: 200, ...title !== undefined ? { title } : {} };
+      return { content, status: 200, ...(title !== undefined ? { title } : {}) };
     } catch (error) {
       if (error instanceof Response) {
         const statusPage = await this.pipeline.getStatusPage(error.status);
@@ -1174,26 +1240,30 @@ class SsrRenderer {
             return {
               content: this.stripSlots(result.content),
               status: error.status,
-              ...result.title !== undefined ? { title: result.title } : {}
+              ...(result.title !== undefined ? { title: result.title } : {}),
             };
           } catch (e) {
-            this.logger.error(`[${this.label}] Failed to render ${error.status} status page for ${url.pathname}`, e instanceof Error ? e : undefined);
+            this.logger.error(
+              `[${this.label}] Failed to render ${error.status} status page for ${url.pathname}`,
+              e instanceof Error ? e : undefined,
+            );
           }
         }
         return { content: this.renderStatusPage(error.status, url), status: error.status };
       }
-      this.logger.error(`[${this.label}] Error rendering ${url.pathname}:`, error instanceof Error ? error : undefined);
+      this.logger.error(
+        `[${this.label}] Error rendering ${url.pathname}:`,
+        error instanceof Error ? error : undefined,
+      );
       const boundary = await this.pipeline.findErrorBoundary(url.pathname);
       if (boundary) {
         const result = await this.tryRenderErrorModule(boundary.modulePath, url, "boundary");
-        if (result)
-          return result;
+        if (result) return result;
       }
       const errorHandler = await this.pipeline.getErrorHandler();
       if (errorHandler) {
         const result = await this.tryRenderErrorModule(errorHandler.modulePath, url, "handler");
-        if (result)
-          return result;
+        if (result) return result;
       }
       return { content: this.renderErrorPage(error, url), status: 500 };
     }
@@ -1201,23 +1271,25 @@ class SsrRenderer {
   async renderPage(routeInfo, matched, signal) {
     const hierarchy = this.pipeline.buildRouteHierarchy(matched.route.pattern);
     const segments = [];
-    for (let i = 0;i < hierarchy.length; i++) {
+    for (let i = 0; i < hierarchy.length; i++) {
       const routePattern = hierarchy[i];
       let route = await this.pipeline.findRoute(routePattern);
       if (!route && routePattern === "/") {
         route = DEFAULT_ROOT_ROUTE;
       }
-      if (!route)
-        continue;
-      if (route === matched.route && routePattern !== matched.route.pattern)
-        continue;
+      if (!route) continue;
+      if (route === matched.route && routePattern !== matched.route.pattern) continue;
       segments.push({ route, isLeaf: i === hierarchy.length - 1 });
     }
-    const results = await Promise.all(segments.map(({ route, isLeaf }) => this.renderRouteContent(routeInfo, route, isLeaf, signal)));
+    const results = await Promise.all(
+      segments.map(({ route, isLeaf }) =>
+        this.renderRouteContent(routeInfo, route, isLeaf, signal),
+      ),
+    );
     let result = "";
     let pageTitle;
     let lastRenderedPattern = "";
-    for (let i = 0;i < segments.length; i++) {
+    for (let i = 0; i < segments.length; i++) {
       const { content, title } = results[i];
       if (title) {
         pageTitle = title;
@@ -1227,25 +1299,39 @@ class SsrRenderer {
       } else {
         const injected = this.injectSlot(result, content, lastRenderedPattern);
         if (injected === result) {
-          this.logger.warn(`[${this.label}] Route "${lastRenderedPattern}" has no <router-slot> ` + `for child route "${hierarchy[i]}" to render into. ` + `Add <router-slot></router-slot> to the parent template.`);
+          this.logger.warn(
+            `[${this.label}] Route "${lastRenderedPattern}" has no <router-slot> ` +
+              `for child route "${hierarchy[i]}" to render into. ` +
+              `Add <router-slot></router-slot> to the parent template.`,
+          );
         }
         result = injected;
       }
       lastRenderedPattern = segments[i].route.pattern;
     }
     result = this.stripSlots(result);
-    return { content: result, ...pageTitle !== undefined ? { title: pageTitle } : {} };
+    return { content: result, ...(pageTitle !== undefined ? { title: pageTitle } : {}) };
   }
   async loadRouteContent(routeInfo, route, isLeaf, signal) {
     const files = route.files ?? {};
     const tsModule = files.ts ?? files.js;
     const loadedModule = tsModule ? await this.pipeline.loadModule(tsModule) : undefined;
     const component = loadedModule?.default ?? page_component_default;
-    const context = await this.pipeline.buildContext(routeInfo, route, signal, isLeaf, loadedModule);
-    const data = await component.getData({ params: routeInfo.params, ...signal ? { signal } : {}, context });
+    const context = await this.pipeline.buildContext(
+      routeInfo,
+      route,
+      signal,
+      isLeaf,
+      loadedModule,
+    );
+    const data = await component.getData({
+      params: routeInfo.params,
+      ...(signal ? { signal } : {}),
+      context,
+    });
     const content = this.renderContent(component, { data, params: routeInfo.params, context });
     const title = component.getTitle({ data, params: routeInfo.params, context });
-    return { content, ...title !== undefined ? { title } : {} };
+    return { content, ...(title !== undefined ? { title } : {}) };
   }
   renderComponent(component, data, context) {
     return this.renderContent(component, { data, params: {}, context });
@@ -1259,13 +1345,16 @@ class SsrRenderer {
         url: SsrRenderer.EMPTY_URL,
         params: {},
         pathname: "",
-        searchParams: new URLSearchParams
+        searchParams: new URLSearchParams(),
       };
       const data = await component.getData({ params: {}, context: minCtx });
       const content = this.renderComponent(component, data, minCtx);
       return { content, status: 500 };
     } catch (e) {
-      this.logger.error(`[${this.label}] Error ${kind} failed for ${url.pathname}`, e instanceof Error ? e : undefined);
+      this.logger.error(
+        `[${this.label}] Error ${kind} failed for ${url.pathname}`,
+        e instanceof Error ? e : undefined,
+      );
       return null;
     }
   }
@@ -1285,7 +1374,10 @@ class SsrHtmlRenderer extends SsrRenderer {
   }
   injectSlot(parent, child, parentPattern) {
     const escaped = parentPattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    return parent.replace(new RegExp(`<router-slot\\b[^>]*\\bpattern="${escaped}"[^>]*></router-slot>`), child);
+    return parent.replace(
+      new RegExp(`<router-slot\\b[^>]*\\bpattern="${escaped}"[^>]*></router-slot>`),
+      child,
+    );
   }
   stripSlots(result) {
     return result.replace(/<router-slot[^>]*><\/router-slot>/g, "");
@@ -1294,21 +1386,38 @@ class SsrHtmlRenderer extends SsrRenderer {
     if (route.modulePath === DEFAULT_ROOT_ROUTE.modulePath) {
       return { content: `<router-slot pattern="${route.pattern}"></router-slot>` };
     }
-    const { content: rawContent, title } = await this.loadRouteContent(routeInfo, route, isLeaf, signal);
+    const { content: rawContent, title } = await this.loadRouteContent(
+      routeInfo,
+      route,
+      isLeaf,
+      signal,
+    );
     let content = rawContent;
     content = await this.expandMarkdown(content);
     content = this.attributeSlots(content, route.pattern);
-    const widgetCache = new Map;
-    content = await resolveWidgetTags(content, (name) => {
-      if (!widgetCache.has(name)) {
-        widgetCache.set(name, this.pipeline.loadWidgetModule(name).catch((e) => {
-          this.logger.error(`[${this.label}] Failed to load widget "${name}"`, e instanceof Error ? e : undefined);
-          return;
-        }));
-      }
-      return widgetCache.get(name);
-    }, routeInfo, this.pipeline.contextProvider, this.logger);
-    return { content, ...title !== undefined ? { title } : {} };
+    const widgetCache = new Map();
+    content = await resolveWidgetTags(
+      content,
+      (name) => {
+        if (!widgetCache.has(name)) {
+          widgetCache.set(
+            name,
+            this.pipeline.loadWidgetModule(name).catch((e) => {
+              this.logger.error(
+                `[${this.label}] Failed to load widget "${name}"`,
+                e instanceof Error ? e : undefined,
+              );
+              return;
+            }),
+          );
+        }
+        return widgetCache.get(name);
+      },
+      routeInfo,
+      this.pipeline.contextProvider,
+      this.logger,
+    );
+    return { content, ...(title !== undefined ? { title } : {}) };
   }
   renderContent(component, args) {
     return component.renderHTML(args);
@@ -1331,13 +1440,14 @@ class SsrHtmlRenderer extends SsrRenderer {
     `;
   }
   attributeSlots(content, routePattern) {
-    return content.replace(/<router-slot(?![^>]*\bpattern=)([^>]*)><\/router-slot>/g, `<router-slot pattern="${routePattern}"$1></router-slot>`);
+    return content.replace(
+      /<router-slot(?![^>]*\bpattern=)([^>]*)><\/router-slot>/g,
+      `<router-slot pattern="${routePattern}"$1></router-slot>`,
+    );
   }
   async expandMarkdown(content) {
-    if (!this.markdownRenderer)
-      return content;
-    if (!content.includes("<mark-down>"))
-      return content;
+    if (!this.markdownRenderer) return content;
+    if (!content.includes("<mark-down>")) return content;
     if (this.markdownReady) {
       await this.markdownReady;
     }
@@ -1364,7 +1474,7 @@ function parseWidgetBlocks(markdown) {
       widgetName,
       params: null,
       startIndex,
-      endIndex: startIndex + fullMatch.length
+      endIndex: startIndex + fullMatch.length,
     };
     if (paramsJson) {
       try {
@@ -1416,11 +1526,16 @@ class SsrMdRenderer extends SsrRenderer {
     if (route.modulePath === DEFAULT_ROOT_ROUTE.modulePath) {
       return { content: routerSlotBlock(route.pattern) };
     }
-    const { content: rawContent, title } = await this.loadRouteContent(routeInfo, route, isLeaf, signal);
+    const { content: rawContent, title } = await this.loadRouteContent(
+      routeInfo,
+      route,
+      isLeaf,
+      signal,
+    );
     let content = rawContent;
     content = content.replaceAll(BARE_SLOT_BLOCK, routerSlotBlock(route.pattern));
     content = await this.resolveWidgets(content, routeInfo);
-    return { content, ...title !== undefined ? { title } : {} };
+    return { content, ...(title !== undefined ? { title } : {}) };
   }
   renderContent(component, args) {
     return component.renderMarkdown(args);
@@ -1439,39 +1554,54 @@ Path: \`${url.pathname}\``;
 Path: \`${url.pathname}\``;
   }
   resolveWidgets(content, routeInfo) {
-    const widgetCache = new Map;
+    const widgetCache = new Map();
     const loadWidget = (name) => {
       if (!widgetCache.has(name)) {
-        widgetCache.set(name, this.pipeline.loadWidgetModule(name).catch((e) => {
-          this.logger.error(`[${this.label}] Failed to load widget "${name}"`, e instanceof Error ? e : undefined);
-          return;
-        }));
+        widgetCache.set(
+          name,
+          this.pipeline.loadWidgetModule(name).catch((e) => {
+            this.logger.error(
+              `[${this.label}] Failed to load widget "${name}"`,
+              e instanceof Error ? e : undefined,
+            );
+            return;
+          }),
+        );
       }
       return widgetCache.get(name);
     };
-    return resolveRecursively(content, parseWidgetBlocks, async (block) => {
-      if (block.parseError || !block.params) {
-        return `> **Error** (\`${block.widgetName}\`): ${block.parseError}`;
-      }
-      const result = await loadWidget(block.widgetName);
-      if (!result) {
-        return `> **Error**: Unknown widget \`${block.widgetName}\``;
-      }
-      const { component: widget, files } = result;
-      try {
-        const baseContext = {
-          ...routeInfo,
-          pathname: routeInfo.url.pathname,
-          searchParams: routeInfo.url.searchParams,
-          ...files ? { files } : {}
-        };
-        const context = this.pipeline.contextProvider ? this.pipeline.contextProvider(baseContext) : baseContext;
-        const data = await widget.getData({ params: block.params, context });
-        return widget.renderMarkdown({ data, params: block.params, context });
-      } catch (e) {
-        return widget.renderMarkdownError(e);
-      }
-    }, replaceWidgetBlocks, 0, this.logger);
+    return resolveRecursively(
+      content,
+      parseWidgetBlocks,
+      async (block) => {
+        if (block.parseError || !block.params) {
+          return `> **Error** (\`${block.widgetName}\`): ${block.parseError}`;
+        }
+        const result = await loadWidget(block.widgetName);
+        if (!result) {
+          return `> **Error**: Unknown widget \`${block.widgetName}\``;
+        }
+        const { component: widget, files } = result;
+        try {
+          const baseContext = {
+            ...routeInfo,
+            pathname: routeInfo.url.pathname,
+            searchParams: routeInfo.url.searchParams,
+            ...(files ? { files } : {}),
+          };
+          const context = this.pipeline.contextProvider
+            ? this.pipeline.contextProvider(baseContext)
+            : baseContext;
+          const data = await widget.getData({ params: block.params, context });
+          return widget.renderMarkdown({ data, params: block.params, context });
+        } catch (e) {
+          return widget.renderMarkdownError(e);
+        }
+      },
+      replaceWidgetBlocks,
+      0,
+      this.logger,
+    );
   }
 }
 
@@ -1484,13 +1614,12 @@ function rewriteMdLinks(markdown, base, skipPrefixes) {
   const lines = markdown.split(`
 `);
   let inCodeBlock = false;
-  for (let i = 0;i < lines.length; i++) {
+  for (let i = 0; i < lines.length; i++) {
     if (lines[i].startsWith("```")) {
       inCodeBlock = !inCodeBlock;
       continue;
     }
-    if (inCodeBlock)
-      continue;
+    if (inCodeBlock) continue;
     lines[i] = lines[i].replaceAll(inlineRe, `](${prefix}`);
     lines[i] = lines[i].replaceAll(refRe, `$1${prefix}`);
   }
@@ -1529,26 +1658,46 @@ class Emroute {
     if (!config.routeTree) {
       const manifestResponse = await runtime.query(ROUTES_MANIFEST_PATH);
       if (manifestResponse.status === 404) {
-        throw new Error(`[emroute] ${ROUTES_MANIFEST_PATH} not found in runtime. ` + "Provide routeTree in config or ensure the runtime produces it.");
+        throw new Error(
+          `[emroute] ${ROUTES_MANIFEST_PATH} not found in runtime. ` +
+            "Provide routeTree in config or ensure the runtime produces it.",
+        );
       }
     }
     const pipeline = new Pipeline({
       runtime,
-      ...config.extendContext ? { contextProvider: config.extendContext } : {},
-      ...config.moduleLoaders ? { moduleLoaders: config.moduleLoaders } : {}
+      ...(config.extendContext ? { contextProvider: config.extendContext } : {}),
+      ...(config.moduleLoaders ? { moduleLoaders: config.moduleLoaders } : {}),
     });
     let ssrHtmlRenderer = null;
     let ssrMdRenderer = null;
     if (spa !== "only") {
       ssrHtmlRenderer = new SsrHtmlRenderer(pipeline, {
-        ...config.markdownRenderer ? { markdownRenderer: config.markdownRenderer } : {}
+        ...(config.markdownRenderer ? { markdownRenderer: config.markdownRenderer } : {}),
       });
       ssrMdRenderer = new SsrMdRenderer(pipeline);
     }
     const title = config.title ?? "emroute";
     const fullBasePath = config.basePath ?? DEFAULT_BASE_PATH;
-    const shell = config.shell ? await config.shell({ runtime, spa, basePath: fullBasePath, title }) : await Emroute.resolveShell(runtime, title, spa === "root" || spa === "only" ? appBase : htmlBase, spa);
-    return new Emroute(ssrHtmlRenderer, ssrMdRenderer, shell, runtime, htmlBase, mdBase, appBase, spa, title);
+    const shell = config.shell
+      ? await config.shell({ runtime, spa, basePath: fullBasePath, title })
+      : await Emroute.resolveShell(
+          runtime,
+          title,
+          spa === "root" || spa === "only" ? appBase : htmlBase,
+          spa,
+        );
+    return new Emroute(
+      ssrHtmlRenderer,
+      ssrMdRenderer,
+      shell,
+      runtime,
+      htmlBase,
+      mdBase,
+      appBase,
+      spa,
+      title,
+    );
   }
   async handleRequest(req) {
     const url = new URL(req.url);
@@ -1571,7 +1720,7 @@ class Emroute {
         }
         return new Response(rewriteMdLinks(content, this.mdBase, [this.mdBase, this.htmlBase]), {
           status,
-          headers: { "Content-Type": "text/markdown; charset=utf-8; variant=CommonMark" }
+          headers: { "Content-Type": "text/markdown; charset=utf-8; variant=CommonMark" },
         });
       } catch (e) {
         console.error(`[emroute] Error rendering ${pathname}:`, e);
@@ -1588,14 +1737,16 @@ class Emroute {
         const routeUrl = new URL(routePath + url.search, url.origin);
         const result = await this.htmlRenderer.render(routeUrl, req.signal);
         if (result.redirect) {
-          const target = result.redirect.startsWith("/") ? this.htmlBase + result.redirect : result.redirect;
+          const target = result.redirect.startsWith("/")
+            ? this.htmlBase + result.redirect
+            : result.redirect;
           return Response.redirect(new URL(target, url.origin), result.status);
         }
         const ssrTitle = result.title ?? this.title;
         const html = Emroute.injectSsrContent(this.shell, result.content, ssrTitle, pathname);
         return new Response(html, {
           status: result.status,
-          headers: { "Content-Type": "text/html; charset=utf-8" }
+          headers: { "Content-Type": "text/html; charset=utf-8" },
         });
       } catch (e) {
         console.error(`[emroute] Error rendering ${pathname}:`, e);
@@ -1605,18 +1756,29 @@ class Emroute {
     if (pathname.startsWith(appPrefix) || pathname === this.appBase) {
       return new Response(this.shell, {
         status: 200,
-        headers: { "Content-Type": "text/html; charset=utf-8" }
+        headers: { "Content-Type": "text/html; charset=utf-8" },
       });
     }
-    if (pathname.startsWith(htmlPrefix) || pathname === this.htmlBase || pathname.startsWith(mdPrefix) || pathname === this.mdBase) {
-      const routePath = pathname.startsWith(htmlPrefix) ? pathname.slice(this.htmlBase.length) : pathname.startsWith(mdPrefix) ? pathname.slice(this.mdBase.length) : "/";
-      return Response.redirect(new URL(this.appBase + routePath + (url.search || ""), url.origin), 302);
+    if (
+      pathname.startsWith(htmlPrefix) ||
+      pathname === this.htmlBase ||
+      pathname.startsWith(mdPrefix) ||
+      pathname === this.mdBase
+    ) {
+      const routePath = pathname.startsWith(htmlPrefix)
+        ? pathname.slice(this.htmlBase.length)
+        : pathname.startsWith(mdPrefix)
+          ? pathname.slice(this.mdBase.length)
+          : "/";
+      return Response.redirect(
+        new URL(this.appBase + routePath + (url.search || ""), url.origin),
+        302,
+      );
     }
     const lastSegment = pathname.split("/").pop() ?? "";
     if (lastSegment.includes(".")) {
       const fileResponse = await this.runtime.handle(pathname);
-      if (fileResponse.status === 200)
-        return fileResponse;
+      if (fileResponse.status === 200) return fileResponse;
       return null;
     }
     const base = this.spa === "root" || this.spa === "only" ? this.appBase : this.htmlBase;
@@ -1624,8 +1786,10 @@ class Emroute {
     return Response.redirect(new URL(`${base}/${bare}`, url.origin), 302);
   }
   static async buildHtmlShell(runtime, title, basePath, spa) {
-    const baseTag = basePath ? `
-  <base href="${escapeHtml(basePath)}/">` : "";
+    const baseTag = basePath
+      ? `
+  <base href="${escapeHtml(basePath)}/">`
+      : "";
     let manifestTag = "";
     if ((await runtime.query("/manifest.json")).status !== 404) {
       manifestTag = `
@@ -1668,8 +1832,7 @@ ${importMap}
   }
   static injectSsrContent(html, content, title, ssrRoute) {
     const slotPattern = /<router-slot\b[^>]*>.*?<\/router-slot>/s;
-    if (!slotPattern.test(html))
-      return html;
+    if (!slotPattern.test(html)) return html;
     const ssrAttr = ssrRoute ? ` data-ssr-route="${ssrRoute}"` : "";
     html = html.replace(slotPattern, `<router-slot${ssrAttr}>${content}</router-slot>`);
     if (title) {
@@ -1679,8 +1842,7 @@ ${importMap}
   }
   static async resolveShell(runtime, title, basePath, spa) {
     const response = await runtime.query("/index.html");
-    if (response.status !== 404)
-      return await response.text();
+    if (response.status !== 404) return await response.text();
     return Emroute.buildHtmlShell(runtime, title, basePath, spa);
   }
 }
@@ -1688,8 +1850,7 @@ ${importMap}
 // dist/core/util/route-tree.util.js
 function resolveTargetNode(node, name, isRoot) {
   if (name === "index") {
-    if (isRoot)
-      return node;
+    if (isRoot) return node;
     node.wildcard ??= { param: "rest", child: {} };
     return node.wildcard.child;
   }
@@ -1731,7 +1892,7 @@ var CONTENT_TYPES = new Map([
   [".avif", "image/avif"],
   [".woff", "font/woff"],
   [".woff2", "font/woff2"],
-  [".ttf", "font/ttf"]
+  [".ttf", "font/ttf"],
 ]);
 var DEFAULT_ROUTES_DIR = "/routes";
 var DEFAULT_WIDGETS_DIR = "/widgets";
@@ -1743,7 +1904,10 @@ class Runtime {
     this.config = config;
   }
   command(resource, options) {
-    const path = typeof resource === "string" ? resource : new URL(resource instanceof Request ? resource.url : resource.toString()).pathname;
+    const path =
+      typeof resource === "string"
+        ? resource
+        : new URL(resource instanceof Request ? resource.url : resource.toString()).pathname;
     const method = options?.method ?? "PUT";
     const isDelete = method === "DELETE";
     const result = this.handle(resource, { method, ...options });
@@ -1791,8 +1955,7 @@ class Runtime {
     const filename = parts[parts.length - 1];
     const dirSegments = parts.slice(0, -1);
     const match = filename.match(/^(.+?)\.(page|error|redirect)\.(ts|js|html|md|css)$/);
-    if (!match)
-      return;
+    if (!match) return;
     const name = match[1];
     const kind = match[2];
     const ext = match[3];
@@ -1824,7 +1987,7 @@ class Runtime {
     this.routesManifestCache = null;
     await this.handle(ROUTES_MANIFEST_PATH, {
       method: "PUT",
-      body: JSON.stringify(tree)
+      body: JSON.stringify(tree),
     });
   }
   async pruneRouteFromManifest(filePath, routesDir) {
@@ -1833,46 +1996,38 @@ class Runtime {
     const filename = parts[parts.length - 1];
     const dirSegments = parts.slice(0, -1);
     const match = filename.match(/^(.+?)\.(page|error|redirect)\.(ts|js|html|md|css)$/);
-    if (!match)
-      return;
+    if (!match) return;
     const name = match[1];
     const kind = match[2];
     const ext = match[3];
     const response = await this.handle(ROUTES_MANIFEST_PATH);
-    if (response.status === 404)
-      return;
+    if (response.status === 404) return;
     const tree = await response.json();
     const ancestors = [];
     let node = tree;
     for (const dir of dirSegments) {
       if (dir.startsWith("[") && dir.endsWith("]")) {
-        if (!node.dynamic)
-          return;
+        if (!node.dynamic) return;
         ancestors.push({ node, key: dir, via: "dynamic" });
         node = node.dynamic.child;
       } else {
-        if (!node.children?.[dir])
-          return;
+        if (!node.children?.[dir]) return;
         ancestors.push({ node, key: dir, via: "children" });
         node = node.children[dir];
       }
     }
     if (kind === "error") {
-      if (node.errorBoundary === filePath)
-        delete node.errorBoundary;
+      if (node.errorBoundary === filePath) delete node.errorBoundary;
     } else {
       const isRoot = dirSegments.length === 0;
       const target = this.findTargetNode(node, name, isRoot);
-      if (!target)
-        return;
+      if (!target) return;
       if (kind === "redirect") {
-        if (target.redirect === filePath)
-          delete target.redirect;
+        if (target.redirect === filePath) delete target.redirect;
       } else {
         if (target.files?.[ext] === filePath) {
           delete target.files[ext];
-          if (Object.keys(target.files).length === 0)
-            delete target.files;
+          if (Object.keys(target.files).length === 0) delete target.files;
         }
       }
       if (target !== node && this.isEmptyNode(target)) {
@@ -1882,12 +2037,11 @@ class Runtime {
           delete node.dynamic;
         } else if (node.children) {
           delete node.children[name];
-          if (Object.keys(node.children).length === 0)
-            delete node.children;
+          if (Object.keys(node.children).length === 0) delete node.children;
         }
       }
     }
-    for (let i = ancestors.length - 1;i >= 0; i--) {
+    for (let i = ancestors.length - 1; i >= 0; i--) {
       const { node: parent, key, via } = ancestors[i];
       const child = via === "dynamic" ? parent.dynamic?.child : parent.children?.[key];
       if (child && this.isEmptyNode(child)) {
@@ -1895,20 +2049,19 @@ class Runtime {
           delete parent.dynamic;
         } else if (parent.children) {
           delete parent.children[key];
-          if (Object.keys(parent.children).length === 0)
-            delete parent.children;
+          if (Object.keys(parent.children).length === 0) delete parent.children;
         }
       }
     }
     this.routesManifestCache = null;
     await this.handle(ROUTES_MANIFEST_PATH, {
       method: "PUT",
-      body: JSON.stringify(tree)
+      body: JSON.stringify(tree),
     });
   }
   findTargetNode(node, name, isRoot) {
     if (name === "index") {
-      return isRoot ? node : node.wildcard?.child ?? null;
+      return isRoot ? node : (node.wildcard?.child ?? null);
     }
     if (name.startsWith("[") && name.endsWith("]")) {
       return node.dynamic?.child ?? null;
@@ -1916,99 +2069,89 @@ class Runtime {
     return node.children?.[name] ?? null;
   }
   isEmptyNode(node) {
-    return !node.files && !node.errorBoundary && !node.redirect && !node.children && !node.dynamic && !node.wildcard;
+    return (
+      !node.files &&
+      !node.errorBoundary &&
+      !node.redirect &&
+      !node.children &&
+      !node.dynamic &&
+      !node.wildcard
+    );
   }
   async pruneWidgetFromManifest(filePath, widgetsDir) {
     const relativePath = filePath.slice(widgetsDir.length + 1);
     const parts = relativePath.split("/");
-    if (parts.length !== 2)
-      return;
+    if (parts.length !== 2) return;
     const [dirName, filename] = parts;
     const match = filename.match(/^(.+?)\.widget\.(ts|js|html|md|css)$/);
-    if (!match)
-      return;
+    if (!match) return;
     const name = match[1];
     const ext = match[2];
-    if (name !== dirName)
-      return;
+    if (name !== dirName) return;
     const response = await this.handle(WIDGETS_MANIFEST_PATH);
-    if (response.status === 404)
-      return;
+    if (response.status === 404) return;
     const entries = await response.json();
     if (ext === "ts" || ext === "js") {
       const idx = entries.findIndex((e) => e.name === name);
-      if (idx === -1)
-        return;
+      if (idx === -1) return;
       entries.splice(idx, 1);
     } else {
       const entry = entries.find((e) => e.name === name);
-      if (!entry?.files)
-        return;
+      if (!entry?.files) return;
       delete entry.files[ext];
-      if (Object.keys(entry.files).length === 0)
-        delete entry.files;
+      if (Object.keys(entry.files).length === 0) delete entry.files;
     }
     this.widgetsManifestCache = null;
     await this.handle(WIDGETS_MANIFEST_PATH, {
       method: "PUT",
-      body: JSON.stringify(entries)
+      body: JSON.stringify(entries),
     });
   }
   async pruneElementFromManifest(filePath, elementsDir) {
     const relativePath = filePath.slice(elementsDir.length + 1);
     const parts = relativePath.split("/");
-    if (parts.length !== 2)
-      return;
+    if (parts.length !== 2) return;
     const [dirName, filename] = parts;
     const match = filename.match(/^(.+?)\.element\.(ts|js)$/);
-    if (!match)
-      return;
+    if (!match) return;
     const name = match[1];
-    if (name !== dirName)
-      return;
+    if (name !== dirName) return;
     const response = await this.handle(ELEMENTS_MANIFEST_PATH);
-    if (response.status === 404)
-      return;
+    if (response.status === 404) return;
     const entries = await response.json();
     const idx = entries.findIndex((e) => e.name === name);
-    if (idx === -1)
-      return;
+    if (idx === -1) return;
     entries.splice(idx, 1);
     this.elementsManifestCache = null;
     await this.handle(ELEMENTS_MANIFEST_PATH, {
       method: "PUT",
-      body: JSON.stringify(entries)
+      body: JSON.stringify(entries),
     });
   }
   async retranspileIfNeeded(filePath, dir, kind) {
-    if (filePath.endsWith(".js"))
-      return;
+    if (filePath.endsWith(".js")) return;
     const relativePath = filePath.slice(dir.length + 1);
     const parts = relativePath.split("/");
     const filename = parts[parts.length - 1];
     let jsPath;
     if (kind === "route") {
       const match = filename.match(/^(.+?)\.(page)\.(ts|html|md|css)$/);
-      if (!match)
-        return;
+      if (!match) return;
       const name = match[1];
       jsPath = `${dir}/${parts.slice(0, -1).join("/")}${parts.length > 1 ? "/" : ""}${name}.page.js`;
     } else if (kind === "widget") {
       const match = filename.match(/^(.+?)\.(widget)\.(ts|html|md|css)$/);
-      if (!match)
-        return;
+      if (!match) return;
       const name = match[1];
       jsPath = `${dir}/${name}/${name}.widget.js`;
     } else {
       const match = filename.match(/^(.+?)\.(element)\.ts$/);
-      if (!match)
-        return;
+      if (!match) return;
       const name = match[1];
       jsPath = `${dir}/${name}/${name}.element.js`;
     }
     const jsResponse = await this.handle(jsPath);
-    if (jsResponse.status === 404)
-      return;
+    if (jsResponse.status === 404) return;
     const tsPath = jsPath.replace(/\.js$/, ".ts");
     let tsSource;
     try {
@@ -2054,16 +2197,13 @@ ${entries.join(`,
   async mergeWidgetIntoManifest(filePath, widgetsDir) {
     const relativePath = filePath.slice(widgetsDir.length + 1);
     const parts = relativePath.split("/");
-    if (parts.length !== 2)
-      return;
+    if (parts.length !== 2) return;
     const [dirName, filename] = parts;
     const match = filename.match(/^(.+?)\.widget\.(ts|js|html|md|css)$/);
-    if (!match)
-      return;
+    if (!match) return;
     const name = match[1];
     const ext = match[2];
-    if (name !== dirName)
-      return;
+    if (name !== dirName) return;
     const response = await this.handle(WIDGETS_MANIFEST_PATH);
     const entries = response.status === 404 ? [] : await response.json();
     const prefix = widgetsDir.replace(/^\//, "");
@@ -2073,7 +2213,7 @@ ${entries.join(`,
         entry = {
           name,
           modulePath: `${prefix}/${name}/${filename}`,
-          tagName: `widget-${name}`
+          tagName: `widget-${name}`,
         };
         entries.push(entry);
         entries.sort((a, b) => a.name.localeCompare(b.name));
@@ -2082,31 +2222,26 @@ ${entries.join(`,
       }
     } else {
       const entry = entries.find((e) => e.name === name);
-      if (!entry)
-        return;
+      if (!entry) return;
       entry.files ??= {};
       entry.files[ext] = `${prefix}/${name}/${filename}`;
     }
     this.widgetsManifestCache = null;
     await this.handle(WIDGETS_MANIFEST_PATH, {
       method: "PUT",
-      body: JSON.stringify(entries)
+      body: JSON.stringify(entries),
     });
   }
   async mergeElementIntoManifest(filePath, elementsDir) {
     const relativePath = filePath.slice(elementsDir.length + 1);
     const parts = relativePath.split("/");
-    if (parts.length !== 2)
-      return;
+    if (parts.length !== 2) return;
     const [dirName, filename] = parts;
     const match = filename.match(/^(.+?)\.element\.(ts|js)$/);
-    if (!match)
-      return;
+    if (!match) return;
     const name = match[1];
-    if (name !== dirName)
-      return;
-    if (!name.includes("-"))
-      return;
+    if (name !== dirName) return;
+    if (!name.includes("-")) return;
     const response = await this.handle(ELEMENTS_MANIFEST_PATH);
     const entries = response.status === 404 ? [] : await response.json();
     const prefix = elementsDir.replace(/^\//, "");
@@ -2115,7 +2250,7 @@ ${entries.join(`,
       entry = {
         name,
         modulePath: `${prefix}/${name}/${filename}`,
-        tagName: name
+        tagName: name,
       };
       entries.push(entry);
       entries.sort((a, b) => a.name.localeCompare(b.name));
@@ -2125,7 +2260,7 @@ ${entries.join(`,
     this.elementsManifestCache = null;
     await this.handle(ELEMENTS_MANIFEST_PATH, {
       method: "PUT",
-      body: JSON.stringify(entries)
+      body: JSON.stringify(entries),
     });
   }
   routesManifestCache = null;
@@ -2137,8 +2272,7 @@ ${entries.join(`,
     this.elementsManifestCache = null;
   }
   async resolveRoutesManifest() {
-    if (this.routesManifestCache)
-      return this.routesManifestCache.clone();
+    if (this.routesManifestCache) return this.routesManifestCache.clone();
     const routesDir = this.config.routesDir ?? DEFAULT_ROUTES_DIR;
     const dirResponse = await this.query(routesDir + "/");
     if (dirResponse.status === 404) {
@@ -2149,24 +2283,28 @@ ${entries.join(`,
     return this.routesManifestCache.clone();
   }
   async resolveWidgetsManifest() {
-    if (this.widgetsManifestCache)
-      return this.widgetsManifestCache.clone();
+    if (this.widgetsManifestCache) return this.widgetsManifestCache.clone();
     const widgetsDir = this.config.widgetsDir ?? DEFAULT_WIDGETS_DIR;
     const dirResponse = await this.query(widgetsDir + "/");
-    const entries = dirResponse.status === 404 ? [] : await this.scanWidgets(widgetsDir, widgetsDir.replace(/^\//, ""));
+    const entries =
+      dirResponse.status === 404
+        ? []
+        : await this.scanWidgets(widgetsDir, widgetsDir.replace(/^\//, ""));
     this.widgetsManifestCache = Response.json(entries);
     return this.widgetsManifestCache.clone();
   }
   async resolveElementsManifest() {
-    if (this.elementsManifestCache)
-      return this.elementsManifestCache.clone();
+    if (this.elementsManifestCache) return this.elementsManifestCache.clone();
     const elementsDir = this.config.elementsDir ?? DEFAULT_ELEMENTS_DIR;
     const dirResponse = await this.query(elementsDir + "/");
-    const entries = dirResponse.status === 404 ? [] : await this.scanElements(elementsDir, elementsDir.replace(/^\//, ""));
+    const entries =
+      dirResponse.status === 404
+        ? []
+        : await this.scanElements(elementsDir, elementsDir.replace(/^\//, ""));
     this.elementsManifestCache = Response.json(entries);
     return this.elementsManifestCache.clone();
   }
-  async* walkDirectory(dir) {
+  async *walkDirectory(dir) {
     const trailingDir = dir.endsWith("/") ? dir : dir + "/";
     const response = await this.query(trailingDir);
     const entries = await response.json();
@@ -2191,8 +2329,7 @@ ${entries.join(`,
       const filename = parts[parts.length - 1];
       const dirSegments = parts.slice(0, -1);
       const match = filename.match(/^(.+?)\.(page|error|redirect)\.(ts|js|html|md|css)$/);
-      if (!match)
-        continue;
+      if (!match) continue;
       const name = match[1];
       const kind = match[2];
       const ext = match[3];
@@ -2229,39 +2366,38 @@ ${entries.join(`,
     const response = await this.query(trailingDir);
     const listing = await response.json();
     for (const item of listing) {
-      if (!item.endsWith("/"))
-        continue;
+      if (!item.endsWith("/")) continue;
       const name = item.slice(0, -1);
       let moduleFile = `${name}.widget.ts`;
       let modulePath = `${trailingDir}${name}/${moduleFile}`;
       if ((await this.query(modulePath)).status === 404) {
         moduleFile = `${name}.widget.js`;
         modulePath = `${trailingDir}${name}/${moduleFile}`;
-        if ((await this.query(modulePath)).status === 404)
-          continue;
+        if ((await this.query(modulePath)).status === 404) continue;
       }
       const prefix = pathPrefix ? `${pathPrefix}/` : "";
       const entry = {
         name,
         modulePath: `${prefix}${name}/${moduleFile}`,
-        tagName: `widget-${name}`
+        tagName: `widget-${name}`,
       };
       const files = {};
       let hasFiles = false;
-      const companionResults = await Promise.all(COMPANION_EXTENSIONS.map(async (ext) => {
-        const companionFile = `${name}.widget.${ext}`;
-        const companionPath = `${trailingDir}${name}/${companionFile}`;
-        const exists = (await this.query(companionPath)).status !== 404;
-        return { ext, exists, path: `${prefix}${name}/${companionFile}` };
-      }));
+      const companionResults = await Promise.all(
+        COMPANION_EXTENSIONS.map(async (ext) => {
+          const companionFile = `${name}.widget.${ext}`;
+          const companionPath = `${trailingDir}${name}/${companionFile}`;
+          const exists = (await this.query(companionPath)).status !== 404;
+          return { ext, exists, path: `${prefix}${name}/${companionFile}` };
+        }),
+      );
       for (const { ext, exists, path } of companionResults) {
         if (exists) {
           files[ext] = path;
           hasFiles = true;
         }
       }
-      if (hasFiles)
-        entry.files = files;
+      if (hasFiles) entry.files = files;
       entries.push(entry);
     }
     entries.sort((a, b) => a.name.localeCompare(b.name));
@@ -2273,11 +2409,12 @@ ${entries.join(`,
     const response = await this.query(trailingDir);
     const listing = await response.json();
     for (const item of listing) {
-      if (!item.endsWith("/"))
-        continue;
+      if (!item.endsWith("/")) continue;
       const name = item.slice(0, -1);
       if (!name.includes("-")) {
-        console.warn(`[emroute] Skipping element "${name}": custom element names must contain a hyphen (e.g. "my-element")`);
+        console.warn(
+          `[emroute] Skipping element "${name}": custom element names must contain a hyphen (e.g. "my-element")`,
+        );
         continue;
       }
       let moduleFile = `${name}.element.ts`;
@@ -2285,14 +2422,13 @@ ${entries.join(`,
       if ((await this.query(modulePath)).status === 404) {
         moduleFile = `${name}.element.js`;
         modulePath = `${trailingDir}${name}/${moduleFile}`;
-        if ((await this.query(modulePath)).status === 404)
-          continue;
+        if ((await this.query(modulePath)).status === 404) continue;
       }
       const prefix = pathPrefix ? `${pathPrefix}/` : "";
       entries.push({
         name,
         modulePath: `${prefix}${name}/${moduleFile}`,
-        tagName: name
+        tagName: name,
       });
     }
     entries.sort((a, b) => a.name.localeCompare(b.name));
@@ -2301,11 +2437,20 @@ ${entries.join(`,
 }
 
 // dist/runtime/fetch.runtime.js
-var __rewriteRelativeImportExtension = function(path, preserveJsx) {
+var __rewriteRelativeImportExtension = function (path, preserveJsx) {
   if (typeof path === "string" && /^\.\.?\//.test(path)) {
-    return path.replace(/\.(tsx)$|((?:\.d)?)((?:\.[^./]+?)?)\.([cm]?)ts$/i, function(m, tsx, d, ext, cm) {
-      return tsx ? preserveJsx ? ".jsx" : ".js" : d && (!ext || !cm) ? m : d + ext + "." + cm.toLowerCase() + "js";
-    });
+    return path.replace(
+      /\.(tsx)$|((?:\.d)?)((?:\.[^./]+?)?)\.([cm]?)ts$/i,
+      function (m, tsx, d, ext, cm) {
+        return tsx
+          ? preserveJsx
+            ? ".jsx"
+            : ".js"
+          : d && (!ext || !cm)
+            ? m
+            : d + ext + "." + cm.toLowerCase() + "js";
+      },
+    );
   }
   return path;
 };
@@ -2339,10 +2484,8 @@ class FetchRuntime extends Runtime {
     }
   }
   toUrl(resource) {
-    if (typeof resource === "string")
-      return `${this.origin}${resource}`;
-    if (resource instanceof URL)
-      return `${this.origin}${resource.pathname}${resource.search}`;
+    if (typeof resource === "string") return `${this.origin}${resource}`;
+    if (resource instanceof URL) return `${this.origin}${resource.pathname}${resource.search}`;
     return `${this.origin}${new URL(resource.url).pathname}`;
   }
 }
@@ -2374,26 +2517,26 @@ class EmrouteApp {
       console.warn("[EmrouteApp] Navigation API not available");
       return;
     }
-    this.abortController = new AbortController;
+    this.abortController = new AbortController();
     const { signal } = this.abortController;
-    navigation.addEventListener("navigate", (event) => {
-      if (!event.canIntercept)
-        return;
-      if (event.hashChange)
-        return;
-      if (event.downloadRequest !== null)
-        return;
-      const url = new URL(event.destination.url);
-      if (!this.isAppPath(url.pathname))
-        return;
-      event.intercept({
-        scroll: "manual",
-        handler: async () => {
-          await this.handleNavigation(url, event.signal);
-          event.scroll();
-        }
-      });
-    }, { signal });
+    navigation.addEventListener(
+      "navigate",
+      (event) => {
+        if (!event.canIntercept) return;
+        if (event.hashChange) return;
+        if (event.downloadRequest !== null) return;
+        const url = new URL(event.destination.url);
+        if (!this.isAppPath(url.pathname)) return;
+        event.intercept({
+          scroll: "manual",
+          handler: async () => {
+            await this.handleNavigation(url, event.signal);
+            event.scroll();
+          },
+        });
+      },
+      { signal },
+    );
     const ssrRoute = this.slot.getAttribute("data-ssr-route");
     if (ssrRoute && (location.pathname === ssrRoute || location.pathname === ssrRoute + "/")) {
       this.slot.removeAttribute("data-ssr-route");
@@ -2410,12 +2553,11 @@ class EmrouteApp {
     try {
       const { finished } = navigation.navigate(url, {
         state: options.state,
-        history: options.replace ? "replace" : "auto"
+        history: options.replace ? "replace" : "auto",
       });
       await finished;
     } catch (e) {
-      if (e instanceof DOMException && e.name === "AbortError")
-        return;
+      if (e instanceof DOMException && e.name === "AbortError") return;
       throw e;
     }
   }
@@ -2423,21 +2565,17 @@ class EmrouteApp {
     return pathname === this.appBase || pathname.startsWith(this.appBase + "/");
   }
   stripAppBase(pathname) {
-    if (pathname === this.appBase)
-      return "/";
-    if (pathname.startsWith(this.appBase + "/"))
-      return pathname.slice(this.appBase.length);
+    if (pathname === this.appBase) return "/";
+    if (pathname.startsWith(this.appBase + "/")) return pathname.slice(this.appBase.length);
     return pathname;
   }
   async handleNavigation(url, signal) {
-    if (!this.slot || !this.server.htmlRenderer)
-      return;
+    if (!this.slot || !this.server.htmlRenderer) return;
     const routePath = this.stripAppBase(url.pathname);
     const routeUrl = new URL(routePath + url.search, url.origin);
     try {
       const { content, title, redirect } = await this.server.htmlRenderer.render(routeUrl, signal);
-      if (signal.aborted)
-        return;
+      if (signal.aborted) return;
       if (redirect) {
         assertSafeRedirect(redirect);
         const target = redirect.startsWith("/") ? this.appBase + redirect : redirect;
@@ -2453,11 +2591,9 @@ class EmrouteApp {
       } else {
         this.slot.setHTMLUnsafe(content);
       }
-      if (title)
-        document.title = title;
+      if (title) document.title = title;
     } catch (error) {
-      if (signal.aborted)
-        return;
+      if (signal.aborted) return;
       console.error("[EmrouteApp] Navigation error:", error);
       if (this.slot) {
         const message = error instanceof Error ? error.message : String(error);
@@ -2496,53 +2632,50 @@ async function bootEmrouteApp(options) {
   for (const entry of elementEntries) {
     const loader = moduleLoaders[entry.modulePath];
     if (loader) {
-      loader().then((mod) => {
-        const cls = mod.default;
-        if (typeof cls === "function" && !customElements.get(entry.tagName)) {
-          customElements.define(entry.tagName, cls);
-        }
-      }).catch((e) => {
-        console.error(`[emroute] Failed to load element ${entry.tagName}:`, e);
-      });
+      loader()
+        .then((mod) => {
+          const cls = mod.default;
+          if (typeof cls === "function" && !customElements.get(entry.tagName)) {
+            customElements.define(entry.tagName, cls);
+          }
+        })
+        .catch((e) => {
+          console.error(`[emroute] Failed to load element ${entry.tagName}:`, e);
+        });
     }
   }
   if (options?.extendContext) {
     ComponentElement.setContextProvider(options.extendContext);
   }
   const mdRenderer = MarkdownElement.getConfiguredRenderer();
-  const server = await Emroute.create({
-    routeTree,
-    moduleLoaders,
-    shell: () => document.documentElement.outerHTML,
-    ...mdRenderer ? { markdownRenderer: mdRenderer } : {},
-    ...options?.extendContext ? { extendContext: options.extendContext } : {}
-  }, runtime);
+  const server = await Emroute.create(
+    {
+      routeTree,
+      moduleLoaders,
+      shell: () => document.documentElement.outerHTML,
+      ...(mdRenderer ? { markdownRenderer: mdRenderer } : {}),
+      ...(options?.extendContext ? { extendContext: options.extendContext } : {}),
+    },
+    runtime,
+  );
   return createEmrouteApp(server, options);
 }
 function buildLazyLoaders(tree, widgetEntries, elementEntries, runtime) {
-  const paths = new Set;
+  const paths = new Set();
   function walk(node) {
     const modulePath = node.files?.ts ?? node.files?.js;
-    if (modulePath)
-      paths.add(modulePath);
-    if (node.redirect)
-      paths.add(node.redirect);
-    if (node.errorBoundary)
-      paths.add(node.errorBoundary);
+    if (modulePath) paths.add(modulePath);
+    if (node.redirect) paths.add(node.redirect);
+    if (node.errorBoundary) paths.add(node.errorBoundary);
     if (node.children) {
-      for (const child of Object.values(node.children))
-        walk(child);
+      for (const child of Object.values(node.children)) walk(child);
     }
-    if (node.dynamic)
-      walk(node.dynamic.child);
-    if (node.wildcard)
-      walk(node.wildcard.child);
+    if (node.dynamic) walk(node.dynamic.child);
+    if (node.wildcard) walk(node.wildcard.child);
   }
   walk(tree);
-  for (const entry of widgetEntries)
-    paths.add(entry.modulePath);
-  for (const entry of elementEntries)
-    paths.add(entry.modulePath);
+  for (const entry of widgetEntries) paths.add(entry.modulePath);
+  for (const entry of elementEntries) paths.add(entry.modulePath);
   const loaders = {};
   for (const path of paths) {
     const absolute = path.startsWith("/") ? path : "/" + path;
@@ -2740,8 +2873,7 @@ function animateDismiss(el, onDone) {
   el.setAttribute("data-dismissing", "");
   let done = false;
   const finish = () => {
-    if (done)
-      return;
+    if (done) return;
     done = true;
     onDone();
   };
@@ -2761,8 +2893,7 @@ function fillTemplate(el, options, onConfirm, onReject) {
     if (options.confirm) {
       confirmBtn.textContent = options.confirm;
       confirmBtn.hidden = false;
-      if (onConfirm)
-        confirmBtn.addEventListener("click", onConfirm, { once: true });
+      if (onConfirm) confirmBtn.addEventListener("click", onConfirm, { once: true });
     } else {
       confirmBtn.hidden = true;
     }
@@ -2772,8 +2903,7 @@ function fillTemplate(el, options, onConfirm, onReject) {
     if (options.reject) {
       rejectBtn.textContent = options.reject;
       rejectBtn.hidden = false;
-      if (onReject)
-        rejectBtn.addEventListener("click", onReject, { once: true });
+      if (onReject) rejectBtn.addEventListener("click", onReject, { once: true });
     } else {
       rejectBtn.hidden = true;
     }
@@ -2791,16 +2921,14 @@ function buildFallback(el, options, onConfirm, onReject) {
     const btn = document.createElement("button");
     btn.setAttribute("data-toast-confirm", "");
     btn.textContent = options.confirm;
-    if (onConfirm)
-      btn.addEventListener("click", onConfirm, { once: true });
+    if (onConfirm) btn.addEventListener("click", onConfirm, { once: true });
     el.appendChild(btn);
   }
   if (options.reject) {
     const btn = document.createElement("button");
     btn.setAttribute("data-toast-reject", "");
     btn.textContent = options.reject;
-    if (onReject)
-      btn.addEventListener("click", onReject, { once: true });
+    if (onReject) btn.addEventListener("click", onReject, { once: true });
     el.appendChild(btn);
   }
 }
@@ -2814,16 +2942,14 @@ function createOverlayService() {
   let popoverAnchorObserver = null;
   const supportsAnchor = typeof CSS !== "undefined" && CSS.supports("anchor-name", "--a");
   function injectCSS() {
-    if (styleInjected)
-      return;
+    if (styleInjected) return;
     styleInjected = true;
     const style = document.createElement("style");
     style.textContent = overlayCSS;
     document.head.appendChild(style);
   }
   function ensureDialog() {
-    if (dialog)
-      return dialog;
+    if (dialog) return dialog;
     injectCSS();
     dialog = document.createElement("dialog");
     dialog.setAttribute("data-overlay-modal", "");
@@ -2836,8 +2962,7 @@ function createOverlayService() {
     return dialog;
   }
   function ensureToastContainer() {
-    if (toastContainer)
-      return toastContainer;
+    if (toastContainer) return toastContainer;
     injectCSS();
     toastContainer = document.createElement("div");
     toastContainer.setAttribute("data-overlay-toast-container", "");
@@ -2845,8 +2970,7 @@ function createOverlayService() {
     return toastContainer;
   }
   function ensurePopover() {
-    if (popoverEl)
-      return popoverEl;
+    if (popoverEl) return popoverEl;
     injectCSS();
     popoverEl = document.createElement("div");
     popoverEl.setAttribute("data-overlay-popover", "");
@@ -2878,8 +3002,7 @@ function createOverlayService() {
     return promise;
   }
   function closeModal(value) {
-    if (!dialog || !dialog.open)
-      return;
+    if (!dialog || !dialog.open) return;
     const resolve = modalResolve;
     const onClose = modalOnClose;
     const dialogRef = dialog;
@@ -2888,10 +3011,8 @@ function createOverlayService() {
     animateDismiss(dialogRef, () => {
       if (dialogRef && dialogRef.open) {
         dialogRef.close();
-        if (resolve)
-          resolve(value);
-        if (onClose)
-          onClose();
+        if (resolve) resolve(value);
+        if (onClose) onClose();
       }
     });
   }
@@ -2909,7 +3030,7 @@ function createOverlayService() {
     const el = document.createElement("div");
     el.setAttribute("data-overlay-toast", "");
     const isConfirmation = !!(options.confirm || options.reject);
-    const timeout = isConfirmation ? 0 : options.timeout ?? 0;
+    const timeout = isConfirmation ? 0 : (options.timeout ?? 0);
     if (timeout === 0) {
       el.setAttribute("data-toast-manual", "");
     } else {
@@ -2922,14 +3043,18 @@ function createOverlayService() {
       confirmResolve = resolvers.resolve;
       confirmPromise = resolvers.promise;
     }
-    const onConfirm = confirmResolve ? () => {
-      confirmResolve(true);
-      dismiss();
-    } : undefined;
-    const onReject = confirmResolve ? () => {
-      confirmResolve(false);
-      dismiss();
-    } : undefined;
+    const onConfirm = confirmResolve
+      ? () => {
+          confirmResolve(true);
+          dismiss();
+        }
+      : undefined;
+    const onReject = confirmResolve
+      ? () => {
+          confirmResolve(false);
+          dismiss();
+        }
+      : undefined;
     if (options.render) {
       options.render(el);
     } else {
@@ -2946,16 +3071,14 @@ function createOverlayService() {
     const id = performance.now();
     let dismissed = false;
     function dismiss() {
-      if (dismissed)
-        return;
+      if (dismissed) return;
       dismissed = true;
       el.setAttribute("data-dismissing", "");
     }
     function update(opts) {
       if (opts.message !== undefined) {
         const msgEl = el.querySelector("[data-toast-message]");
-        if (msgEl)
-          msgEl.textContent = opts.message;
+        if (msgEl) msgEl.textContent = opts.message;
       }
       if (opts.type !== undefined) {
         el.setAttribute("data-toast-type", opts.type);
@@ -2975,9 +3098,11 @@ function createOverlayService() {
     }
     return handle;
   }
-  toast.success = (message, timeout) => toast({ message, type: "success", timeout: timeout ?? 5000 });
+  toast.success = (message, timeout) =>
+    toast({ message, type: "success", timeout: timeout ?? 5000 });
   toast.error = (message, timeout) => toast({ message, type: "error", timeout: timeout ?? 5000 });
-  toast.warning = (message, timeout) => toast({ message, type: "warning", timeout: timeout ?? 5000 });
+  toast.warning = (message, timeout) =>
+    toast({ message, type: "warning", timeout: timeout ?? 5000 });
   toast.info = (message, timeout) => toast({ message, type: "info", timeout: timeout ?? 5000 });
   function popover(options) {
     const el = ensurePopover();
@@ -3019,8 +3144,7 @@ function createOverlayService() {
   }
   function hidePopoverImmediate() {
     cleanupPopoverAnchorObserver();
-    if (!popoverEl)
-      return;
+    if (!popoverEl) return;
     try {
       popoverEl.hidePopover();
     } catch {}
@@ -3034,16 +3158,14 @@ function createOverlayService() {
   }
   function closePopover() {
     cleanupPopoverAnchorObserver();
-    if (!popoverEl)
-      return;
+    if (!popoverEl) return;
     let isOpen;
     try {
       isOpen = popoverEl.matches(":popover-open");
     } catch {
       isOpen = popoverEl.hasAttribute("popover") && popoverEl.style.display !== "none";
     }
-    if (!isOpen)
-      return;
+    if (!isOpen) return;
     animateDismiss(popoverEl, () => {
       try {
         popoverEl.hidePopover();
@@ -3058,10 +3180,8 @@ function createOverlayService() {
       modalOnClose = undefined;
       dialog.removeAttribute("data-dismissing");
       dialog.close();
-      if (resolve)
-        resolve(undefined);
-      if (onClose)
-        onClose();
+      if (resolve) resolve(undefined);
+      if (onClose) onClose();
     }
     hidePopoverImmediate();
     if (toastContainer) {
@@ -3075,8 +3195,7 @@ function createOverlayService() {
       }
     } catch {}
     for (const el of document.querySelectorAll("dialog[open]")) {
-      if (el !== dialog)
-        el.close();
+      if (el !== dialog) el.close();
     }
   }
   return {
@@ -3085,15 +3204,24 @@ function createOverlayService() {
     toast,
     popover,
     closePopover,
-    dismissAll
+    dismissAll,
   };
 }
 // dist/runtime/cache.runtime.js
-var __rewriteRelativeImportExtension2 = function(path, preserveJsx) {
+var __rewriteRelativeImportExtension2 = function (path, preserveJsx) {
   if (typeof path === "string" && /^\.\.?\//.test(path)) {
-    return path.replace(/\.(tsx)$|((?:\.d)?)((?:\.[^./]+?)?)\.([cm]?)ts$/i, function(m, tsx, d, ext, cm) {
-      return tsx ? preserveJsx ? ".jsx" : ".js" : d && (!ext || !cm) ? m : d + ext + "." + cm.toLowerCase() + "js";
-    });
+    return path.replace(
+      /\.(tsx)$|((?:\.d)?)((?:\.[^./]+?)?)\.([cm]?)ts$/i,
+      function (m, tsx, d, ext, cm) {
+        return tsx
+          ? preserveJsx
+            ? ".jsx"
+            : ".js"
+          : d && (!ext || !cm)
+            ? m
+            : d + ext + "." + cm.toLowerCase() + "js";
+      },
+    );
   }
   return path;
 };
@@ -3124,8 +3252,7 @@ class CacheRuntime extends Runtime {
   query(resource, options) {
     if (options?.as === "text") {
       return this.read(this.parsePath(resource)).then(async (r) => {
-        if (r.status === 404)
-          throw new Error(`Not found: ${this.parsePath(resource)}`);
+        if (r.status === 404) throw new Error(`Not found: ${this.parsePath(resource)}`);
         return r.text();
       });
     }
@@ -3149,8 +3276,7 @@ class CacheRuntime extends Runtime {
     const cache = await this.getCache();
     const key = new Request(this.toFakeUrl(path));
     const cached = await cache.match(key);
-    if (!cached)
-      return new Response("Not Found", { status: 404 });
+    if (!cached) return new Response("Not Found", { status: 404 });
     return cached;
   }
   async write(path, body) {
@@ -3159,7 +3285,7 @@ class CacheRuntime extends Runtime {
     const contentType = CONTENT_TYPES.get(ext) ?? "application/octet-stream";
     const response = new Response(body, {
       status: 200,
-      headers: { "Content-Type": contentType }
+      headers: { "Content-Type": contentType },
     });
     await cache.put(new Request(this.toFakeUrl(path)), response);
     return new Response(null, { status: 204 });
@@ -3170,10 +3296,8 @@ class CacheRuntime extends Runtime {
     return new Response(null, { status: 204 });
   }
   parsePath(resource) {
-    if (typeof resource === "string")
-      return resource;
-    if (resource instanceof URL)
-      return resource.pathname;
+    if (typeof resource === "string") return resource;
+    if (resource instanceof URL) return resource.pathname;
     return new URL(resource.url).pathname;
   }
   toFakeUrl(path) {
@@ -3182,11 +3306,20 @@ class CacheRuntime extends Runtime {
 }
 
 // dist/runtime/idb.runtime.js
-var __rewriteRelativeImportExtension3 = function(path, preserveJsx) {
+var __rewriteRelativeImportExtension3 = function (path, preserveJsx) {
   if (typeof path === "string" && /^\.\.?\//.test(path)) {
-    return path.replace(/\.(tsx)$|((?:\.d)?)((?:\.[^./]+?)?)\.([cm]?)ts$/i, function(m, tsx, d, ext, cm) {
-      return tsx ? preserveJsx ? ".jsx" : ".js" : d && (!ext || !cm) ? m : d + ext + "." + cm.toLowerCase() + "js";
-    });
+    return path.replace(
+      /\.(tsx)$|((?:\.d)?)((?:\.[^./]+?)?)\.([cm]?)ts$/i,
+      function (m, tsx, d, ext, cm) {
+        return tsx
+          ? preserveJsx
+            ? ".jsx"
+            : ".js"
+          : d && (!ext || !cm)
+            ? m
+            : d + ext + "." + cm.toLowerCase() + "js";
+      },
+    );
   }
   return path;
 };
@@ -3200,8 +3333,7 @@ class IdbRuntime extends Runtime {
     this.dbName = dbName;
   }
   open() {
-    if (this.db)
-      return Promise.resolve(this.db);
+    if (this.db) return Promise.resolve(this.db);
     return new Promise((resolve, reject) => {
       const request = indexedDB.open(this.dbName, 1);
       request.onupgradeneeded = () => {
@@ -3229,8 +3361,7 @@ class IdbRuntime extends Runtime {
     if (options?.as === "text") {
       const pathname = this.parsePath(resource);
       return this.get(pathname).then((data) => {
-        if (!data)
-          throw new Error(`Not found: ${pathname}`);
+        if (!data) throw new Error(`Not found: ${pathname}`);
         return new TextDecoder().decode(data);
       });
     }
@@ -3238,8 +3369,7 @@ class IdbRuntime extends Runtime {
   }
   async loadModule(path) {
     const data = await this.get(path);
-    if (!data)
-      throw new Error(`Module not found in IDB: ${path}`);
+    if (!data) throw new Error(`Module not found in IDB: ${path}`);
     const buf = data.buffer;
     const blob = new Blob([buf], { type: "application/javascript" });
     const objectUrl = URL.createObjectURL(blob);
@@ -3252,25 +3382,23 @@ class IdbRuntime extends Runtime {
   async read(path) {
     if (path.endsWith("/")) {
       const children = await this.listChildren(path);
-      if (children.length === 0)
-        return new Response("Not Found", { status: 404 });
+      if (children.length === 0) return new Response("Not Found", { status: 404 });
       return Response.json(children);
     }
     const data = await this.get(path);
     if (!data) {
       const children = await this.listChildren(path + "/");
-      if (children.length > 0)
-        return Response.json(children);
+      if (children.length > 0) return Response.json(children);
       return new Response("Not Found", { status: 404 });
     }
     const ext = path.slice(path.lastIndexOf(".")).toLowerCase();
     return new Response(data.buffer, {
       status: 200,
-      headers: { "Content-Type": CONTENT_TYPES.get(ext) ?? "application/octet-stream" }
+      headers: { "Content-Type": CONTENT_TYPES.get(ext) ?? "application/octet-stream" },
     });
   }
   async write(path, body) {
-    const data = body ? new Uint8Array(await new Response(body).arrayBuffer()) : new Uint8Array;
+    const data = body ? new Uint8Array(await new Response(body).arrayBuffer()) : new Uint8Array();
     await this.put(path, data);
     return new Response(null, { status: 204 });
   }
@@ -3309,7 +3437,7 @@ class IdbRuntime extends Runtime {
       const range = IDBKeyRange.bound(prefix, prefix + "￿", false, false);
       const req = store.getAllKeys(range);
       req.onsuccess = () => {
-        const entries = new Set;
+        const entries = new Set();
         for (const key of req.result) {
           const rest = key.slice(prefix.length);
           const slashIdx = rest.indexOf("/");
@@ -3325,10 +3453,8 @@ class IdbRuntime extends Runtime {
     });
   }
   parsePath(resource) {
-    if (typeof resource === "string")
-      return resource;
-    if (resource instanceof URL)
-      return resource.pathname;
+    if (typeof resource === "string") return resource;
+    if (resource instanceof URL) return resource.pathname;
     return new URL(resource.url).pathname;
   }
   parse(resource, init) {
@@ -3336,11 +3462,7 @@ class IdbRuntime extends Runtime {
     if (typeof resource === "string" || resource instanceof URL) {
       return [pathname, init?.method ?? "GET", init?.body ?? null];
     }
-    return [
-      pathname,
-      init?.method ?? resource.method,
-      init?.body ?? resource.body
-    ];
+    return [pathname, init?.method ?? resource.method, init?.body ?? resource.body];
   }
 }
 
@@ -3359,8 +3481,7 @@ class SwRuntime extends Runtime {
       return this.idb.handle(resource, init);
     }
     return this.cache.handle(resource, init).then(async (r) => {
-      if (r.status !== 404)
-        return r;
+      if (r.status !== 404) return r;
       return this.idb.handle(resource, init);
     });
   }
@@ -3368,7 +3489,12 @@ class SwRuntime extends Runtime {
     if (options?.as === "text") {
       return this.handle(resource, options).then(async (r) => {
         if (r.status === 404) {
-          const path = typeof resource === "string" ? resource : resource instanceof URL ? resource.pathname : new URL(resource.url).pathname;
+          const path =
+            typeof resource === "string"
+              ? resource
+              : resource instanceof URL
+                ? resource.pathname
+                : new URL(resource.url).pathname;
           throw new Error(`Not found: ${path}`);
         }
         return r.text();
@@ -3385,68 +3511,87 @@ class SwRuntime extends Runtime {
   }
 }
 function createEmrouteSW(options) {
-  const { cacheName, precache, content = [], dbName = "emroute-content", origin = self.location.origin } = options;
+  const {
+    cacheName,
+    precache,
+    content = [],
+    dbName = "emroute-content",
+    origin = self.location.origin,
+  } = options;
   const cacheRuntime = new CacheRuntime(cacheName);
   const idbRuntime = new IdbRuntime(dbName);
   const swRuntime = new SwRuntime(cacheRuntime, idbRuntime);
   let emroute = null;
   async function getEmroute() {
-    if (emroute)
-      return emroute;
-    emroute = await Emroute.create({
-      spa: options.spa ?? "only",
-      ...options.basePath ? { basePath: options.basePath } : {},
-      ...options.title ? { title: options.title } : {},
-      ...options.markdownRenderer ? { markdownRenderer: options.markdownRenderer } : {},
-      ...options.extendContext ? { extendContext: options.extendContext } : {}
-    }, swRuntime);
+    if (emroute) return emroute;
+    emroute = await Emroute.create(
+      {
+        spa: options.spa ?? "only",
+        ...(options.basePath ? { basePath: options.basePath } : {}),
+        ...(options.title ? { title: options.title } : {}),
+        ...(options.markdownRenderer ? { markdownRenderer: options.markdownRenderer } : {}),
+        ...(options.extendContext ? { extendContext: options.extendContext } : {}),
+      },
+      swRuntime,
+    );
     return emroute;
   }
   self.addEventListener("install", (event) => {
-    event.waitUntil((async () => {
-      if (precache.length > 0) {
-        const cache = await caches.open(cacheName);
-        await Promise.all(precache.map(async (path) => {
-          try {
-            const response = await fetch(`${origin}${path}`);
-            if (response.ok) {
-              await cache.put(new Request(`https://emroute-cache${path}`), response);
-            }
-          } catch {
-            console.error(`[emroute-sw] Failed to precache asset: ${path}`);
-          }
-        }));
-      }
-      if (content.length > 0) {
-        await Promise.all(content.map(async (path) => {
-          try {
-            const response = await fetch(`${origin}${path}`);
-            if (response.ok) {
-              const data = new Uint8Array(await response.arrayBuffer());
-              await idbRuntime.handle(path, {
-                method: "PUT",
-                body: data
-              });
-            }
-          } catch {
-            console.error(`[emroute-sw] Failed to precache content: ${path}`);
-          }
-        }));
-      }
-      await self.skipWaiting();
-    })());
+    event.waitUntil(
+      (async () => {
+        if (precache.length > 0) {
+          const cache = await caches.open(cacheName);
+          await Promise.all(
+            precache.map(async (path) => {
+              try {
+                const response = await fetch(`${origin}${path}`);
+                if (response.ok) {
+                  await cache.put(new Request(`https://emroute-cache${path}`), response);
+                }
+              } catch {
+                console.error(`[emroute-sw] Failed to precache asset: ${path}`);
+              }
+            }),
+          );
+        }
+        if (content.length > 0) {
+          await Promise.all(
+            content.map(async (path) => {
+              try {
+                const response = await fetch(`${origin}${path}`);
+                if (response.ok) {
+                  const data = new Uint8Array(await response.arrayBuffer());
+                  await idbRuntime.handle(path, {
+                    method: "PUT",
+                    body: data,
+                  });
+                }
+              } catch {
+                console.error(`[emroute-sw] Failed to precache content: ${path}`);
+              }
+            }),
+          );
+        }
+        await self.skipWaiting();
+      })(),
+    );
   });
   self.addEventListener("activate", (event) => {
-    event.waitUntil((async () => {
-      const keys = await caches.keys();
-      await Promise.all(keys.filter((key) => key !== cacheName && key.startsWith("emroute")).map((key) => caches.delete(key)));
-      await self.clients.claim();
-    })());
+    event.waitUntil(
+      (async () => {
+        const keys = await caches.keys();
+        await Promise.all(
+          keys
+            .filter((key) => key !== cacheName && key.startsWith("emroute"))
+            .map((key) => caches.delete(key)),
+        );
+        await self.clients.claim();
+      })(),
+    );
   });
   self.addEventListener("fetch", (event) => {
     const url = new URL(event.request.url);
-    if (url.origin !== self.location.origin)
-      return;
+    if (url.origin !== self.location.origin) return;
     event.respondWith(handleFetch(event.request, url));
   });
   async function handleFetch(request, url) {
@@ -3454,15 +3599,13 @@ function createEmrouteSW(options) {
       try {
         const server = await getEmroute();
         const response = await server.handleRequest(request);
-        if (response)
-          return response;
+        if (response) return response;
       } catch (e) {
         console.error("[emroute-sw] Navigation error:", e);
       }
     }
     const cached = await swRuntime.handle(url.pathname);
-    if (cached.status !== 404)
-      return cached;
+    if (cached.status !== 404) return cached;
     try {
       return await fetch(request);
     } catch {
@@ -3502,22 +3645,19 @@ class BreadcrumbWidget extends WidgetComponent {
   getData(args) {
     const pathname = args.context.pathname || "/";
     const parts = pathname.split("/").filter(Boolean);
-    const segments = [
-      { label: "Home", href: "/" }
-    ];
+    const segments = [{ label: "Home", href: "/" }];
     let accumulated = "";
     for (const part of parts) {
       accumulated += "/" + part;
       segments.push({
         label: part.charAt(0).toUpperCase() + part.slice(1).replace(/-/g, " "),
-        href: accumulated
+        href: accumulated,
       });
     }
     return Promise.resolve({ segments });
   }
   renderHTML(args) {
-    if (!args.data || args.data.segments.length === 0)
-      return "";
+    if (!args.data || args.data.segments.length === 0) return "";
     const sep = args.params.separator ?? DEFAULT_HTML_SEPARATOR;
     const segments = args.data.segments;
     const items = segments.map((seg, i) => {
@@ -3530,18 +3670,19 @@ class BreadcrumbWidget extends WidgetComponent {
     return `<nav aria-label="Breadcrumb">${items.join(escapeHtml(sep))}</nav>`;
   }
   renderMarkdown(args) {
-    if (!args.data || args.data.segments.length === 0)
-      return "";
+    if (!args.data || args.data.segments.length === 0) return "";
     const sep = args.params.separator ?? DEFAULT_MD_SEPARATOR;
-    return args.data.segments.map((seg, i, arr) => i === arr.length - 1 ? `**${seg.label}**` : `[${seg.label}](${seg.href})`).join(sep);
+    return args.data.segments
+      .map((seg, i, arr) =>
+        i === arr.length - 1 ? `**${seg.label}**` : `[${seg.label}](${seg.href})`,
+      )
+      .join(sep);
   }
 }
 // dist/src/renderer/spa/mod.js
 if (globalThis.customElements) {
-  if (!customElements.get("router-slot"))
-    customElements.define("router-slot", RouterSlot);
-  if (!customElements.get("mark-down"))
-    customElements.define("mark-down", MarkdownElement);
+  if (!customElements.get("router-slot")) customElements.define("router-slot", RouterSlot);
+  if (!customElements.get("mark-down")) customElements.define("mark-down", MarkdownElement);
 }
 export {
   setLogger,
@@ -3565,7 +3706,7 @@ export {
   ComponentElement,
   Component,
   CacheRuntime,
-  BreadcrumbWidget
+  BreadcrumbWidget,
 };
 
 //# debugId=8293FB60DE8D5D1864756E2164756E21

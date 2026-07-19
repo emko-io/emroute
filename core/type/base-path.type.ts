@@ -5,5 +5,5 @@
  * can share the constant without pulling in the server graph.
  */
 
-export const DEFAULT_BASE_PATH = { html: '/html', md: '/md', app: '/app' };
+export const DEFAULT_BASE_PATH = { html: "/html", md: "/md", app: "/app" };
 export type BasePath = Record<keyof typeof DEFAULT_BASE_PATH, string>;

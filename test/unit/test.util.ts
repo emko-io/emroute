@@ -5,11 +5,14 @@
  * and writing them into a mock Runtime for Pipeline tests.
  */
 
-import type { RouteNode } from '../../core/type/route-tree.type.ts';
-import type { RouteConfig, ErrorBoundary } from '../../core/type/route.type.ts';
-import { RouteTrie } from '../../core/router/route.trie.ts';
-import { ROUTES_MANIFEST_PATH, WIDGETS_MANIFEST_PATH } from '../../core/runtime/abstract.runtime.ts';
-import { Runtime } from '../../core/runtime/abstract.runtime.ts';
+import type { RouteNode } from "../../core/type/route-tree.type.ts";
+import type { RouteConfig, ErrorBoundary } from "../../core/type/route.type.ts";
+import { RouteTrie } from "../../core/router/route.trie.ts";
+import {
+  ROUTES_MANIFEST_PATH,
+  WIDGETS_MANIFEST_PATH,
+} from "../../core/runtime/abstract.runtime.ts";
+import { Runtime } from "../../core/runtime/abstract.runtime.ts";
 
 /**
  * Old-style manifest shape for test compatibility.
@@ -46,7 +49,7 @@ export function routesToTree(
   for (const route of routes) {
     const node = resolveNode(root, route.pattern);
 
-    if (route.type === 'redirect') {
+    if (route.type === "redirect") {
       node.redirect = route.modulePath;
     } else {
       if (route.files) {
@@ -89,17 +92,17 @@ export function routesToTree(
  * Walk the tree to find or create the node for a given pattern.
  */
 function resolveNode(root: RouteNode, pattern: string): RouteNode {
-  if (pattern === '/') return root;
+  if (pattern === "/") return root;
 
-  const segments = pattern.slice(1).split('/');
+  const segments = pattern.slice(1).split("/");
   let node = root;
 
   for (const segment of segments) {
-    if (segment.startsWith(':') && segment.endsWith('*')) {
+    if (segment.startsWith(":") && segment.endsWith("*")) {
       const param = segment.slice(1, -1);
       node.wildcard ??= { param, child: {} };
       node = node.wildcard.child;
-    } else if (segment.startsWith(':')) {
+    } else if (segment.startsWith(":")) {
       const param = segment.slice(1);
       node.dynamic ??= { param, child: {} };
       node = node.dynamic.child;
@@ -115,7 +118,7 @@ function resolveNode(root: RouteNode, pattern: string): RouteNode {
 
 /** Shorthand for tests: string → URL (defaults to http://test base). */
 export function url(path: string): URL {
-  return new URL(path, 'http://test');
+  return new URL(path, "http://test");
 }
 
 /**
@@ -134,7 +137,7 @@ export function writeManifest(
 ): RouteNode {
   const tree = routesToTree(routes, options);
   const json = JSON.stringify(tree);
-  if ('set' in runtime && typeof (runtime as Record<string, unknown>).set === 'function') {
+  if ("set" in runtime && typeof (runtime as Record<string, unknown>).set === "function") {
     const rt = runtime as Runtime & { set(path: string, content: string): void };
     rt.set(ROUTES_MANIFEST_PATH, json);
     if (options?.widgetEntries) {

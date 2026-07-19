@@ -6,7 +6,7 @@
  * On the server, this.element is undefined.
  */
 
-import { WidgetComponent } from '@emkodev/emroute';
+import { WidgetComponent } from "@emkodev/emroute";
 
 interface ElementRefData {
   hadElementDuringGetData: boolean;
@@ -14,7 +14,7 @@ interface ElementRefData {
 }
 
 class ElementRefWidget extends WidgetComponent<Record<string, never>, ElementRefData> {
-  override readonly name = 'element-ref';
+  override readonly name = "element-ref";
 
   override getData() {
     return Promise.resolve({
@@ -23,21 +23,21 @@ class ElementRefWidget extends WidgetComponent<Record<string, never>, ElementRef
     });
   }
 
-  override renderHTML({ data }: this['RenderArgs']) {
-    if (!data) return '<p>Loading...</p>';
+  override renderHTML({ data }: this["RenderArgs"]) {
+    if (!data) return "<p>Loading...</p>";
     const hadElementDuringRender = this.element !== undefined;
     return `<div class="element-ref-result"
   data-get-data="${data.hadElementDuringGetData}"
   data-render="${hadElementDuringRender}"
-  data-tag="${data.tagName ?? ''}">
+  data-tag="${data.tagName ?? ""}">
   <span class="get-data-ref">${data.hadElementDuringGetData}</span>
   <span class="render-ref">${hadElementDuringRender}</span>
-  <span class="tag-name">${data.tagName ?? ''}</span>
+  <span class="tag-name">${data.tagName ?? ""}</span>
 </div>`;
   }
 
   override renderMarkdown() {
-    return '';
+    return "";
   }
 }
 

@@ -14,7 +14,7 @@ import {
   type FetchReturn,
   Runtime,
   type RuntimeConfig,
-} from './abstract.runtime.ts';
+} from "./abstract.runtime.ts";
 
 export class CacheRuntime extends Runtime {
   private cache: Cache | null = null;
@@ -30,36 +30,27 @@ export class CacheRuntime extends Runtime {
     return this.cache;
   }
 
-  handle(
-    resource: FetchParams[0],
-    init?: FetchParams[1],
-  ): FetchReturn {
+  handle(resource: FetchParams[0], init?: FetchParams[1]): FetchReturn {
     const path = this.parsePath(resource);
-    const method = init?.method ?? 'GET';
+    const method = init?.method ?? "GET";
 
     switch (method) {
-      case 'PUT':
+      case "PUT":
         return this.write(path, init?.body ?? null);
-      case 'DELETE':
+      case "DELETE":
         return this.delete(path);
       default:
         return this.read(path);
     }
   }
 
+  query(resource: FetchParams[0], options: FetchParams[1] & { as: "text" }): Promise<string>;
+  query(resource: FetchParams[0], options?: FetchParams[1]): FetchReturn;
   query(
     resource: FetchParams[0],
-    options: FetchParams[1] & { as: 'text' },
-  ): Promise<string>;
-  query(
-    resource: FetchParams[0],
-    options?: FetchParams[1],
-  ): FetchReturn;
-  query(
-    resource: FetchParams[0],
-    options?: FetchParams[1] & { as?: 'text' },
+    options?: FetchParams[1] & { as?: "text" },
   ): Promise<Response | string> {
-    if (options?.as === 'text') {
+    if (options?.as === "text") {
       return this.read(this.parsePath(resource)).then(async (r) => {
         if (r.status === 404) throw new Error(`Not found: ${this.parsePath(resource)}`);
         return r.text();
@@ -74,7 +65,7 @@ export class CacheRuntime extends Runtime {
       throw new Error(`Module not found in cache: ${path}`);
     }
     const js = await response.text();
-    const blob = new Blob([js], { type: 'application/javascript' });
+    const blob = new Blob([js], { type: "application/javascript" });
     const objectUrl = URL.createObjectURL(blob);
     try {
       return await import(objectUrl);
@@ -89,17 +80,17 @@ export class CacheRuntime extends Runtime {
     const cache = await this.getCache();
     const key = new Request(this.toFakeUrl(path));
     const cached = await cache.match(key);
-    if (!cached) return new Response('Not Found', { status: 404 });
+    if (!cached) return new Response("Not Found", { status: 404 });
     return cached;
   }
 
   private async write(path: string, body: BodyInit | null): Promise<Response> {
     const cache = await this.getCache();
-    const ext = path.slice(path.lastIndexOf('.')).toLowerCase();
-    const contentType = CONTENT_TYPES.get(ext) ?? 'application/octet-stream';
+    const ext = path.slice(path.lastIndexOf(".")).toLowerCase();
+    const contentType = CONTENT_TYPES.get(ext) ?? "application/octet-stream";
     const response = new Response(body, {
       status: 200,
-      headers: { 'Content-Type': contentType },
+      headers: { "Content-Type": contentType },
     });
     await cache.put(new Request(this.toFakeUrl(path)), response);
     return new Response(null, { status: 204 });
@@ -112,7 +103,7 @@ export class CacheRuntime extends Runtime {
   }
 
   private parsePath(resource: FetchParams[0]): string {
-    if (typeof resource === 'string') return resource;
+    if (typeof resource === "string") return resource;
     if (resource instanceof URL) return resource.pathname;
     return new URL(resource.url).pathname;
   }

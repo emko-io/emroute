@@ -1,4 +1,4 @@
-import { WidgetComponent } from '@emkodev/emroute';
+import { WidgetComponent } from "@emkodev/emroute";
 
 interface CounterData {
   initial: number;
@@ -40,18 +40,16 @@ const STYLES = `<style>
 </style>`;
 
 class CounterVanillaWidget extends WidgetComponent<{ start?: string }, CounterData> {
-  override readonly name = 'counter-vanilla';
+  override readonly name = "counter-vanilla";
 
-  override getData({ params }: this['DataArgs']) {
-    return Promise.resolve({ initial: parseInt(params.start ?? '0', 10) });
+  override getData({ params }: this["DataArgs"]) {
+    return Promise.resolve({ initial: parseInt(params.start ?? "0", 10) });
   }
 
-  override renderHTML({ data }: this['RenderArgs']) {
-    if (!data) return '';
-    const dec =
-      `this.parentElement.querySelector('[data-count]').textContent=Number(this.parentElement.querySelector('[data-count]').textContent)-1`;
-    const inc =
-      `this.parentElement.querySelector('[data-count]').textContent=Number(this.parentElement.querySelector('[data-count]').textContent)+1`;
+  override renderHTML({ data }: this["RenderArgs"]) {
+    if (!data) return "";
+    const dec = `this.parentElement.querySelector('[data-count]').textContent=Number(this.parentElement.querySelector('[data-count]').textContent)-1`;
+    const inc = `this.parentElement.querySelector('[data-count]').textContent=Number(this.parentElement.querySelector('[data-count]').textContent)+1`;
     return `${STYLES}<div class="c-counter-vanilla">
   <button class="c-counter-vanilla__btn" onclick="${dec}">−</button>
   <p class="c-counter-vanilla__display">Count: <strong data-count>${data.initial}</strong></p>
@@ -59,8 +57,8 @@ class CounterVanillaWidget extends WidgetComponent<{ start?: string }, CounterDa
 </div>`;
   }
 
-  override renderMarkdown({ data }: this['RenderArgs']) {
-    if (!data) return '';
+  override renderMarkdown({ data }: this["RenderArgs"]) {
+    if (!data) return "";
     return `**Counter (vanilla):** ${data.initial}`;
   }
 }

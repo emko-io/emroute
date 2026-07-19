@@ -17,29 +17,30 @@
  * - Navigation events (that's the browser adapter)
  */
 
-import { RouteTrie } from '../router/route.trie.ts';
-import type { RouteNode } from '../type/route-tree.type.ts';
-import type { RouteConfig, MatchedRoute, RouteInfo } from '../type/route.type.ts';
-import type { ComponentContext, ContextProvider, FileContents } from '../type/component.type.ts';
-import type { Runtime } from '../runtime/abstract.runtime.ts';
-import { ROUTES_MANIFEST_PATH, WIDGETS_MANIFEST_PATH } from '../runtime/abstract.runtime.ts';
-import type { WidgetManifestEntry } from '../type/widget.type.ts';
-import type { WidgetComponent } from '../component/widget.component.ts';
-import { type Logger, defaultLogger } from '../type/logger.type.ts';
+import { RouteTrie } from "../router/route.trie.ts";
+import type { RouteNode } from "../type/route-tree.type.ts";
+import type { RouteConfig, MatchedRoute, RouteInfo } from "../type/route.type.ts";
+import type { ComponentContext, ContextProvider, FileContents } from "../type/component.type.ts";
+import type { Runtime } from "../runtime/abstract.runtime.ts";
+import { ROUTES_MANIFEST_PATH, WIDGETS_MANIFEST_PATH } from "../runtime/abstract.runtime.ts";
+import type { WidgetManifestEntry } from "../type/widget.type.ts";
+import type { WidgetComponent } from "../component/widget.component.ts";
+import { type Logger, defaultLogger } from "../type/logger.type.ts";
 
 /** Default root route — renders a slot for child routes. */
 export const DEFAULT_ROOT_ROUTE: RouteConfig = {
-  pattern: '/',
-  type: 'page',
-  modulePath: '__default_root__',
+  pattern: "/",
+  type: "page",
+  modulePath: "__default_root__",
 };
 
 /** Synthesize a RouteConfig from matched route data. */
 function toRouteConfig(node: RouteNode, pattern: string): RouteConfig {
   return {
     pattern,
-    type: node.redirect ? 'redirect' : 'page',
-    modulePath: node.redirect ?? node.files?.ts ?? node.files?.js ?? node.files?.html ?? node.files?.md ?? '',
+    type: node.redirect ? "redirect" : "page",
+    modulePath:
+      node.redirect ?? node.files?.ts ?? node.files?.js ?? node.files?.html ?? node.files?.md ?? "",
     ...(node.files ? { files: node.files } : {}),
   };
 }
@@ -82,7 +83,7 @@ export class Pipeline {
     if (resolved) {
       return { route: toRouteConfig(resolved.node, resolved.pattern), params: resolved.params };
     }
-    if (url.pathname === '/' || url.pathname === '') {
+    if (url.pathname === "/" || url.pathname === "") {
       return { route: DEFAULT_ROOT_ROUTE, params: {} };
     }
     return undefined;
@@ -95,7 +96,9 @@ export class Pipeline {
     return toRouteConfig(node, pattern);
   }
 
-  async findErrorBoundary(pathname: string): Promise<{ pattern: string; modulePath: string } | undefined> {
+  async findErrorBoundary(
+    pathname: string,
+  ): Promise<{ pattern: string; modulePath: string } | undefined> {
     const resolver = await this.getResolver();
     const modulePath = resolver.findErrorBoundary(pathname);
     if (!modulePath) return undefined;
@@ -111,20 +114,20 @@ export class Pipeline {
 
   async getErrorHandler(): Promise<RouteConfig | undefined> {
     const resolver = await this.getResolver();
-    const modulePath = resolver.findErrorBoundary('/');
+    const modulePath = resolver.findErrorBoundary("/");
     if (!modulePath) return undefined;
-    return { pattern: '/', type: 'error', modulePath };
+    return { pattern: "/", type: "error", modulePath };
   }
 
   // ── Route hierarchy ────────────────────────────────────────────────
 
   buildRouteHierarchy(pattern: string): string[] {
-    if (pattern === '/') return ['/'];
-    const segments = pattern.split('/').filter(Boolean);
-    const hierarchy: string[] = ['/'];
-    let current = '';
+    if (pattern === "/") return ["/"];
+    const segments = pattern.split("/").filter(Boolean);
+    const hierarchy: string[] = ["/"];
+    let current = "";
     for (const segment of segments) {
-      current += '/' + segment;
+      current += "/" + segment;
       hierarchy.push(current);
     }
     return hierarchy;
@@ -144,7 +147,9 @@ export class Pipeline {
   }
 
   /** Load a widget module by name — single load yields both component and files. */
-  async loadWidgetModule(name: string): Promise<{ component: WidgetComponent; files: FileContents } | undefined> {
+  async loadWidgetModule(
+    name: string,
+  ): Promise<{ component: WidgetComponent; files: FileContents } | undefined> {
     const entry = await this.findWidgetEntry(name);
     if (!entry) return undefined;
     const mod = await this.loadModule<Record<string, unknown>>(entry.modulePath);
@@ -166,10 +171,10 @@ export class Pipeline {
   private extractWidgetComponent(mod: Record<string, unknown>): WidgetComponent | undefined {
     for (const value of Object.values(mod)) {
       if (!value) continue;
-      if (typeof value === 'object' && 'getData' in value) {
+      if (typeof value === "object" && "getData" in value) {
         return value as WidgetComponent;
       }
-      if (typeof value === 'function' && value.prototype?.getData) {
+      if (typeof value === "function" && value.prototype?.getData) {
         return new (value as new () => WidgetComponent)();
       }
     }
@@ -181,36 +186,31 @@ export class Pipeline {
   async loadModule<T>(modulePath: string): Promise<T> {
     const loader = this.moduleLoaders[modulePath];
     if (loader) {
-      return await loader() as T;
+      return (await loader()) as T;
     }
-    const abs = modulePath.startsWith('/') ? modulePath : '/' + modulePath;
-    return await this.runtime.loadModule(abs) as T;
+    const abs = modulePath.startsWith("/") ? modulePath : "/" + modulePath;
+    return (await this.runtime.loadModule(abs)) as T;
   }
 
   /**
    * Get inlined `__files` from a loaded module (merged module pattern).
    */
   getModuleFiles(mod: unknown): FileContents | undefined {
-    if (!mod || typeof mod !== 'object') return undefined;
+    if (!mod || typeof mod !== "object") return undefined;
     const files = (mod as Record<string, unknown>).__files;
-    if (!files || typeof files !== 'object') return undefined;
+    if (!files || typeof files !== "object") return undefined;
     return files as FileContents;
   }
 
   // ── File loading ───────────────────────────────────────────────────
 
-  async loadFiles(
-    files: { html?: string; md?: string; css?: string },
-  ): Promise<FileContents> {
+  async loadFiles(files: { html?: string; md?: string; css?: string }): Promise<FileContents> {
     const load = async (path: string): Promise<string | undefined> => {
-      const abs = path.startsWith('/') ? path : '/' + path;
+      const abs = path.startsWith("/") ? path : "/" + path;
       try {
-        return await this.runtime.query(abs, { as: 'text' });
+        return await this.runtime.query(abs, { as: "text" });
       } catch (e) {
-        console.warn(
-          `[Pipeline] Failed to load file ${path}:`,
-          e instanceof Error ? e.message : e,
-        );
+        console.warn(`[Pipeline] Failed to load file ${path}:`, e instanceof Error ? e.message : e);
         return undefined;
       }
     };

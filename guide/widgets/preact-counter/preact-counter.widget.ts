@@ -1,4 +1,4 @@
-import { WidgetComponent } from '@emkodev/emroute';
+import { WidgetComponent } from "@emkodev/emroute";
 
 interface PreactCounterParams {
   start?: string;
@@ -6,11 +6,11 @@ interface PreactCounterParams {
 }
 
 class PreactCounterWidget extends WidgetComponent<PreactCounterParams, null> {
-  override readonly name = 'preact-counter';
+  override readonly name = "preact-counter";
 
-  override renderHTML({ params }: this['RenderArgs']): string {
+  override renderHTML({ params }: this["RenderArgs"]): string {
     const start = Number(params.start ?? 0);
-    const label = params.label ?? 'clicks';
+    const label = params.label ?? "clicks";
     return `<div class="mount">
       <button type="button" disabled>
         <span class="count">${start}</span>
@@ -20,35 +20,35 @@ class PreactCounterWidget extends WidgetComponent<PreactCounterParams, null> {
     </div>`;
   }
 
-  override renderMarkdown({ params }: this['RenderArgs']): string {
+  override renderMarkdown({ params }: this["RenderArgs"]): string {
     const start = Number(params.start ?? 0);
-    const label = params.label ?? 'clicks';
+    const label = params.label ?? "clicks";
     return `*Interactive Preact counter starting at ${start} ${label}*`;
   }
 
-  override async hydrate({ params }: this['RenderArgs']): Promise<void> {
+  override async hydrate({ params }: this["RenderArgs"]): Promise<void> {
     const [{ h, render }, { useState }] = await Promise.all([
-      import('preact'),
-      import('preact/hooks'),
+      import("preact"),
+      import("preact/hooks"),
     ]);
 
     const start = Number(params.start ?? 0);
-    const label = (params.label ?? 'clicks') as string;
+    const label = (params.label ?? "clicks") as string;
 
     const Counter = () => {
       const [n, setN] = useState(start);
       return h(
-        'button',
-        { type: 'button', onClick: () => setN(n + 1) },
-        h('span', { className: 'count' }, n),
-        ' ',
-        h('span', { className: 'label' }, label),
+        "button",
+        { type: "button", onClick: () => setN(n + 1) },
+        h("span", { className: "count" }, n),
+        " ",
+        h("span", { className: "label" }, label),
       );
     };
 
-    const mount = this.element?.shadowRoot?.querySelector('.mount');
+    const mount = this.element?.shadowRoot?.querySelector(".mount");
     if (mount) {
-      mount.innerHTML = '';
+      mount.innerHTML = "";
       render(h(Counter, null), mount as Element);
     }
   }

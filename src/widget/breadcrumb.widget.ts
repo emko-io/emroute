@@ -14,12 +14,12 @@
  *   ```
  */
 
-import { WidgetComponent } from '../../core/component/widget.component.ts';
-import { escapeHtml } from '../../core/util/html.util.ts';
-import type { ComponentContext } from '../../core/type/component.type.ts';
+import { WidgetComponent } from "../../core/component/widget.component.ts";
+import { escapeHtml } from "../../core/util/html.util.ts";
+import type { ComponentContext } from "../../core/type/component.type.ts";
 
-const DEFAULT_HTML_SEPARATOR = ' \u203A ';
-const DEFAULT_MD_SEPARATOR = ' > ';
+const DEFAULT_HTML_SEPARATOR = " \u203A ";
+const DEFAULT_MD_SEPARATOR = " > ";
 
 interface BreadcrumbParams {
   separator?: string;
@@ -36,23 +36,23 @@ interface BreadcrumbData {
 }
 
 export class BreadcrumbWidget extends WidgetComponent<BreadcrumbParams, BreadcrumbData> {
-  override readonly name = 'breadcrumb';
+  override readonly name = "breadcrumb";
 
-  override getData(
-    args: { params: BreadcrumbParams; signal?: AbortSignal; context: ComponentContext },
-  ): Promise<BreadcrumbData | null> {
-    const pathname = args.context.pathname || '/';
-    const parts = pathname.split('/').filter(Boolean);
+  override getData(args: {
+    params: BreadcrumbParams;
+    signal?: AbortSignal;
+    context: ComponentContext;
+  }): Promise<BreadcrumbData | null> {
+    const pathname = args.context.pathname || "/";
+    const parts = pathname.split("/").filter(Boolean);
 
-    const segments: BreadcrumbSegment[] = [
-      { label: 'Home', href: '/' },
-    ];
+    const segments: BreadcrumbSegment[] = [{ label: "Home", href: "/" }];
 
-    let accumulated = '';
+    let accumulated = "";
     for (const part of parts) {
-      accumulated += '/' + part;
+      accumulated += "/" + part;
       segments.push({
-        label: part.charAt(0).toUpperCase() + part.slice(1).replace(/-/g, ' '),
+        label: part.charAt(0).toUpperCase() + part.slice(1).replace(/-/g, " "),
         href: accumulated,
       });
     }
@@ -60,10 +60,12 @@ export class BreadcrumbWidget extends WidgetComponent<BreadcrumbParams, Breadcru
     return Promise.resolve({ segments });
   }
 
-  override renderHTML(
-    args: { data: BreadcrumbData | null; params: BreadcrumbParams; context: ComponentContext },
-  ): string {
-    if (!args.data || args.data.segments.length === 0) return '';
+  override renderHTML(args: {
+    data: BreadcrumbData | null;
+    params: BreadcrumbParams;
+    context: ComponentContext;
+  }): string {
+    if (!args.data || args.data.segments.length === 0) return "";
 
     const sep = args.params.separator ?? DEFAULT_HTML_SEPARATOR;
     const segments = args.data.segments;
@@ -79,15 +81,17 @@ export class BreadcrumbWidget extends WidgetComponent<BreadcrumbParams, Breadcru
     return `<nav aria-label="Breadcrumb">${items.join(escapeHtml(sep))}</nav>`;
   }
 
-  override renderMarkdown(
-    args: { data: BreadcrumbData | null; params: BreadcrumbParams; context: ComponentContext },
-  ): string {
-    if (!args.data || args.data.segments.length === 0) return '';
+  override renderMarkdown(args: {
+    data: BreadcrumbData | null;
+    params: BreadcrumbParams;
+    context: ComponentContext;
+  }): string {
+    if (!args.data || args.data.segments.length === 0) return "";
 
     const sep = args.params.separator ?? DEFAULT_MD_SEPARATOR;
     return args.data.segments
       .map((seg, i, arr) =>
-        i === arr.length - 1 ? `**${seg.label}**` : `[${seg.label}](${seg.href})`
+        i === arr.length - 1 ? `**${seg.label}**` : `[${seg.label}](${seg.href})`,
       )
       .join(sep);
   }

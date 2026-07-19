@@ -9,22 +9,34 @@
  * - Loading/error states
  */
 
-import type { Component } from '../../core/component/abstract.component.ts';
-import type { ComponentContext, ContextProvider } from '../../core/type/component.type.ts';
-import { CSSStyleSheetBase, HTMLElementBase } from '../util/html.util.ts';
-import { ANCHOR_ATTR, LAZY_ATTR, RESERVED_ATTRS, SSR_ATTR, anchorId, scopeWidgetCss } from '../../core/util/html.util.ts';
+import type { Component } from "../../core/component/abstract.component.ts";
+import type { ComponentContext, ContextProvider } from "../../core/type/component.type.ts";
+import { CSSStyleSheetBase, HTMLElementBase } from "../util/html.util.ts";
+import {
+  ANCHOR_ATTR,
+  LAZY_ATTR,
+  RESERVED_ATTRS,
+  SSR_ATTR,
+  anchorId,
+  scopeWidgetCss,
+} from "../../core/util/html.util.ts";
 
-type ComponentState = 'idle' | 'loading' | 'ready' | 'error';
+type ComponentState = "idle" | "loading" | "ready" | "error";
 
 /** Strip keys with undefined values — returns the filtered object, or undefined if all values are undefined. */
-function filterUndefined<T extends Record<string, unknown>>(obj: T): { [K in keyof T as T[K] extends undefined ? never : K]: NonNullable<T[K]> } | undefined {
+function filterUndefined<T extends Record<string, unknown>>(
+  obj: T,
+): { [K in keyof T as T[K] extends undefined ? never : K]: NonNullable<T[K]> } | undefined {
   const result: Record<string, unknown> = {};
   let hasValue = false;
   for (const [k, v] of Object.entries(obj)) {
-    if (v !== undefined) { result[k] = v; hasValue = true; }
+    if (v !== undefined) {
+      result[k] = v;
+      hasValue = true;
+    }
   }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return hasValue ? result as any : undefined;
+  return hasValue ? (result as any) : undefined;
 }
 
 type WidgetFiles = { html?: string; md?: string; css?: string };
@@ -51,15 +63,21 @@ export class ComponentElement<TParams, TData> extends HTMLElementBase {
   }
 
   /** Custom state names exposed via ElementInternals for CSS `:state()` matching. */
-  private static readonly CUSTOM_STATES = ['lazy', 'loading', 'hydrating', 'ready', 'error'] as const;
+  private static readonly CUSTOM_STATES = [
+    "lazy",
+    "loading",
+    "hydrating",
+    "ready",
+    "error",
+  ] as const;
 
   private component: Component<TParams, TData>;
   private effectiveFiles?: WidgetFiles | undefined;
   private params: TParams | null = null;
   private data: TData | null = null;
   private context!: ComponentContext;
-  private state: ComponentState = 'idle';
-  private errorMessage = '';
+  private state: ComponentState = "idle";
+  private errorMessage = "";
   private deferred: PromiseWithResolvers<void> | null = null;
   private abortController: AbortController | null = null;
   private intersectionObserver: IntersectionObserver | null = null;
@@ -76,12 +94,12 @@ export class ComponentElement<TParams, TData> extends HTMLElementBase {
     // Attach shadow root if not already present (Declarative Shadow DOM creates it from <template shadowrootmode="open">)
     // This enables progressive enhancement: SSR with DSD works without JS, then hydrates when JS loads
     if (!this.shadowRoot) {
-      this.attachShadow({ mode: 'open' });
+      this.attachShadow({ mode: "open" });
     }
   }
 
   /** Update the CSS-visible custom state via ElementInternals. */
-  private setCustomState(next: typeof ComponentElement.CUSTOM_STATES[number]): void {
+  private setCustomState(next: (typeof ComponentElement.CUSTOM_STATES)[number]): void {
     for (const s of ComponentElement.CUSTOM_STATES) {
       this.internals.states.delete(s);
     }
@@ -94,10 +112,7 @@ export class ComponentElement<TParams, TData> extends HTMLElementBase {
    * Optional `files` parameter provides discovered file paths without mutating
    * the component instance.
    */
-  static register<TP, TD>(
-    component: Component<TP, TD>,
-    files?: WidgetFiles,
-  ): void {
+  static register<TP, TD>(component: Component<TP, TD>, files?: WidgetFiles): void {
     const tagName = `widget-${component.name}`;
 
     if (!globalThis.customElements || customElements.get(tagName)) {
@@ -145,10 +160,7 @@ export class ComponentElement<TParams, TData> extends HTMLElementBase {
    * module until connectedCallback fires. Once loaded, the real component
    * replaces the placeholder and hydration proceeds normally.
    */
-  static registerLazy(
-    name: string,
-    loader: () => Promise<unknown>,
-  ): void {
+  static registerLazy(name: string, loader: () => Promise<unknown>): void {
     const tagName = `widget-${name}`;
     if (!globalThis.customElements || customElements.get(tagName)) return;
 
@@ -159,10 +171,10 @@ export class ComponentElement<TParams, TData> extends HTMLElementBase {
     const placeholder = {
       name,
       getData: () => Promise.resolve(null),
-      renderHTML: () => '',
-      renderMarkdown: () => '',
-      renderError: () => '',
-      renderMarkdownError: () => '',
+      renderHTML: () => "",
+      renderMarkdown: () => "",
+      renderError: () => "",
+      renderMarkdownError: () => "",
     } as unknown as Component<unknown, unknown>;
 
     const BoundElement = class extends ComponentElement<unknown, unknown> {
@@ -179,7 +191,7 @@ export class ComponentElement<TParams, TData> extends HTMLElementBase {
    * Used by router to wait for async components.
    */
   get ready(): Promise<void> {
-    if (this.state === 'ready') {
+    if (this.state === "ready") {
       return Promise.resolve();
     }
     this.deferred ??= Promise.withResolvers<void>();
@@ -192,17 +204,20 @@ export class ComponentElement<TParams, TData> extends HTMLElementBase {
     const lazyLoader = ComponentElement.lazyLoaders.get(tagName);
     if (lazyLoader) {
       try {
-        const mod = await lazyLoader() as Record<string, unknown>;
-        if (mod.__files && typeof mod.__files === 'object') {
+        const mod = (await lazyLoader()) as Record<string, unknown>;
+        if (mod.__files && typeof mod.__files === "object") {
           this.effectiveFiles = mod.__files as WidgetFiles;
         }
         for (const exp of Object.values(mod)) {
-          if (exp && typeof exp === 'object' && 'getData' in exp) {
+          if (exp && typeof exp === "object" && "getData" in exp) {
             const WidgetClass = exp.constructor as new () => Component<TParams, TData>;
             this.component = new WidgetClass();
             break;
           }
-          if (typeof exp === 'function' && (exp as { prototype?: { getData?: unknown } }).prototype?.getData) {
+          if (
+            typeof exp === "function" &&
+            (exp as { prototype?: { getData?: unknown } }).prototype?.getData
+          ) {
             this.component = new (exp as new () => Component<TParams, TData>)();
             break;
           }
@@ -258,7 +273,7 @@ export class ComponentElement<TParams, TData> extends HTMLElementBase {
     const files = await this.loadFiles();
     if (signal.aborted) return;
 
-    const currentUrl = globalThis.location ? new URL(location.href) : new URL('http://localhost/');
+    const currentUrl = globalThis.location ? new URL(location.href) : new URL("http://localhost/");
     const filteredFiles = filterUndefined(files);
     const base: ComponentContext = {
       url: currentUrl,
@@ -275,7 +290,7 @@ export class ComponentElement<TParams, TData> extends HTMLElementBase {
     // Hydrate from SSR: adopt content from Declarative Shadow DOM
     if (this.hasAttribute(SSR_ATTR)) {
       this.removeAttribute(SSR_ATTR);
-      this.setCustomState('hydrating');
+      this.setCustomState("hydrating");
 
       // Read SSR data from light DOM (JSON text placed alongside shadow root)
       const lightText = this.textContent?.trim();
@@ -287,19 +302,19 @@ export class ComponentElement<TParams, TData> extends HTMLElementBase {
         }
       }
       // Clear light DOM content (JSON text)
-      this.textContent = '';
+      this.textContent = "";
 
-      this.state = 'ready';
+      this.state = "ready";
 
       // Call hydrate() hook to attach event listeners
       if (this.component.hydrate) {
         const args = { data: this.data, params: this.params!, context: this.context };
         queueMicrotask(() => {
           this.component.hydrate!(args);
-          this.setCustomState('ready');
+          this.setCustomState("ready");
         });
       } else {
-        this.setCustomState('ready');
+        this.setCustomState("ready");
       }
 
       this.signalReady();
@@ -308,7 +323,7 @@ export class ComponentElement<TParams, TData> extends HTMLElementBase {
 
     // Lazy: defer loadData until element is visible
     if (this.hasAttribute(LAZY_ATTR)) {
-      this.setCustomState('lazy');
+      this.setCustomState("lazy");
       this.intersectionObserver = new IntersectionObserver((entries) => {
         const entry = entries[0]!;
         if (entry.isIntersecting) {
@@ -331,14 +346,14 @@ export class ComponentElement<TParams, TData> extends HTMLElementBase {
     this.intersectionObserver = null;
     this.abortController?.abort();
     this.abortController = null;
-    this.state = 'idle';
+    this.state = "idle";
     for (const s of ComponentElement.CUSTOM_STATES) {
       this.internals.states.delete(s);
     }
     this.data = null;
     this.context = undefined!;
     this.dataPromise = null;
-    this.errorMessage = '';
+    this.errorMessage = "";
     this.signalReady();
     this.deferred = null;
   }
@@ -370,7 +385,9 @@ export class ComponentElement<TParams, TData> extends HTMLElementBase {
   private static getBaseSheet(): CSSStyleSheet {
     if (!ComponentElement.baseSheet) {
       ComponentElement.baseSheet = new CSSStyleSheetBase();
-      ComponentElement.baseSheet.replaceSync('@layer emroute-base { :host { display: block; } :host([hidden]) { display: none; } }');
+      ComponentElement.baseSheet.replaceSync(
+        "@layer emroute-base { :host { display: block; } :host([hidden]) { display: none; } }",
+      );
     }
     return ComponentElement.baseSheet;
   }
@@ -400,8 +417,8 @@ export class ComponentElement<TParams, TData> extends HTMLElementBase {
 
     const signal = this.abortController?.signal;
 
-    this.state = 'loading';
-    this.setCustomState('loading');
+    this.state = "loading";
+    this.setCustomState("loading");
     this.render();
 
     try {
@@ -416,10 +433,10 @@ export class ComponentElement<TParams, TData> extends HTMLElementBase {
       // Check abort after await — don't touch DOM if disconnected
       if (signal?.aborted) return;
 
-      this.state = 'ready';
-      this.setCustomState('ready');
+      this.state = "ready";
+      this.setCustomState("ready");
     } catch (e) {
-      if (e instanceof DOMException && e.name === 'AbortError') return;
+      if (e instanceof DOMException && e.name === "AbortError") return;
       if (signal?.aborted) return;
 
       this.setError(e instanceof Error ? e.message : String(e));
@@ -431,8 +448,8 @@ export class ComponentElement<TParams, TData> extends HTMLElementBase {
   }
 
   private setError(message: string): void {
-    this.state = 'error';
-    this.setCustomState('error');
+    this.state = "error";
+    this.setCustomState("error");
     this.errorMessage = message;
     this.render();
     this.signalReady(); // Ready even on error (completed loading)
@@ -445,26 +462,30 @@ export class ComponentElement<TParams, TData> extends HTMLElementBase {
 
   private render(): void {
     if (this.params === null) {
-      this.shadowRoot!.setHTMLUnsafe('');
+      this.shadowRoot!.setHTMLUnsafe("");
       return;
     }
 
-    if (this.state === 'error') {
-      this.shadowRoot!.setHTMLUnsafe(this.component.renderError({
-        error: new Error(this.errorMessage),
+    if (this.state === "error") {
+      this.shadowRoot!.setHTMLUnsafe(
+        this.component.renderError({
+          error: new Error(this.errorMessage),
+          params: this.params,
+        }),
+      );
+      return;
+    }
+
+    this.shadowRoot!.setHTMLUnsafe(
+      this.component.renderHTML({
+        data: this.state === "ready" ? this.data : null,
         params: this.params,
-      }));
-      return;
-    }
-
-    this.shadowRoot!.setHTMLUnsafe(this.component.renderHTML({
-      data: this.state === 'ready' ? this.data : null,
-      params: this.params,
-      context: this.context,
-    }));
+        context: this.context,
+      }),
+    );
 
     // Call hydrate() after rendering to attach event listeners
-    if (this.state === 'ready' && this.component.hydrate) {
+    if (this.state === "ready" && this.component.hydrate) {
       const args = { data: this.data, params: this.params!, context: this.context };
       queueMicrotask(() => {
         this.component.hydrate!(args);

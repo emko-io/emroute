@@ -22,7 +22,9 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  transition: transform 0.15s, background 0.2s;
+  transition:
+    transform 0.15s,
+    background 0.2s;
 }
 
 button:hover:not(:disabled) {

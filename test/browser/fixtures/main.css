@@ -94,7 +94,9 @@ dialog[data-overlay-modal] {
   overflow: auto;
   opacity: 1;
   translate: 0 0;
-  transition: opacity 200ms, translate 200ms;
+  transition:
+    opacity 200ms,
+    translate 200ms;
 }
 
 dialog[data-overlay-modal][open] {
@@ -117,7 +119,10 @@ dialog[data-overlay-modal]::backdrop {
 }
 
 dialog[data-overlay-modal][open]::backdrop {
-  transition: opacity 200ms, display 200ms allow-discrete, overlay 200ms allow-discrete;
+  transition:
+    opacity 200ms,
+    display 200ms allow-discrete,
+    overlay 200ms allow-discrete;
 
   @starting-style {
     opacity: 0;
@@ -162,7 +167,9 @@ dialog[data-overlay-modal][data-dismissing]::backdrop {
   animation: none;
   opacity: 1;
   translate: 0 0;
-  transition: opacity 200ms, translate 200ms;
+  transition:
+    opacity 200ms,
+    translate 200ms;
 
   @starting-style {
     opacity: 0;
@@ -214,7 +221,9 @@ dialog[data-overlay-modal][data-dismissing]::backdrop {
   box-shadow: var(--overlay-shadow);
   opacity: 1;
   scale: 1;
-  transition: opacity 200ms, scale 200ms;
+  transition:
+    opacity 200ms,
+    scale 200ms;
 }
 
 [data-overlay-popover]:popover-open {

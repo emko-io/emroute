@@ -10,18 +10,16 @@
  * - renderMarkdown: md file → ''
  */
 
-import { Component } from './abstract.component.ts';
-import type { ComponentContext } from '../type/component.type.ts';
-import { escapeHtml } from '../util/html.util.ts';
+import { Component } from "./abstract.component.ts";
+import type { ComponentContext } from "../type/component.type.ts";
+import { escapeHtml } from "../util/html.util.ts";
 
 export abstract class WidgetComponent<
   TParams = unknown,
   TData = unknown,
   TContext extends ComponentContext = ComponentContext,
 > extends Component<TParams, TData, TContext> {
-  override renderHTML(
-    args: this['RenderArgs'],
-  ): string {
+  override renderHTML(args: this["RenderArgs"]): string {
     const files = args.context.files;
 
     if (files?.html) {
@@ -35,15 +33,13 @@ export abstract class WidgetComponent<
     return super.renderHTML(args);
   }
 
-  override renderMarkdown(
-    args: this['RenderArgs'],
-  ): string {
+  override renderMarkdown(args: this["RenderArgs"]): string {
     const files = args.context.files;
 
     if (files?.md) {
       return files.md;
     }
 
-    return '';
+    return "";
   }
 }

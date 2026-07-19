@@ -4,7 +4,7 @@
  * Types for the component system. Separate from route types.
  */
 
-import type { RouteInfo } from './route.type.ts';
+import type { RouteInfo } from "./route.type.ts";
 
 /** Shape of companion file contents (html, md, css). */
 export type FileContents = { html?: string; md?: string; css?: string };
@@ -27,13 +27,13 @@ export interface ComponentContext extends RouteInfo {
 export type ContextProvider = (base: ComponentContext) => ComponentContext;
 
 /** Render context determines how components are rendered. */
-export type RenderContext = 'markdown' | 'html' | 'spa';
+export type RenderContext = "markdown" | "html" | "spa";
 
 /** Component manifest entry for code generation. */
 export interface ComponentManifestEntry {
   name: string;
   modulePath: string;
   tagName: string;
-  type: 'page' | 'widget';
+  type: "page" | "widget";
   pattern?: string;
 }

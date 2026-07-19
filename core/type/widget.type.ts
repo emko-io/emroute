@@ -3,7 +3,7 @@
  */
 
 /** SPA rendering mode. */
-export type SpaMode = 'none' | 'leaf' | 'root' | 'only';
+export type SpaMode = "none" | "leaf" | "root" | "only";
 
 /** Widget manifest entry for discovery and registration. */
 export interface WidgetManifestEntry {

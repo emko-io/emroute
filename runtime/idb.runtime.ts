@@ -15,9 +15,9 @@ import {
   type FetchReturn,
   Runtime,
   type RuntimeConfig,
-} from './abstract.runtime.ts';
+} from "./abstract.runtime.ts";
 
-const STORE_NAME = 'files';
+const STORE_NAME = "files";
 
 export class IdbRuntime extends Runtime {
   private db: IDBDatabase | null = null;
@@ -43,35 +43,26 @@ export class IdbRuntime extends Runtime {
     });
   }
 
-  handle(
-    resource: FetchParams[0],
-    init?: FetchParams[1],
-  ): FetchReturn {
+  handle(resource: FetchParams[0], init?: FetchParams[1]): FetchReturn {
     const [pathname, method, body] = this.parse(resource, init);
 
     switch (method) {
-      case 'PUT':
+      case "PUT":
         return this.write(pathname, body);
-      case 'DELETE':
+      case "DELETE":
         return this.delete(pathname);
       default:
         return this.read(pathname);
     }
   }
 
+  query(resource: FetchParams[0], options: FetchParams[1] & { as: "text" }): Promise<string>;
+  query(resource: FetchParams[0], options?: FetchParams[1]): FetchReturn;
   query(
     resource: FetchParams[0],
-    options: FetchParams[1] & { as: 'text' },
-  ): Promise<string>;
-  query(
-    resource: FetchParams[0],
-    options?: FetchParams[1],
-  ): FetchReturn;
-  query(
-    resource: FetchParams[0],
-    options?: FetchParams[1] & { as?: 'text' },
+    options?: FetchParams[1] & { as?: "text" },
   ): Promise<Response | string> {
-    if (options?.as === 'text') {
+    if (options?.as === "text") {
       const pathname = this.parsePath(resource);
       return this.get(pathname).then((data) => {
         if (!data) throw new Error(`Not found: ${pathname}`);
@@ -85,7 +76,7 @@ export class IdbRuntime extends Runtime {
     const data = await this.get(path);
     if (!data) throw new Error(`Module not found in IDB: ${path}`);
     const buf = data.buffer as ArrayBuffer;
-    const blob = new Blob([buf], { type: 'application/javascript' });
+    const blob = new Blob([buf], { type: "application/javascript" });
     const objectUrl = URL.createObjectURL(blob);
     try {
       return await import(objectUrl);
@@ -97,31 +88,29 @@ export class IdbRuntime extends Runtime {
   // ── Private ─────────────────────────────────────────────────────────
 
   private async read(path: string): Promise<Response> {
-    if (path.endsWith('/')) {
+    if (path.endsWith("/")) {
       const children = await this.listChildren(path);
-      if (children.length === 0) return new Response('Not Found', { status: 404 });
+      if (children.length === 0) return new Response("Not Found", { status: 404 });
       return Response.json(children);
     }
 
     const data = await this.get(path);
     if (!data) {
       // Directory-style fallback: check if path has children
-      const children = await this.listChildren(path + '/');
+      const children = await this.listChildren(path + "/");
       if (children.length > 0) return Response.json(children);
-      return new Response('Not Found', { status: 404 });
+      return new Response("Not Found", { status: 404 });
     }
 
-    const ext = path.slice(path.lastIndexOf('.')).toLowerCase();
+    const ext = path.slice(path.lastIndexOf(".")).toLowerCase();
     return new Response(data.buffer as ArrayBuffer, {
       status: 200,
-      headers: { 'Content-Type': CONTENT_TYPES.get(ext) ?? 'application/octet-stream' },
+      headers: { "Content-Type": CONTENT_TYPES.get(ext) ?? "application/octet-stream" },
     });
   }
 
   private async write(path: string, body: BodyInit | null): Promise<Response> {
-    const data = body
-      ? new Uint8Array(await new Response(body).arrayBuffer())
-      : new Uint8Array();
+    const data = body ? new Uint8Array(await new Response(body).arrayBuffer()) : new Uint8Array();
     await this.put(path, data);
     return new Response(null, { status: 204 });
   }
@@ -129,7 +118,7 @@ export class IdbRuntime extends Runtime {
   private async delete(path: string): Promise<Response> {
     const db = await this.open();
     return new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const tx = db.transaction(STORE_NAME, "readwrite");
       tx.objectStore(STORE_NAME).delete(path);
       tx.oncomplete = () => resolve(new Response(null, { status: 204 }));
       tx.onerror = () => reject(tx.error);
@@ -139,7 +128,7 @@ export class IdbRuntime extends Runtime {
   private async get(path: string): Promise<Uint8Array | undefined> {
     const db = await this.open();
     return new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readonly');
+      const tx = db.transaction(STORE_NAME, "readonly");
       const req = tx.objectStore(STORE_NAME).get(path);
       req.onsuccess = () => resolve(req.result as Uint8Array | undefined);
       req.onerror = () => reject(req.error);
@@ -149,7 +138,7 @@ export class IdbRuntime extends Runtime {
   private async put(path: string, data: Uint8Array): Promise<void> {
     const db = await this.open();
     return new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const tx = db.transaction(STORE_NAME, "readwrite");
       tx.objectStore(STORE_NAME).put(data, path);
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
@@ -159,15 +148,15 @@ export class IdbRuntime extends Runtime {
   private async listChildren(prefix: string): Promise<string[]> {
     const db = await this.open();
     return new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readonly');
+      const tx = db.transaction(STORE_NAME, "readonly");
       const store = tx.objectStore(STORE_NAME);
-      const range = IDBKeyRange.bound(prefix, prefix + '\uffff', false, false);
+      const range = IDBKeyRange.bound(prefix, prefix + "\uffff", false, false);
       const req = store.getAllKeys(range);
       req.onsuccess = () => {
         const entries = new Set<string>();
         for (const key of req.result as string[]) {
           const rest = (key as string).slice(prefix.length);
-          const slashIdx = rest.indexOf('/');
+          const slashIdx = rest.indexOf("/");
           if (slashIdx === -1) {
             entries.add(rest);
           } else {
@@ -181,23 +170,16 @@ export class IdbRuntime extends Runtime {
   }
 
   private parsePath(resource: FetchParams[0]): string {
-    if (typeof resource === 'string') return resource;
+    if (typeof resource === "string") return resource;
     if (resource instanceof URL) return resource.pathname;
     return new URL(resource.url).pathname;
   }
 
-  private parse(
-    resource: FetchParams[0],
-    init?: RequestInit,
-  ): [string, string, BodyInit | null] {
+  private parse(resource: FetchParams[0], init?: RequestInit): [string, string, BodyInit | null] {
     const pathname = this.parsePath(resource);
-    if (typeof resource === 'string' || resource instanceof URL) {
-      return [pathname, init?.method ?? 'GET', init?.body ?? null];
+    if (typeof resource === "string" || resource instanceof URL) {
+      return [pathname, init?.method ?? "GET", init?.body ?? null];
     }
-    return [
-      pathname,
-      init?.method ?? resource.method,
-      init?.body ?? resource.body,
-    ];
+    return [pathname, init?.method ?? resource.method, init?.body ?? resource.body];
   }
 }

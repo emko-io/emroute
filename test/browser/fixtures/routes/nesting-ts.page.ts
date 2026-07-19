@@ -1,7 +1,7 @@
-import { PageComponent } from '@emkodev/emroute';
+import { PageComponent } from "@emkodev/emroute";
 
 class NestingTsPage extends PageComponent {
-  override readonly name = 'nesting-ts';
+  override readonly name = "nesting-ts";
 }
 
 export default new NestingTsPage();

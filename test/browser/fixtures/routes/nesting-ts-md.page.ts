@@ -1,7 +1,7 @@
-import { PageComponent } from '@emkodev/emroute';
+import { PageComponent } from "@emkodev/emroute";
 
 class NestingTsMdPage extends PageComponent {
-  override readonly name = 'nesting-ts-md';
+  override readonly name = "nesting-ts-md";
 
   override getData() {
     return Promise.resolve(null);

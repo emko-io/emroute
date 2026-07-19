@@ -13,8 +13,8 @@
  * Static segment matching is case-sensitive, per RFC 3986.
  */
 
-import type { RouteNode } from '../type/route-tree.type.ts';
-import type { ResolvedRoute, RouteResolver } from './route.resolver.ts';
+import type { RouteNode } from "../type/route-tree.type.ts";
+import type { ResolvedRoute, RouteResolver } from "./route.resolver.ts";
 
 /**
  * Default RouteResolver implementation.
@@ -25,32 +25,37 @@ export class RouteTrie implements RouteResolver {
 
   match(pathname: string): ResolvedRoute | undefined {
     pathname = this.normalizePath(pathname);
-    if (pathname === '/') {
+    if (pathname === "/") {
       if (this.tree.files || this.tree.redirect) {
-        return { node: this.tree, pattern: '/', params: {} };
+        return { node: this.tree, pattern: "/", params: {} };
       }
       return undefined;
     }
-    return this.walk(this.tree, this.splitSegments(pathname), 0, {}, '/');
+    return this.walk(this.tree, this.splitSegments(pathname), 0, {}, "/");
   }
 
   findErrorBoundary(pathname: string): string | undefined {
     pathname = this.normalizePath(pathname);
-    if (pathname === '/') return this.tree.errorBoundary;
-    return this.walkForBoundary(this.tree, this.splitSegments(pathname), 0, this.tree.errorBoundary);
+    if (pathname === "/") return this.tree.errorBoundary;
+    return this.walkForBoundary(
+      this.tree,
+      this.splitSegments(pathname),
+      0,
+      this.tree.errorBoundary,
+    );
   }
 
   findRoute(pattern: string): RouteNode | undefined {
-    if (pattern === '/') {
-      return (this.tree.files || this.tree.redirect) ? this.tree : undefined;
+    if (pattern === "/") {
+      return this.tree.files || this.tree.redirect ? this.tree : undefined;
     }
     const segments = this.splitSegments(pattern);
     let node = this.tree;
     for (const segment of segments) {
       let child: RouteNode | undefined;
-      if (segment.startsWith(':') && segment.endsWith('*')) {
+      if (segment.startsWith(":") && segment.endsWith("*")) {
         child = node.wildcard?.child;
-      } else if (segment.startsWith(':')) {
+      } else if (segment.startsWith(":")) {
         child = node.dynamic?.child;
       } else {
         child = node.children?.[segment];
@@ -58,7 +63,7 @@ export class RouteTrie implements RouteResolver {
       if (!child) return undefined;
       node = child;
     }
-    return (node.files || node.redirect) ? node : undefined;
+    return node.files || node.redirect ? node : undefined;
   }
 
   // ── Private helpers ─────────────────────────────────────────────────
@@ -72,15 +77,15 @@ export class RouteTrie implements RouteResolver {
   }
 
   private splitSegments(pathname: string): string[] {
-    return pathname.substring(1).split('/');
+    return pathname.substring(1).split("/");
   }
 
   private normalizePath(pathname: string): string {
-    if (pathname.length > 1 && pathname.endsWith('/')) {
+    if (pathname.length > 1 && pathname.endsWith("/")) {
       pathname = pathname.slice(0, -1);
     }
-    if (!pathname.startsWith('/')) {
-      pathname = '/' + pathname;
+    if (!pathname.startsWith("/")) {
+      pathname = "/" + pathname;
     }
     return pathname;
   }
@@ -97,11 +102,12 @@ export class RouteTrie implements RouteResolver {
         return { node, pattern, params: { ...params } };
       }
       if (node.wildcard && (node.wildcard.child.files || node.wildcard.child.redirect)) {
-        const wp = pattern === '/' ? `/:${node.wildcard.param}*` : `${pattern}/:${node.wildcard.param}*`;
+        const wp =
+          pattern === "/" ? `/:${node.wildcard.param}*` : `${pattern}/:${node.wildcard.param}*`;
         return {
           node: node.wildcard.child,
           pattern: wp,
-          params: { ...params, [node.wildcard.param]: '' },
+          params: { ...params, [node.wildcard.param]: "" },
         };
       }
       return undefined;
@@ -112,7 +118,7 @@ export class RouteTrie implements RouteResolver {
     // Static
     const staticChild = node.children?.[segment];
     if (staticChild) {
-      const childPattern = pattern === '/' ? `/${segment}` : `${pattern}/${segment}`;
+      const childPattern = pattern === "/" ? `/${segment}` : `${pattern}/${segment}`;
       const result = this.walk(staticChild, segments, index + 1, params, childPattern);
       if (result) return result;
     }
@@ -121,7 +127,7 @@ export class RouteTrie implements RouteResolver {
     if (node.dynamic) {
       const { param, child } = node.dynamic;
       params[param] = this.safeDecode(segment);
-      const childPattern = pattern === '/' ? `/:${param}` : `${pattern}/:${param}`;
+      const childPattern = pattern === "/" ? `/:${param}` : `${pattern}/:${param}`;
       const result = this.walk(child, segments, index + 1, params, childPattern);
       if (result) return result;
       delete params[param];
@@ -132,9 +138,9 @@ export class RouteTrie implements RouteResolver {
       const { param, child } = node.wildcard;
       let rest = this.safeDecode(segment);
       for (let i = index + 1; i < segments.length; i++) {
-        rest += '/' + this.safeDecode(segments[i]!);
+        rest += "/" + this.safeDecode(segments[i]!);
       }
-      const wp = pattern === '/' ? `/:${param}*` : `${pattern}/:${param}*`;
+      const wp = pattern === "/" ? `/:${param}*` : `${pattern}/:${param}*`;
       return {
         node: child,
         pattern: wp,
@@ -159,11 +165,21 @@ export class RouteTrie implements RouteResolver {
 
     const staticChild = node.children?.[segment];
     if (staticChild) {
-      return this.walkForBoundary(staticChild, segments, index + 1, staticChild.errorBoundary ?? deepest);
+      return this.walkForBoundary(
+        staticChild,
+        segments,
+        index + 1,
+        staticChild.errorBoundary ?? deepest,
+      );
     }
 
     if (node.dynamic) {
-      return this.walkForBoundary(node.dynamic.child, segments, index + 1, node.dynamic.child.errorBoundary ?? deepest);
+      return this.walkForBoundary(
+        node.dynamic.child,
+        segments,
+        index + 1,
+        node.dynamic.child.errorBoundary ?? deepest,
+      );
     }
 
     if (node.wildcard) {

@@ -1,45 +1,45 @@
-import type { RouteNode, RouteFiles } from '../core/type/route-tree.type.ts';
-import { resolveTargetNode } from '../core/util/route-tree.util.ts';
-import type { WidgetManifestEntry } from '../core/type/widget.type.ts';
-import type { ElementManifestEntry } from '../core/type/element.type.ts';
-import { escapeTemplateLiteral } from '../core/util/js.util.ts';
+import type { RouteNode, RouteFiles } from "../core/type/route-tree.type.ts";
+import { resolveTargetNode } from "../core/util/route-tree.util.ts";
+import type { WidgetManifestEntry } from "../core/type/widget.type.ts";
+import type { ElementManifestEntry } from "../core/type/element.type.ts";
+import { escapeTemplateLiteral } from "../core/util/js.util.ts";
 
 export const CONTENT_TYPES: Map<string, string> = new Map<string, string>([
-  ['.html', 'text/html; charset=utf-8'],
-  ['.css', 'text/css; charset=utf-8'],
-  ['.js', 'application/javascript; charset=utf-8'],
-  ['.mjs', 'application/javascript; charset=utf-8'],
-  ['.ts', 'text/typescript; charset=utf-8'],
-  ['.json', 'application/json; charset=utf-8'],
-  ['.xml', 'application/xml; charset=utf-8'],
-  ['.md', 'text/markdown; charset=utf-8; variant=CommonMark'],
-  ['.txt', 'text/plain; charset=utf-8'],
-  ['.wasm', 'application/wasm'],
-  ['.map', 'application/json; charset=utf-8'],
-  ['.png', 'image/png'],
-  ['.jpg', 'image/jpeg'],
-  ['.jpeg', 'image/jpeg'],
-  ['.gif', 'image/gif'],
-  ['.svg', 'image/svg+xml'],
-  ['.ico', 'image/x-icon'],
-  ['.webp', 'image/webp'],
-  ['.avif', 'image/avif'],
-  ['.woff', 'font/woff'],
-  ['.woff2', 'font/woff2'],
-  ['.ttf', 'font/ttf'],
+  [".html", "text/html; charset=utf-8"],
+  [".css", "text/css; charset=utf-8"],
+  [".js", "application/javascript; charset=utf-8"],
+  [".mjs", "application/javascript; charset=utf-8"],
+  [".ts", "text/typescript; charset=utf-8"],
+  [".json", "application/json; charset=utf-8"],
+  [".xml", "application/xml; charset=utf-8"],
+  [".md", "text/markdown; charset=utf-8; variant=CommonMark"],
+  [".txt", "text/plain; charset=utf-8"],
+  [".wasm", "application/wasm"],
+  [".map", "application/json; charset=utf-8"],
+  [".png", "image/png"],
+  [".jpg", "image/jpeg"],
+  [".jpeg", "image/jpeg"],
+  [".gif", "image/gif"],
+  [".svg", "image/svg+xml"],
+  [".ico", "image/x-icon"],
+  [".webp", "image/webp"],
+  [".avif", "image/avif"],
+  [".woff", "font/woff"],
+  [".woff2", "font/woff2"],
+  [".ttf", "font/ttf"],
 ]);
 
 export type FetchParams = Parameters<typeof fetch>;
 export type FetchReturn = ReturnType<typeof fetch>;
 
-export const DEFAULT_ROUTES_DIR = '/routes';
-export const DEFAULT_WIDGETS_DIR = '/widgets';
-export const DEFAULT_ELEMENTS_DIR = '/elements';
+export const DEFAULT_ROUTES_DIR = "/routes";
+export const DEFAULT_WIDGETS_DIR = "/widgets";
+export const DEFAULT_ELEMENTS_DIR = "/elements";
 import {
   ROUTES_MANIFEST_PATH,
   WIDGETS_MANIFEST_PATH,
   ELEMENTS_MANIFEST_PATH,
-} from '../core/runtime/abstract.runtime.ts';
+} from "../core/runtime/abstract.runtime.ts";
 export { ROUTES_MANIFEST_PATH, WIDGETS_MANIFEST_PATH, ELEMENTS_MANIFEST_PATH };
 
 export interface RuntimeConfig {
@@ -73,54 +73,52 @@ export abstract class Runtime {
    */
   abstract query(
     resource: FetchParams[0],
-    options: FetchParams[1] & { as: 'text' },
+    options: FetchParams[1] & { as: "text" },
   ): Promise<string>;
   /** Read — returns full Response with headers, status, body. */
-  abstract query(
-    resource: FetchParams[0],
-    options?: FetchParams[1],
-  ): FetchReturn;
+  abstract query(resource: FetchParams[0], options?: FetchParams[1]): FetchReturn;
 
   /** Write or delete. Defaults to PUT; pass `{ method: "DELETE" }` to remove. */
   command(resource: FetchParams[0], options?: FetchParams[1]): FetchReturn {
-    const path = typeof resource === 'string'
-      ? resource
-      : new URL(resource instanceof Request ? resource.url : resource.toString()).pathname;
-    const method = options?.method ?? 'PUT';
-    const isDelete = method === 'DELETE';
+    const path =
+      typeof resource === "string"
+        ? resource
+        : new URL(resource instanceof Request ? resource.url : resource.toString()).pathname;
+    const method = options?.method ?? "PUT";
+    const isDelete = method === "DELETE";
     const result = this.handle(resource, { method, ...options });
     const routesDir = this.config.routesDir ?? DEFAULT_ROUTES_DIR;
     const widgetsDir = this.config.widgetsDir ?? DEFAULT_WIDGETS_DIR;
     const elementsDir = this.config.elementsDir ?? DEFAULT_ELEMENTS_DIR;
-    if (path.startsWith(routesDir + '/')) {
+    if (path.startsWith(routesDir + "/")) {
       return result.then(async (res) => {
         if (isDelete) {
           await this.pruneRouteFromManifest(path, routesDir);
         } else {
           await this.mergeRouteIntoManifest(path, routesDir);
-          await this.retranspileIfNeeded(path, routesDir, 'route');
+          await this.retranspileIfNeeded(path, routesDir, "route");
         }
         return res;
       });
     }
-    if (path.startsWith(widgetsDir + '/')) {
+    if (path.startsWith(widgetsDir + "/")) {
       return result.then(async (res) => {
         if (isDelete) {
           await this.pruneWidgetFromManifest(path, widgetsDir);
         } else {
           await this.mergeWidgetIntoManifest(path, widgetsDir);
-          await this.retranspileIfNeeded(path, widgetsDir, 'widget');
+          await this.retranspileIfNeeded(path, widgetsDir, "widget");
         }
         return res;
       });
     }
-    if (path.startsWith(elementsDir + '/')) {
+    if (path.startsWith(elementsDir + "/")) {
       return result.then(async (res) => {
         if (isDelete) {
           await this.pruneElementFromManifest(path, elementsDir);
         } else {
           await this.mergeElementIntoManifest(path, elementsDir);
-          await this.retranspileIfNeeded(path, elementsDir, 'element');
+          await this.retranspileIfNeeded(path, elementsDir, "element");
         }
         return res;
       });
@@ -133,12 +131,9 @@ export abstract class Runtime {
    * Avoids a full directory rescan — just reads the current manifest,
    * inserts the new entry, and writes it back.
    */
-  private async mergeRouteIntoManifest(
-    filePath: string,
-    routesDir: string,
-  ): Promise<void> {
+  private async mergeRouteIntoManifest(filePath: string, routesDir: string): Promise<void> {
     const relativePath = filePath.slice(routesDir.length + 1);
-    const parts = relativePath.split('/');
+    const parts = relativePath.split("/");
     const filename = parts[parts.length - 1]!;
     const dirSegments = parts.slice(0, -1);
 
@@ -151,14 +146,12 @@ export abstract class Runtime {
 
     // Read current manifest (or start fresh)
     const response = await this.handle(ROUTES_MANIFEST_PATH);
-    const tree: RouteNode = response.status === 404
-      ? {}
-      : await response.json();
+    const tree: RouteNode = response.status === 404 ? {} : await response.json();
 
     // Walk to the parent node
     let node = tree;
     for (const dir of dirSegments) {
-      if (dir.startsWith('[') && dir.endsWith(']')) {
+      if (dir.startsWith("[") && dir.endsWith("]")) {
         const param = dir.slice(1, -1);
         node.dynamic ??= { param, child: {} };
         node = node.dynamic.child;
@@ -170,11 +163,11 @@ export abstract class Runtime {
     }
 
     // Place the file
-    if (kind === 'error') {
+    if (kind === "error") {
       node.errorBoundary = filePath;
     } else {
       const target = resolveTargetNode(node, name, dirSegments.length === 0);
-      if (kind === 'redirect') {
+      if (kind === "redirect") {
         target.redirect = filePath;
       } else {
         target.files ??= {};
@@ -185,7 +178,7 @@ export abstract class Runtime {
     // Write updated manifest back
     this.routesManifestCache = null;
     await this.handle(ROUTES_MANIFEST_PATH, {
-      method: 'PUT',
+      method: "PUT",
       body: JSON.stringify(tree),
     });
   }
@@ -195,12 +188,9 @@ export abstract class Runtime {
    * Walks the tree to find the node, clears the relevant field, then
    * prunes empty ancestor nodes.
    */
-  private async pruneRouteFromManifest(
-    filePath: string,
-    routesDir: string,
-  ): Promise<void> {
+  private async pruneRouteFromManifest(filePath: string, routesDir: string): Promise<void> {
     const relativePath = filePath.slice(routesDir.length + 1);
-    const parts = relativePath.split('/');
+    const parts = relativePath.split("/");
     const filename = parts[parts.length - 1]!;
     const dirSegments = parts.slice(0, -1);
 
@@ -216,29 +206,29 @@ export abstract class Runtime {
     const tree: RouteNode = await response.json();
 
     // Walk to the parent node, tracking path for pruning
-    const ancestors: { node: RouteNode; key: string; via: 'children' | 'dynamic' }[] = [];
+    const ancestors: { node: RouteNode; key: string; via: "children" | "dynamic" }[] = [];
     let node = tree;
     for (const dir of dirSegments) {
-      if (dir.startsWith('[') && dir.endsWith(']')) {
+      if (dir.startsWith("[") && dir.endsWith("]")) {
         if (!node.dynamic) return;
-        ancestors.push({ node, key: dir, via: 'dynamic' });
+        ancestors.push({ node, key: dir, via: "dynamic" });
         node = node.dynamic.child;
       } else {
         if (!node.children?.[dir]) return;
-        ancestors.push({ node, key: dir, via: 'children' });
+        ancestors.push({ node, key: dir, via: "children" });
         node = node.children[dir]!;
       }
     }
 
     // Clear the field
-    if (kind === 'error') {
+    if (kind === "error") {
       if (node.errorBoundary === filePath) delete node.errorBoundary;
     } else {
       const isRoot = dirSegments.length === 0;
       const target = this.findTargetNode(node, name, isRoot);
       if (!target) return;
 
-      if (kind === 'redirect') {
+      if (kind === "redirect") {
         if (target.redirect === filePath) delete target.redirect;
       } else {
         if (target.files?.[ext] === filePath) {
@@ -249,9 +239,9 @@ export abstract class Runtime {
 
       // If target is a child node and now empty, remove it
       if (target !== node && this.isEmptyNode(target)) {
-        if (name === 'index' && !isRoot) {
+        if (name === "index" && !isRoot) {
           delete node.wildcard;
-        } else if (name.startsWith('[') && name.endsWith(']')) {
+        } else if (name.startsWith("[") && name.endsWith("]")) {
           delete node.dynamic;
         } else if (node.children) {
           delete node.children[name];
@@ -263,9 +253,9 @@ export abstract class Runtime {
     // Prune empty ancestors bottom-up
     for (let i = ancestors.length - 1; i >= 0; i--) {
       const { node: parent, key, via } = ancestors[i]!;
-      const child = via === 'dynamic' ? parent.dynamic?.child : parent.children?.[key];
+      const child = via === "dynamic" ? parent.dynamic?.child : parent.children?.[key];
       if (child && this.isEmptyNode(child)) {
-        if (via === 'dynamic') {
+        if (via === "dynamic") {
           delete parent.dynamic;
         } else if (parent.children) {
           delete parent.children[key];
@@ -276,17 +266,17 @@ export abstract class Runtime {
 
     this.routesManifestCache = null;
     await this.handle(ROUTES_MANIFEST_PATH, {
-      method: 'PUT',
+      method: "PUT",
       body: JSON.stringify(tree),
     });
   }
 
   /** Find a target node without creating it (read-only counterpart to resolveTargetNode). */
   private findTargetNode(node: RouteNode, name: string, isRoot: boolean): RouteNode | null {
-    if (name === 'index') {
+    if (name === "index") {
       return isRoot ? node : (node.wildcard?.child ?? null);
     }
-    if (name.startsWith('[') && name.endsWith(']')) {
+    if (name.startsWith("[") && name.endsWith("]")) {
       return node.dynamic?.child ?? null;
     }
     return node.children?.[name] ?? null;
@@ -306,12 +296,9 @@ export abstract class Runtime {
   /**
    * Remove a widget entry from the stored manifest when a file is deleted.
    */
-  private async pruneWidgetFromManifest(
-    filePath: string,
-    widgetsDir: string,
-  ): Promise<void> {
+  private async pruneWidgetFromManifest(filePath: string, widgetsDir: string): Promise<void> {
     const relativePath = filePath.slice(widgetsDir.length + 1);
-    const parts = relativePath.split('/');
+    const parts = relativePath.split("/");
     if (parts.length !== 2) return;
 
     const [dirName, filename] = parts as [string, string];
@@ -326,7 +313,7 @@ export abstract class Runtime {
     if (response.status === 404) return;
     const entries: WidgetManifestEntry[] = await response.json();
 
-    if (ext === 'ts' || ext === 'js') {
+    if (ext === "ts" || ext === "js") {
       // Module deleted → remove entire entry
       const idx = entries.findIndex((e) => e.name === name);
       if (idx === -1) return;
@@ -341,7 +328,7 @@ export abstract class Runtime {
 
     this.widgetsManifestCache = null;
     await this.handle(WIDGETS_MANIFEST_PATH, {
-      method: 'PUT',
+      method: "PUT",
       body: JSON.stringify(entries),
     });
   }
@@ -349,12 +336,9 @@ export abstract class Runtime {
   /**
    * Remove an element entry from the stored manifest when a file is deleted.
    */
-  private async pruneElementFromManifest(
-    filePath: string,
-    elementsDir: string,
-  ): Promise<void> {
+  private async pruneElementFromManifest(filePath: string, elementsDir: string): Promise<void> {
     const relativePath = filePath.slice(elementsDir.length + 1);
-    const parts = relativePath.split('/');
+    const parts = relativePath.split("/");
     if (parts.length !== 2) return;
 
     const [dirName, filename] = parts as [string, string];
@@ -374,7 +358,7 @@ export abstract class Runtime {
 
     this.elementsManifestCache = null;
     await this.handle(ELEMENTS_MANIFEST_PATH, {
-      method: 'PUT',
+      method: "PUT",
       body: JSON.stringify(entries),
     });
   }
@@ -389,23 +373,23 @@ export abstract class Runtime {
   private async retranspileIfNeeded(
     filePath: string,
     dir: string,
-    kind: 'route' | 'widget' | 'element',
+    kind: "route" | "widget" | "element",
   ): Promise<void> {
     // Only act on source/companion files, not the .js output itself
-    if (filePath.endsWith('.js')) return;
+    if (filePath.endsWith(".js")) return;
 
     const relativePath = filePath.slice(dir.length + 1);
-    const parts = relativePath.split('/');
+    const parts = relativePath.split("/");
     const filename = parts[parts.length - 1]!;
 
     // Determine the module base name and the .js output path
     let jsPath: string;
-    if (kind === 'route') {
+    if (kind === "route") {
       const match = filename.match(/^(.+?)\.(page)\.(ts|html|md|css)$/);
       if (!match) return;
       const name = match[1]!;
-      jsPath = `${dir}/${parts.slice(0, -1).join('/')}${parts.length > 1 ? '/' : ''}${name}.page.js`;
-    } else if (kind === 'widget') {
+      jsPath = `${dir}/${parts.slice(0, -1).join("/")}${parts.length > 1 ? "/" : ""}${name}.page.js`;
+    } else if (kind === "widget") {
       const match = filename.match(/^(.+?)\.(widget)\.(ts|html|md|css)$/);
       if (!match) return;
       const name = match[1]!;
@@ -422,10 +406,10 @@ export abstract class Runtime {
     if (jsResponse.status === 404) return;
 
     // Read the .ts source
-    const tsPath = jsPath.replace(/\.js$/, '.ts');
+    const tsPath = jsPath.replace(/\.js$/, ".ts");
     let tsSource: string;
     try {
-      tsSource = await this.query(tsPath, { as: 'text' });
+      tsSource = await this.query(tsPath, { as: "text" });
     } catch {
       return; // .ts doesn't exist (maybe .js was hand-written)
     }
@@ -438,7 +422,7 @@ export abstract class Runtime {
       return; // transpile not implemented — skip silently
     }
 
-    await this.handle(jsPath, { method: 'PUT', body: jsCode });
+    await this.handle(jsPath, { method: "PUT", body: jsCode });
   }
 
   /**
@@ -471,13 +455,13 @@ export abstract class Runtime {
   protected async transpileModule(path: string, source: string): Promise<string> {
     let js = await this.transpile(source);
 
-    const basePath = path.replace(/\.ts$/, '');
-    const companions = ['html', 'md', 'css'] as const;
+    const basePath = path.replace(/\.ts$/, "");
+    const companions = ["html", "md", "css"] as const;
     const entries: string[] = [];
 
     for (const ext of companions) {
       try {
-        const content = await this.query(basePath + '.' + ext, { as: 'text' });
+        const content = await this.query(basePath + "." + ext, { as: "text" });
         entries.push(`  ${ext}: \`${escapeTemplateLiteral(content)}\``);
       } catch {
         // companion doesn't exist
@@ -485,7 +469,7 @@ export abstract class Runtime {
     }
 
     if (entries.length > 0) {
-      js += `\nexport const __files = {\n${entries.join(',\n')}\n};\n`;
+      js += `\nexport const __files = {\n${entries.join(",\n")}\n};\n`;
     }
 
     return js;
@@ -495,12 +479,9 @@ export abstract class Runtime {
    * Parse a widget file path and merge it into the stored manifest.
    * Reads the current manifest, upserts the entry, writes it back.
    */
-  private async mergeWidgetIntoManifest(
-    filePath: string,
-    widgetsDir: string,
-  ): Promise<void> {
+  private async mergeWidgetIntoManifest(filePath: string, widgetsDir: string): Promise<void> {
     const relativePath = filePath.slice(widgetsDir.length + 1);
-    const parts = relativePath.split('/');
+    const parts = relativePath.split("/");
     if (parts.length !== 2) return; // must be widgets/{name}/{file}
 
     const [dirName, filename] = parts as [string, string];
@@ -514,13 +495,11 @@ export abstract class Runtime {
     if (name !== dirName) return; // filename must match directory
 
     const response = await this.handle(WIDGETS_MANIFEST_PATH);
-    const entries: WidgetManifestEntry[] = response.status === 404
-      ? []
-      : await response.json();
+    const entries: WidgetManifestEntry[] = response.status === 404 ? [] : await response.json();
 
-    const prefix = widgetsDir.replace(/^\//, '');
+    const prefix = widgetsDir.replace(/^\//, "");
 
-    if (ext === 'ts' || ext === 'js') {
+    if (ext === "ts" || ext === "js") {
       // Module file — upsert the entry
       let entry = entries.find((e) => e.name === name);
       if (!entry) {
@@ -544,7 +523,7 @@ export abstract class Runtime {
 
     this.widgetsManifestCache = null;
     await this.handle(WIDGETS_MANIFEST_PATH, {
-      method: 'PUT',
+      method: "PUT",
       body: JSON.stringify(entries),
     });
   }
@@ -553,12 +532,9 @@ export abstract class Runtime {
    * Parse an element file path and merge it into the stored manifest.
    * Reads the current manifest, upserts the entry, writes it back.
    */
-  private async mergeElementIntoManifest(
-    filePath: string,
-    elementsDir: string,
-  ): Promise<void> {
+  private async mergeElementIntoManifest(filePath: string, elementsDir: string): Promise<void> {
     const relativePath = filePath.slice(elementsDir.length + 1);
-    const parts = relativePath.split('/');
+    const parts = relativePath.split("/");
     if (parts.length !== 2) return;
 
     const [dirName, filename] = parts as [string, string];
@@ -570,14 +546,12 @@ export abstract class Runtime {
     if (name !== dirName) return;
 
     // Custom element names must contain a hyphen
-    if (!name.includes('-')) return;
+    if (!name.includes("-")) return;
 
     const response = await this.handle(ELEMENTS_MANIFEST_PATH);
-    const entries: ElementManifestEntry[] = response.status === 404
-      ? []
-      : await response.json();
+    const entries: ElementManifestEntry[] = response.status === 404 ? [] : await response.json();
 
-    const prefix = elementsDir.replace(/^\//, '');
+    const prefix = elementsDir.replace(/^\//, "");
     let entry = entries.find((e) => e.name === name);
     if (!entry) {
       entry = {
@@ -593,7 +567,7 @@ export abstract class Runtime {
 
     this.elementsManifestCache = null;
     await this.handle(ELEMENTS_MANIFEST_PATH, {
-      method: 'PUT',
+      method: "PUT",
       body: JSON.stringify(entries),
     });
   }
@@ -621,9 +595,9 @@ export abstract class Runtime {
     const routesDir = this.config.routesDir ?? DEFAULT_ROUTES_DIR;
 
     // Check if directory exists by querying it
-    const dirResponse = await this.query(routesDir + '/');
+    const dirResponse = await this.query(routesDir + "/");
     if (dirResponse.status === 404) {
-      return new Response('Not Found', { status: 404 });
+      return new Response("Not Found", { status: 404 });
     }
 
     const tree = await this.scanRoutes(routesDir);
@@ -641,10 +615,11 @@ export abstract class Runtime {
 
     const widgetsDir = this.config.widgetsDir ?? DEFAULT_WIDGETS_DIR;
 
-    const dirResponse = await this.query(widgetsDir + '/');
-    const entries = dirResponse.status === 404
-      ? []
-      : await this.scanWidgets(widgetsDir, widgetsDir.replace(/^\//, ''));
+    const dirResponse = await this.query(widgetsDir + "/");
+    const entries =
+      dirResponse.status === 404
+        ? []
+        : await this.scanWidgets(widgetsDir, widgetsDir.replace(/^\//, ""));
     this.widgetsManifestCache = Response.json(entries);
     return this.widgetsManifestCache.clone();
   }
@@ -658,10 +633,11 @@ export abstract class Runtime {
 
     const elementsDir = this.config.elementsDir ?? DEFAULT_ELEMENTS_DIR;
 
-    const dirResponse = await this.query(elementsDir + '/');
-    const entries = dirResponse.status === 404
-      ? []
-      : await this.scanElements(elementsDir, elementsDir.replace(/^\//, ''));
+    const dirResponse = await this.query(elementsDir + "/");
+    const entries =
+      dirResponse.status === 404
+        ? []
+        : await this.scanElements(elementsDir, elementsDir.replace(/^\//, ""));
     this.elementsManifestCache = Response.json(entries);
     return this.elementsManifestCache.clone();
   }
@@ -669,13 +645,13 @@ export abstract class Runtime {
   // ── Scanning ──────────────────────────────────────────────────────────
 
   protected async *walkDirectory(dir: string): AsyncGenerator<string> {
-    const trailingDir = dir.endsWith('/') ? dir : dir + '/';
+    const trailingDir = dir.endsWith("/") ? dir : dir + "/";
     const response = await this.query(trailingDir);
     const entries: string[] = await response.json();
 
     for (const entry of entries) {
       const path = `${trailingDir}${entry}`;
-      if (entry.endsWith('/')) {
+      if (entry.endsWith("/")) {
         yield* this.walkDirectory(path);
       } else {
         yield path;
@@ -696,8 +672,8 @@ export abstract class Runtime {
     }
 
     for (const filePath of allFiles) {
-      const relativePath = filePath.replace(`${routesDir}/`, '');
-      const parts = relativePath.split('/');
+      const relativePath = filePath.replace(`${routesDir}/`, "");
+      const parts = relativePath.split("/");
       const filename = parts[parts.length - 1]!;
       const dirSegments = parts.slice(0, -1);
 
@@ -712,7 +688,7 @@ export abstract class Runtime {
       // Walk directory segments to reach the parent node
       let node = root;
       for (const dir of dirSegments) {
-        if (dir.startsWith('[') && dir.endsWith(']')) {
+        if (dir.startsWith("[") && dir.endsWith("]")) {
           const param = dir.slice(1, -1);
           node.dynamic ??= { param, child: {} };
           node = node.dynamic.child;
@@ -724,7 +700,7 @@ export abstract class Runtime {
       }
 
       // Place the file on the correct node
-      if (kind === 'error') {
+      if (kind === "error") {
         // Error boundary scopes to the directory it's in.
         // Root index.error.ts → root.errorBoundary (global handler).
         // projects/projects.error.ts → projects node errorBoundary.
@@ -735,7 +711,7 @@ export abstract class Runtime {
       // For page and redirect files, the name determines the final node
       const target = resolveTargetNode(node, name!, dirSegments.length === 0);
 
-      if (kind === 'redirect') {
+      if (kind === "redirect") {
         target.redirect = filePath;
       } else {
         // kind === 'page'
@@ -751,15 +727,15 @@ export abstract class Runtime {
     widgetsDir: string,
     pathPrefix?: string,
   ): Promise<WidgetManifestEntry[]> {
-    const COMPANION_EXTENSIONS = ['html', 'md', 'css'] as const;
+    const COMPANION_EXTENSIONS = ["html", "md", "css"] as const;
     const entries: WidgetManifestEntry[] = [];
 
-    const trailingDir = widgetsDir.endsWith('/') ? widgetsDir : widgetsDir + '/';
+    const trailingDir = widgetsDir.endsWith("/") ? widgetsDir : widgetsDir + "/";
     const response = await this.query(trailingDir);
     const listing: string[] = await response.json();
 
     for (const item of listing) {
-      if (!item.endsWith('/')) continue;
+      if (!item.endsWith("/")) continue;
 
       const name = item.slice(0, -1);
 
@@ -772,7 +748,7 @@ export abstract class Runtime {
         if ((await this.query(modulePath)).status === 404) continue;
       }
 
-      const prefix = pathPrefix ? `${pathPrefix}/` : '';
+      const prefix = pathPrefix ? `${pathPrefix}/` : "";
       const entry: WidgetManifestEntry = {
         name,
         modulePath: `${prefix}${name}/${moduleFile}`,
@@ -810,18 +786,20 @@ export abstract class Runtime {
   ): Promise<ElementManifestEntry[]> {
     const entries: ElementManifestEntry[] = [];
 
-    const trailingDir = elementsDir.endsWith('/') ? elementsDir : elementsDir + '/';
+    const trailingDir = elementsDir.endsWith("/") ? elementsDir : elementsDir + "/";
     const response = await this.query(trailingDir);
     const listing: string[] = await response.json();
 
     for (const item of listing) {
-      if (!item.endsWith('/')) continue;
+      if (!item.endsWith("/")) continue;
 
       const name = item.slice(0, -1);
 
       // Custom element names must contain a hyphen (web spec requirement)
-      if (!name.includes('-')) {
-        console.warn(`[emroute] Skipping element "${name}": custom element names must contain a hyphen (e.g. "my-element")`);
+      if (!name.includes("-")) {
+        console.warn(
+          `[emroute] Skipping element "${name}": custom element names must contain a hyphen (e.g. "my-element")`,
+        );
         continue;
       }
 
@@ -834,7 +812,7 @@ export abstract class Runtime {
         if ((await this.query(modulePath)).status === 404) continue;
       }
 
-      const prefix = pathPrefix ? `${pathPrefix}/` : '';
+      const prefix = pathPrefix ? `${pathPrefix}/` : "";
       entries.push({
         name,
         modulePath: `${prefix}${name}/${moduleFile}`,

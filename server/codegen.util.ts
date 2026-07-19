@@ -6,7 +6,7 @@
  * fetching manifests, creating the runtime, and wiring navigation.
  */
 
-import type { SpaMode } from '../core/type/widget.type.ts';
+import type { SpaMode } from "../core/type/widget.type.ts";
 
 /**
  * Generate a minimal main.ts entry point.
@@ -20,13 +20,10 @@ import type { SpaMode } from '../core/type/widget.type.ts';
  * Consumer can replace this with a hand-written main.ts that sets up
  * MarkdownElement renderer, registers custom elements, etc.
  */
-export function generateMainTs(
-  spa: SpaMode,
-  importPath: string,
-): string {
+export function generateMainTs(spa: SpaMode, importPath: string): string {
   const spaImport = `${importPath}/spa`;
 
-  if (spa === 'root' || spa === 'only') {
+  if (spa === "root" || spa === "only") {
     return `/** Auto-generated entry point — do not edit. */
 import { bootEmrouteApp } from '${spaImport}';
 

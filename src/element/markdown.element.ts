@@ -7,9 +7,9 @@
  * - Source attribute: <mark-down src="/path/to.md"></mark-down>
  */
 
-import { HTMLElementBase } from '../util/html.util.ts';
-import { escapeHtml } from '../../core/util/html.util.ts';
-import type { MarkdownRenderer } from '../../core/type/markdown.type.ts';
+import { HTMLElementBase } from "../util/html.util.ts";
+import { escapeHtml } from "../../core/util/html.util.ts";
+import type { MarkdownRenderer } from "../../core/type/markdown.type.ts";
 
 export class MarkdownElement extends HTMLElementBase {
   private static renderer: MarkdownRenderer | null = null;
@@ -43,7 +43,7 @@ export class MarkdownElement extends HTMLElementBase {
     const renderer = MarkdownElement.renderer;
     if (!renderer) {
       throw new Error(
-        'No markdown renderer configured. Call MarkdownElement.setRenderer() before using <mark-down> elements.',
+        "No markdown renderer configured. Call MarkdownElement.setRenderer() before using <mark-down> elements.",
       );
     }
 
@@ -65,7 +65,7 @@ export class MarkdownElement extends HTMLElementBase {
   }
 
   private async loadContent(): Promise<void> {
-    const src = this.getAttribute('src');
+    const src = this.getAttribute("src");
     const inlineContent = this.textContent?.trim();
 
     if (src) {
@@ -73,7 +73,7 @@ export class MarkdownElement extends HTMLElementBase {
     } else if (inlineContent) {
       await this.renderContent(inlineContent);
     } else {
-      this.innerHTML = '';
+      this.innerHTML = "";
     }
   }
 
@@ -90,7 +90,7 @@ export class MarkdownElement extends HTMLElementBase {
       const markdown = await response.text();
       await this.renderContent(markdown);
     } catch (error) {
-      if (error instanceof Error && error.name === 'AbortError') {
+      if (error instanceof Error && error.name === "AbortError") {
         return;
       }
       this.showError(error);

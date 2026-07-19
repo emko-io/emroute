@@ -1,4 +1,4 @@
-import { escapeHtml, PageComponent } from '@emkodev/emroute';
+import { escapeHtml, PageComponent } from "@emkodev/emroute";
 
 interface ArticleData {
   slug: string;
@@ -11,12 +11,12 @@ interface ArticleData {
 }
 
 const ARTICLES: Record<string, ArticleData> = {
-  'getting-started': {
-    slug: 'getting-started',
-    title: 'Getting Started with emroute',
-    author: 'Alice',
-    date: '2025-03-15',
-    tags: ['tutorial', 'beginner'],
+  "getting-started": {
+    slug: "getting-started",
+    title: "Getting Started with emroute",
+    author: "Alice",
+    date: "2025-03-15",
+    tags: ["tutorial", "beginner"],
     readTime: 5,
     content: `## Installation
 
@@ -54,12 +54,12 @@ deno task dev
 
 Visit \`http://localhost:1420/\` for SPA mode, \`/html/\` for SSR HTML, or \`/md/\` for SSR Markdown.`,
   },
-  'file-based-routing': {
-    slug: 'file-based-routing',
-    title: 'File-Based Routing Explained',
-    author: 'Bob',
-    date: '2025-03-20',
-    tags: ['routing', 'architecture'],
+  "file-based-routing": {
+    slug: "file-based-routing",
+    title: "File-Based Routing Explained",
+    author: "Bob",
+    date: "2025-03-20",
+    tags: ["routing", "architecture"],
     readTime: 8,
     content: `## The File System IS the Router
 
@@ -92,12 +92,12 @@ A route can have multiple file types with the same stem:
 
 All four are optional. The fallback chain handles missing files gracefully.`,
   },
-  'triple-rendering': {
-    slug: 'triple-rendering',
-    title: 'Triple Rendering: SPA, SSR HTML, SSR Markdown',
-    author: 'Alice',
-    date: '2025-04-01',
-    tags: ['ssr', 'rendering'],
+  "triple-rendering": {
+    slug: "triple-rendering",
+    title: "Triple Rendering: SPA, SSR HTML, SSR Markdown",
+    author: "Alice",
+    date: "2025-04-01",
+    tags: ["ssr", "rendering"],
     readTime: 12,
     content: `## Three Modes, One Codebase
 
@@ -120,12 +120,12 @@ The same \`getData()\` method is called in all three modes.
 
 When the SPA loads a page that was pre-rendered by SSR HTML, it detects the \`data-ssr-route\` attribute and adopts the existing content without re-rendering. This gives instant page loads.`,
   },
-  'widget-system': {
-    slug: 'widget-system',
-    title: 'The Widget System',
-    author: 'Carol',
-    date: '2025-04-10',
-    tags: ['widgets', 'components'],
+  "widget-system": {
+    slug: "widget-system",
+    title: "The Widget System",
+    author: "Carol",
+    date: "2025-04-10",
+    tags: ["widgets", "components"],
     readTime: 10,
     content: `## What Are Widgets?
 
@@ -161,12 +161,12 @@ class GreetingWidget extends WidgetComponent<{ name?: string }, { message: strin
 
 In markdown, use fenced blocks. In HTML, use custom element tags like \`<widget-greeting name="Dev"></widget-greeting>\`.`,
   },
-  'nested-routes': {
-    slug: 'nested-routes',
-    title: 'Nested Routes and Layouts',
-    author: 'Bob',
-    date: '2025-04-18',
-    tags: ['routing', 'layout'],
+  "nested-routes": {
+    slug: "nested-routes",
+    title: "Nested Routes and Layouts",
+    author: "Bob",
+    date: "2025-04-18",
+    tags: ["routing", "layout"],
     readTime: 7,
     content: `## Parent-Child Composition
 
@@ -188,12 +188,12 @@ routes/
 
 The parent template includes \`<router-slot></router-slot>\`. When you visit \`/projects/42/tasks\`, the parent renders first, then the tasks child content replaces the slot.`,
   },
-  'zero-deps': {
-    slug: 'zero-deps',
-    title: 'Zero Dependencies Philosophy',
-    author: 'Carol',
-    date: '2025-05-01',
-    tags: ['philosophy', 'architecture'],
+  "zero-deps": {
+    slug: "zero-deps",
+    title: "Zero Dependencies Philosophy",
+    author: "Carol",
+    date: "2025-05-01",
+    tags: ["philosophy", "architecture"],
     readTime: 6,
     content: `## Why Zero Dependencies?
 
@@ -218,48 +218,54 @@ The key principle: if a feature can be built with standard platform APIs in unde
 };
 
 class ArticleDetailPage extends PageComponent<{ slug: string }, ArticleData> {
-  override readonly name = 'article-detail';
+  override readonly name = "article-detail";
 
-  override getData({ params }: this['DataArgs']) {
+  override getData({ params }: this["DataArgs"]) {
     return Promise.resolve(ARTICLES[params.slug] ?? null);
   }
 
-  override getTitle({ data }: this['RenderArgs']) {
-    return data ? data.title : 'Article Not Found';
+  override getTitle({ data }: this["RenderArgs"]) {
+    return data ? data.title : "Article Not Found";
   }
 
-  override renderHTML({ data, params, context }: this['RenderArgs']) {
-    const template = context.files?.html ?? '<h1>Article</h1>';
-    const style = context.files?.css ? `<style>${context.files.css}</style>\n` : '';
+  override renderHTML({ data, params, context }: this["RenderArgs"]) {
+    const template = context.files?.html ?? "<h1>Article</h1>";
+    const style = context.files?.css ? `<style>${context.files.css}</style>\n` : "";
 
     if (!data) {
-      return style +
-        `<widget-nav></widget-nav><div style="max-width:800px;margin:0 auto;padding:0 1.5rem"><h1>Article Not Found</h1><p>No article for "${
-          escapeHtml(params.slug)
-        }".</p><p><a href="articles">Back to Articles</a></p></div>`;
+      return (
+        style +
+        `<widget-nav></widget-nav><div style="max-width:800px;margin:0 auto;padding:0 1.5rem"><h1>Article Not Found</h1><p>No article for "${escapeHtml(
+          params.slug,
+        )}".</p><p><a href="articles">Back to Articles</a></p></div>`
+      );
     }
 
     const tags = data.tags
-      .map((t) =>
-        `<span style="display:inline-block;padding:0.15rem 0.5rem;background:#f1f5f9;border-radius:10px;font-size:0.8rem;color:#475569">${
-          escapeHtml(t)
-        }</span>`
+      .map(
+        (t) =>
+          `<span style="display:inline-block;padding:0.15rem 0.5rem;background:#f1f5f9;border-radius:10px;font-size:0.8rem;color:#475569">${escapeHtml(
+            t,
+          )}</span>`,
       )
-      .join(' ');
+      .join(" ");
 
-    return style + template
-      .replaceAll('{{title}}', escapeHtml(data.title))
-      .replaceAll('{{author}}', escapeHtml(data.author))
-      .replaceAll('{{date}}', data.date)
-      .replaceAll('{{readTime}}', String(data.readTime))
-      .replaceAll('{{tags}}', tags)
-      .replaceAll('{{slug}}', escapeHtml(data.slug))
-      .replaceAll('{{content}}', `<mark-down>${escapeHtml(data.content)}</mark-down>`);
+    return (
+      style +
+      template
+        .replaceAll("{{title}}", escapeHtml(data.title))
+        .replaceAll("{{author}}", escapeHtml(data.author))
+        .replaceAll("{{date}}", data.date)
+        .replaceAll("{{readTime}}", String(data.readTime))
+        .replaceAll("{{tags}}", tags)
+        .replaceAll("{{slug}}", escapeHtml(data.slug))
+        .replaceAll("{{content}}", `<mark-down>${escapeHtml(data.content)}</mark-down>`)
+    );
   }
 
-  override renderMarkdown({ data }: this['RenderArgs']) {
-    if (!data) return '# Article Not Found\n\n[Back to Articles](/articles)';
-    const tags = data.tags.map((t) => `\`${t}\``).join(', ');
+  override renderMarkdown({ data }: this["RenderArgs"]) {
+    if (!data) return "# Article Not Found\n\n[Back to Articles](/articles)";
+    const tags = data.tags.map((t) => `\`${t}\``).join(", ");
     return `# ${data.title}\n\nBy ${data.author} | ${data.date} | ${data.readTime} min read | ${tags}\n\n${data.content}`;
   }
 }

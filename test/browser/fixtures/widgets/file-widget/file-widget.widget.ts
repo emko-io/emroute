@@ -13,14 +13,14 @@
  * WidgetComponent defaults handle everything.
  */
 
-import { WidgetComponent } from '@emkodev/emroute';
+import { WidgetComponent } from "@emkodev/emroute";
 
 interface FileWidgetData {
   loaded: boolean;
 }
 
 class FileWidget extends WidgetComponent<Record<string, unknown>, FileWidgetData> {
-  override readonly name = 'file-widget';
+  override readonly name = "file-widget";
 
   override getData(): Promise<FileWidgetData> {
     return Promise.resolve({ loaded: true });

@@ -19,7 +19,7 @@
  *   getData() + renderHTML(). Or hydrates from ssr attribute if SSR content exists.
  */
 
-import { WidgetComponent } from '@emkodev/emroute';
+import { WidgetComponent } from "@emkodev/emroute";
 
 interface GreetingData {
   message: string;
@@ -27,26 +27,26 @@ interface GreetingData {
 }
 
 class GreetingWidget extends WidgetComponent<{ name?: string }, GreetingData> {
-  override readonly name = 'greeting';
+  override readonly name = "greeting";
 
-  override getData({ params }: this['DataArgs']) {
-    const name = params.name ?? 'World';
+  override getData({ params }: this["DataArgs"]) {
+    const name = params.name ?? "World";
     return Promise.resolve({
       message: `Hello, ${name}!`,
       timestamp: Date.now(),
     });
   }
 
-  override renderHTML({ data }: this['RenderArgs']) {
-    if (!data) return '<p>Loading greeting...</p>';
+  override renderHTML({ data }: this["RenderArgs"]) {
+    if (!data) return "<p>Loading greeting...</p>";
     return `<div class="widget-greeting">
   <p class="greeting-message">${data.message}</p>
   <p class="greeting-time">Rendered at: ${data.timestamp}</p>
 </div>`;
   }
 
-  override renderMarkdown({ data }: this['RenderArgs']) {
-    if (!data) return '';
+  override renderMarkdown({ data }: this["RenderArgs"]) {
+    if (!data) return "";
     return `**${data.message}** (rendered at ${data.timestamp})`;
   }
 }

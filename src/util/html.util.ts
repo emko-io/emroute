@@ -18,14 +18,14 @@ export {
   unescapeHtml,
   scopeWidgetCss,
   STATUS_MESSAGES,
-} from '../../core/util/html.util.ts';
+} from "../../core/util/html.util.ts";
 
 /**
  * SSR-compatible CSSStyleSheet mock.
  * Stores cssText for serialization into <style> tags during SSR.
  */
 class SsrCSSStyleSheet {
-  cssText = '';
+  cssText = "";
 
   replaceSync(css: string): void {
     this.cssText = css;
@@ -38,14 +38,14 @@ class SsrCSSStyleSheet {
 }
 
 /** Server-safe CSSStyleSheet: real in browser, mock on server. */
-export const CSSStyleSheetBase = globalThis.CSSStyleSheet ??
-  (SsrCSSStyleSheet as unknown as typeof CSSStyleSheet);
+export const CSSStyleSheetBase =
+  globalThis.CSSStyleSheet ?? (SsrCSSStyleSheet as unknown as typeof CSSStyleSheet);
 
 /**
  * SSR-compatible ShadowRoot mock.
  */
 class SsrShadowRoot {
-  private _innerHTML = '';
+  private _innerHTML = "";
   private _adoptedStyleSheets: SsrCSSStyleSheet[] = [];
 
   constructor(public readonly host: SsrHTMLElement) {}
@@ -60,9 +60,9 @@ class SsrShadowRoot {
 
   get innerHTML(): string {
     const adopted = this._adoptedStyleSheets
-      .filter(s => s.cssText)
-      .map(s => `<style>${s.cssText}</style>`)
-      .join('');
+      .filter((s) => s.cssText)
+      .map((s) => `<style>${s.cssText}</style>`)
+      .join("");
     return adopted + this._innerHTML;
   }
 
@@ -104,7 +104,7 @@ class SsrElementInternals {
  * SSR-compatible HTMLElement mock.
  */
 class SsrHTMLElement {
-  private _innerHTML = '';
+  private _innerHTML = "";
   private _shadowRoot: SsrShadowRoot | null = null;
   private _attributes = new Map<string, string>();
   readonly style = new Proxy({} as CSSStyleDeclaration, {
@@ -112,7 +112,7 @@ class SsrHTMLElement {
       return true;
     },
     get(_target, prop) {
-      if (typeof prop === 'string') return '';
+      if (typeof prop === "string") return "";
       return undefined;
     },
   });
@@ -186,5 +186,5 @@ class SsrHTMLElement {
 }
 
 /** Server-safe base class: HTMLElement in browser, SSR mock on server. */
-export const HTMLElementBase = globalThis.HTMLElement ??
-  (SsrHTMLElement as unknown as typeof HTMLElement);
+export const HTMLElementBase =
+  globalThis.HTMLElement ?? (SsrHTMLElement as unknown as typeof HTMLElement);

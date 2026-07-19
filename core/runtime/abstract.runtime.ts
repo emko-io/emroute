@@ -14,9 +14,9 @@ export type FetchParams = Parameters<typeof fetch>;
 export type FetchReturn = ReturnType<typeof fetch>;
 
 /** Well-known manifest paths (convention between Runtime and consumers). */
-export const ROUTES_MANIFEST_PATH = '/routes.manifest.json';
-export const WIDGETS_MANIFEST_PATH = '/widgets.manifest.json';
-export const ELEMENTS_MANIFEST_PATH = '/elements.manifest.json';
+export const ROUTES_MANIFEST_PATH = "/routes.manifest.json";
+export const WIDGETS_MANIFEST_PATH = "/widgets.manifest.json";
+export const ELEMENTS_MANIFEST_PATH = "/elements.manifest.json";
 
 export abstract class Runtime {
   /** Raw passthrough — same signature as fetch(). */
@@ -25,12 +25,9 @@ export abstract class Runtime {
   /** Read. Returns Response, or string with { as: 'text' }. */
   abstract query(
     resource: FetchParams[0],
-    options: FetchParams[1] & { as: 'text' },
+    options: FetchParams[1] & { as: "text" },
   ): Promise<string>;
-  abstract query(
-    resource: FetchParams[0],
-    options?: FetchParams[1],
-  ): FetchReturn;
+  abstract query(resource: FetchParams[0], options?: FetchParams[1]): FetchReturn;
 
   /** Write (PUT) or delete (DELETE). */
   abstract command(resource: FetchParams[0], options?: FetchParams[1]): FetchReturn;

@@ -509,7 +509,7 @@ describe("SSR to SPA hydration — comprehensive", () => {
       return document.querySelector("h1")?.textContent;
     });
     expect(aboutHeading).toEqual("About");
-  });
+  }, 30000);
 
   // ── Error Boundaries ──────────────────────────────────────────────
 

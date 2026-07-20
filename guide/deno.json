@@ -1,8 +1,8 @@
 {
   "imports": {
-    "@emkodev/emroute": "npm:@emkodev/emroute@1.13.0",
-    "@emkodev/emroute/server": "npm:@emkodev/emroute@1.13.0/server",
-    "@emkodev/emroute/runtime/universal/fs": "npm:@emkodev/emroute@1.13.0/runtime/universal/fs",
+    "@emkodev/emroute": "npm:@emkodev/emroute@1.13.1",
+    "@emkodev/emroute/server": "npm:@emkodev/emroute@1.13.1/server",
+    "@emkodev/emroute/runtime/universal/fs": "npm:@emkodev/emroute@1.13.1/runtime/universal/fs",
     "@emkodev/emkoma/render": "npm:@emkodev/emkoma@^0.4.0/render",
     "esbuild": "npm:esbuild@^0.24.0",
     "@guide/": "./util/"

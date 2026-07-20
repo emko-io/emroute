@@ -5,6 +5,7 @@
     "@emkodev/emroute": "/emroute.js",
     "@emkodev/emroute/server": "/emroute.js",
     "@emkodev/emroute/runtime/fetch": "/emroute.js",
+    "@emkodev/emkoma/render": "/vendor/emkoma/render.js",
     "@emkodev/emkoma/": "/vendor/emkoma/",
     "test-lib": "/vendor/test-lib.js"
   }

@@ -11,7 +11,7 @@
  * - HTML escaping for security
  */
 
-import { test, expect, describe } from "bun:test";
+import { test, expect } from "bun:test";
 import type { ComponentContext } from "../../core/type/component.type.ts";
 import { Component } from "../../core/component/abstract.component.ts";
 
@@ -99,7 +99,7 @@ class ValidatingComponent extends Component<{ id: string }, { value: number }> {
     if (!params.id) {
       return "ID is required";
     }
-    if (isNaN(parseInt(params.id, 10))) {
+    if (Number.isNaN(parseInt(params.id, 10))) {
       return "ID must be a number";
     }
     return undefined;

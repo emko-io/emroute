@@ -1029,7 +1029,7 @@ describe("SPA router: dispose cancels in-flight initial navigation", () => {
     server.stop();
   });
 
-  test("dispose() aborts signal passed to initial getData", { timeout: 10000 }, async () => {
+  test("dispose() aborts signal passed to initial getData", async () => {
     // The slow-data fixture calls __slow_data_entered(signal) when getData starts,
     // passing the abort signal it received. After init completes and __emroute_app
     // is set, we call dispose() and verify that the signal getData received was aborted.
@@ -1065,5 +1065,5 @@ describe("SPA router: dispose cancels in-flight initial navigation", () => {
       return signal?.aborted ?? null;
     });
     expect(signalAborted).toBe(true);
-  });
+  }, 10000);
 });

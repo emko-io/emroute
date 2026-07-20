@@ -12,7 +12,7 @@ import {
   ROUTES_MANIFEST_PATH,
   WIDGETS_MANIFEST_PATH,
 } from "../../core/runtime/abstract.runtime.ts";
-import { Runtime } from "../../core/runtime/abstract.runtime.ts";
+import type { Runtime } from "../../core/runtime/abstract.runtime.ts";
 
 /**
  * Old-style manifest shape for test compatibility.

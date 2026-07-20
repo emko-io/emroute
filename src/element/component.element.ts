@@ -23,10 +23,11 @@ import {
 
 type ComponentState = "idle" | "loading" | "ready" | "error";
 
+/** `T` with its always-undefined keys removed and the rest made non-nullable. */
+type Defined<T> = { [K in keyof T as T[K] extends undefined ? never : K]: NonNullable<T[K]> };
+
 /** Strip keys with undefined values — returns the filtered object, or undefined if all values are undefined. */
-function filterUndefined<T extends Record<string, unknown>>(
-  obj: T,
-): { [K in keyof T as T[K] extends undefined ? never : K]: NonNullable<T[K]> } | undefined {
+function filterUndefined<T extends Record<string, unknown>>(obj: T): Defined<T> | undefined {
   const result: Record<string, unknown> = {};
   let hasValue = false;
   for (const [k, v] of Object.entries(obj)) {
@@ -35,8 +36,8 @@ function filterUndefined<T extends Record<string, unknown>>(
       hasValue = true;
     }
   }
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return hasValue ? (result as any) : undefined;
+  // The mapped type is built by the loop above; TypeScript cannot track that.
+  return hasValue ? (result as unknown as Defined<T>) : undefined;
 }
 
 type WidgetFiles = { html?: string; md?: string; css?: string };

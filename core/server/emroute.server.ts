@@ -5,7 +5,6 @@
  * builds Pipeline + Renderers, handles Request → Response.
  */
 
-import type { WidgetManifestEntry } from "../type/widget.type.ts";
 import type { Runtime } from "../runtime/abstract.runtime.ts";
 import { Pipeline } from "../pipeline/pipeline.ts";
 import { SsrHtmlRenderer } from "../renderer/html.renderer.ts";
@@ -16,7 +15,7 @@ import type { RouteNode } from "../type/route-tree.type.ts";
 import type { MarkdownRenderer } from "../type/markdown.type.ts";
 import type { SpaMode } from "../type/widget.type.ts";
 import type { ContextProvider } from "../type/component.type.ts";
-import { ROUTES_MANIFEST_PATH, WIDGETS_MANIFEST_PATH } from "../runtime/abstract.runtime.ts";
+import { ROUTES_MANIFEST_PATH } from "../runtime/abstract.runtime.ts";
 import { type BasePath, DEFAULT_BASE_PATH } from "../type/base-path.type.ts";
 
 export { DEFAULT_BASE_PATH };

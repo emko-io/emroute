@@ -127,13 +127,12 @@ export function createOverlayService(): OverlayService {
 
   // Modal state
   let dialog: HTMLDialogElement | null = null;
-  // Uses `any` because modalResolve is reassigned across multiple modal() calls
-  // with different type parameters T. Each call creates a Promise.withResolvers<T>(),
-  // so the resolver function signature changes (accepts T | PromiseLike<T | undefined>).
-  // Type safety is maintained by closeModal<T>(value?: T) which ensures only valid
-  // types are passed to the resolver.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let modalResolve: ((value: any) => void) | null = null;
+  // Typed as `unknown` because modalResolve is reassigned across multiple modal()
+  // calls with different type parameters T. Each call creates a Promise.withResolvers<T>(),
+  // so the resolver signature changes (accepts T | PromiseLike<T | undefined>).
+  // Type safety is maintained by closeModal<T>(value?: T), which ensures only valid
+  // types reach the resolver.
+  let modalResolve: ((value: unknown) => void) | null = null;
   let modalOnClose: (() => void) | undefined;
 
   // Toast state
@@ -216,7 +215,8 @@ export function createOverlayService(): OverlayService {
     modalOnClose = options.onClose;
 
     const { promise, resolve } = Promise.withResolvers<T | undefined>();
-    modalResolve = resolve;
+    // Widened to `unknown` — see the modalResolve declaration for why.
+    modalResolve = resolve as (value: unknown) => void;
 
     d.showModal();
 
@@ -224,7 +224,7 @@ export function createOverlayService(): OverlayService {
   }
 
   function closeModal<T>(value?: T): void {
-    if (!dialog || !dialog.open) return;
+    if (!dialog?.open) return;
 
     const resolve = modalResolve;
     const onClose = modalOnClose;
@@ -233,7 +233,7 @@ export function createOverlayService(): OverlayService {
     modalOnClose = undefined;
 
     animateDismiss(dialogRef, () => {
-      if (dialogRef && dialogRef.open) {
+      if (dialogRef?.open) {
         dialogRef.close();
         if (resolve) resolve(value);
         if (onClose) onClose();
@@ -342,6 +342,7 @@ export function createOverlayService(): OverlayService {
 
     // For confirmation toasts, return a handle that is also PromiseLike<boolean>
     if (confirmPromise) {
+      // biome-ignore lint/suspicious/noThenProperty: intentionally thenable so `await toast({ confirm })` resolves to the user's choice
       (handle as ToastHandle & PromiseLike<boolean>).then =
         confirmPromise.then.bind(confirmPromise);
     }
@@ -462,7 +463,7 @@ export function createOverlayService(): OverlayService {
 
   function dismissAll(): void {
     // Close programmatic modal
-    if (dialog && dialog.open) {
+    if (dialog?.open) {
       const resolve = modalResolve;
       const onClose = modalOnClose;
       modalResolve = null;

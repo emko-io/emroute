@@ -11,10 +11,10 @@
  * - Widget params extraction and conversion
  */
 
-import { test, expect, describe } from "bun:test";
+import { test, expect } from "bun:test";
 import { parseAttrsToParams, resolveWidgetTags } from "../../core/util/widget-resolve.util.ts";
 import { WidgetComponent } from "../../core/component/widget.component.ts";
-import { Component } from "../../core/component/abstract.component.ts";
+import type { Component } from "../../core/component/abstract.component.ts";
 import type {
   ComponentContext,
   ContextProvider,
@@ -191,10 +191,10 @@ class Widget2 extends WidgetComponent<Record<string, unknown>, { message: string
  */
 
 class MockRegistry {
-  private widgets = new Map<string, Component>();
+  private readonly widgets = new Map<string, Component>();
 
   constructor(...widgets: Component[]) {
-    widgets.forEach((w) => this.widgets.set(w.name, w));
+    for (const w of widgets) this.widgets.set(w.name, w);
   }
 
   get(name: string): Component | undefined {

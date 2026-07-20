@@ -29,8 +29,8 @@ import { writeManifest, url } from "./test.util.ts";
 
 /** In-memory Runtime for testing — stores files and modules as strings. */
 class MockRuntime extends Runtime {
-  private files = new Map<string, string>();
-  private modules = new Map<string, unknown>();
+  private readonly files = new Map<string, string>();
+  private readonly modules = new Map<string, unknown>();
 
   set(path: string, content: string): void {
     const abs = path.startsWith("/") ? path : "/" + path;

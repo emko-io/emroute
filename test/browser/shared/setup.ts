@@ -17,7 +17,7 @@ import type { WidgetManifestEntry } from "../../../core/type/widget.type.ts";
 import { WIDGETS_MANIFEST_PATH } from "../../../runtime/abstract.runtime.ts";
 
 import { resolve, join } from "node:path";
-import { unlink, cp, writeFile } from "node:fs/promises";
+import { unlink, cp } from "node:fs/promises";
 import { type Browser, chromium, type Page } from "playwright";
 
 const FIXTURES_DIR = "test/browser/fixtures";

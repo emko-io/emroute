@@ -1,3 +1,5 @@
+// biome-ignore-all lint/suspicious/noTemplateCurlyInString: these literals are fixtures for template-escaping tests
+
 /**
  * BunFsRuntime — on-the-fly transpilation and module caching.
  *

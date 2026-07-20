@@ -106,7 +106,7 @@ class SsrElementInternals {
 class SsrHTMLElement {
   private _innerHTML = "";
   private _shadowRoot: SsrShadowRoot | null = null;
-  private _attributes = new Map<string, string>();
+  private readonly _attributes = new Map<string, string>();
   readonly style = new Proxy({} as CSSStyleDeclaration, {
     set(_target, _prop, _value) {
       return true;

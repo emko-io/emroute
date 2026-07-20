@@ -14,7 +14,6 @@ import {
   type TestBrowser,
   type TestServer,
 } from "../shared/setup.ts";
-import type { Page } from "playwright";
 
 const PORT = 4108;
 let server: TestServer;

@@ -37,8 +37,13 @@ export interface OverlayService {
   dismissAll(): void;
 }
 
+/**
+ * Options for `overlay.modal<T>()`. `T` is a phantom parameter: it does not
+ * appear in the option fields, but it documents — and pins at the call site —
+ * the value type the modal resolves with via `closeModal<T>(value)`.
+ */
+// biome-ignore lint/correctness/noUnusedVariables: phantom type parameter, see above
 export interface ModalOptions<T = undefined> {
-  // eslint-disable-line @typescript-eslint/no-unused-vars
   render(dialog: HTMLDialogElement): void;
   onClose?(): void;
 }

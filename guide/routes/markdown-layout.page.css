@@ -36,18 +36,19 @@
   line-height: 1.45;
 }
 
-.markdown-layout-card pre code {
-  background: transparent;
-  padding: 0;
-  color: inherit;
-  font-size: inherit;
-}
-
 .markdown-layout-card code {
   background: #e5e7eb;
   padding: 0.05rem 0.3rem;
   border-radius: 4px;
   font-size: 0.85em;
+}
+
+/* Must follow the bare `code` rule above — same cascade, higher specificity. */
+.markdown-layout-card pre code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
 }
 
 .markdown-layout-note {

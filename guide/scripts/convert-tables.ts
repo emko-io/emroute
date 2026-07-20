@@ -21,10 +21,6 @@
 
 import { walk } from "jsr:@std/fs@1/walk";
 
-interface Cell {
-  text: string;
-}
-
 type Align = "left" | "center" | "right";
 
 function splitRow(line: string): string[] {

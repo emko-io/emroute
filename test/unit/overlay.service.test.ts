@@ -15,7 +15,7 @@
 
 // deno-lint-ignore-file no-explicit-any no-unused-vars
 
-import { test, expect, describe } from "bun:test";
+import { test, expect } from "bun:test";
 import { createOverlayService } from "../../src/overlay/overlay.service.ts";
 import type { OverlayService } from "../../src/overlay/overlay.type.ts";
 
@@ -42,8 +42,10 @@ class MockHTMLElement {
   hidden = false;
   style: MockCSSStyleDeclaration = new MockCSSStyleDeclaration();
   attributes: Map<string, string> = new Map();
-  private eventListeners: Map<string, Set<{ handler: (e: Event) => void; once: boolean }>> =
-    new Map();
+  private readonly eventListeners: Map<
+    string,
+    Set<{ handler: (e: Event) => void; once: boolean }>
+  > = new Map();
   children: MockHTMLElement[] = [];
   parentNode: MockHTMLElement | null = null;
 
@@ -158,7 +160,7 @@ class MockHTMLElement {
 /** Recursively search descendants for a matching element by attribute selector. */
 function queryDescendants(root: MockHTMLElement, selector: string): MockHTMLElement | null {
   // Support [attr] selectors
-  const attrMatch = selector.match(/^\[([a-z\-]+)\]$/);
+  const attrMatch = selector.match(/^\[([a-z-]+)\]$/);
   if (attrMatch) {
     const attr = attrMatch[1]!;
     for (const child of root.children) {
@@ -229,7 +231,7 @@ function cloneElement(el: MockHTMLElement): MockHTMLElement {
 class MockDocument {
   head = new MockHTMLElement();
   body = new MockHTMLElement();
-  private templates: Map<string, MockTemplateElement> = new Map();
+  private readonly templates: Map<string, MockTemplateElement> = new Map();
 
   private _contains(el: MockHTMLElement): boolean {
     if (el === this.body) return true;
@@ -357,11 +359,7 @@ function setupMocks(): void {
 
   // Create a simple MouseEvent mock if not available
   if (typeof globalThis.MouseEvent === "undefined") {
-    (globalThis as any).MouseEvent = class extends Event {
-      constructor(type: string, options?: EventInit) {
-        super(type, options);
-      }
-    };
+    (globalThis as any).MouseEvent = class extends Event {};
   }
 }
 

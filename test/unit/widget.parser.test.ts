@@ -535,6 +535,7 @@ test("parseWidgetBlocks - JSON with numeric values (float)", () => {
   const markdown = `\`\`\`widget:float-widget\n{"pi": 3.14159}\n\`\`\``;
   const blocks = parseWidgetBlocks(markdown);
 
+  // biome-ignore lint/suspicious/noApproximativeNumericConstant: asserts the exact JSON literal round-trips, not Math.PI
   expect((blocks[0]!.params as Record<string, unknown>)?.pi).toEqual(3.14159);
 });
 

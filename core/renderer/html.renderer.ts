@@ -22,8 +22,8 @@ export interface SsrHtmlRendererOptions extends SsrRendererOptions {
 
 export class SsrHtmlRenderer extends SsrRenderer {
   protected override readonly label = "SSR HTML";
-  private markdownRenderer: MarkdownRenderer | null;
-  private markdownReady: Promise<void> | null = null;
+  private readonly markdownRenderer: MarkdownRenderer | null;
+  private readonly markdownReady: Promise<void> | null = null;
 
   constructor(pipeline: Pipeline, options: SsrHtmlRendererOptions = {}) {
     super(pipeline, options);

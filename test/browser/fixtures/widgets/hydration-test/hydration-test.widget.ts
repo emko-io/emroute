@@ -13,7 +13,7 @@ interface HydrationData {
 class HydrationTestWidget extends WidgetComponent<Record<string, never>, HydrationData> {
   override readonly name = "hydration-test";
   private clickCount = 0;
-  private handleClick = () => {
+  private readonly handleClick = () => {
     this.clickCount++;
     const countSpan = this.element?.querySelector<HTMLElement>("#click-count");
     if (countSpan) {

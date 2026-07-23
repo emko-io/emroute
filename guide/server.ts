@@ -7,7 +7,12 @@ import * as esbuild from "esbuild";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
-const root = import.meta.dirname!;
+// APP_ROOT wins over import.meta.dirname so the deployed payload can live
+// anywhere on the box. It is also what makes a future `deno compile` viable:
+// inside a standalone binary import.meta.dirname points into the embedded
+// filesystem, not at the routes/widgets/static tree this server reads from disk
+// at request time — so the relative form silently resolves to nothing.
+const root = Deno.env.get("APP_ROOT") ?? import.meta.dirname!;
 
 /**
  * UniversalFsRuntime augmented with on-demand TypeScript transpilation.
@@ -145,7 +150,13 @@ const APP_BASE_SLASH = `${APP_BASE}/`;
 
 const port = Number(Deno.env.get("PORT") ?? "8000");
 
-Deno.serve({ port }, async (req) => {
+// Deno.serve defaults to 0.0.0.0. Behind a reverse proxy on a host with no
+// firewall that publishes the app on its raw port, so it is reachable over
+// plain HTTP with no TLS and none of the proxy's headers. Bind loopback and let
+// BIND_HOST widen it deliberately — 0.0.0.0 in dev to reach it from a phone.
+const hostname = Deno.env.get("BIND_HOST") ?? "127.0.0.1";
+
+Deno.serve({ port, hostname }, async (req) => {
   const url = new URL(req.url);
 
   const target =

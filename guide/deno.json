@@ -7,6 +7,7 @@
     "esbuild": "npm:esbuild@^0.24.0",
     "@guide/": "./util/"
   },
+  "nodeModulesDir": "auto",
   "tasks": {
     "dev": "deno run --config=deno.dev.json --allow-net --allow-read --allow-write --allow-env --allow-run server.ts",
     "sync-bundle": "deno run --allow-read --allow-write scripts/sync-bundle.ts",

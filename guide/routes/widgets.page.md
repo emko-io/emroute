@@ -315,4 +315,10 @@ override hydrate() {
 Never unconditionally write to `role`, `tabindex`, `aria-*`, `class`, or other
 global attributes — the consumer may have set them deliberately.
 
+## Working examples
+
+The [Widget Gallery](gallery) publishes this guide's own widgets: a live
+instance of each, its full source, and the compiled single-file `.js` you can
+drop straight into your `widgets/` directory.
+
 Next: [Server Setup](server)

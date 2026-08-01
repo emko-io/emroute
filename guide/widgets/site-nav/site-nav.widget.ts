@@ -1,4 +1,5 @@
 import { WidgetComponent } from "@emkodev/emroute";
+import { GALLERY_INDEX } from "@guide/gallery-index.catalog.ts";
 
 interface NavItem {
   label: string;
@@ -38,6 +39,13 @@ const STATIC_SECTIONS: NavSection[] = [
       { label: "Styling", href: "styling" },
       { label: "Markdown Layout", href: "markdown-layout" },
       { label: "Templates", href: "templates" },
+    ],
+  },
+  {
+    title: "Widget Gallery",
+    items: [
+      { label: "Overview", href: "gallery" },
+      ...GALLERY_INDEX.map((w) => ({ label: w.title, href: `gallery/${w.name}` })),
     ],
   },
   {

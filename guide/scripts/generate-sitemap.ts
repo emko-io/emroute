@@ -12,6 +12,7 @@ import { UniversalFsRuntime } from "../../runtime/universal/fs/universal-fs.runt
 import { ROUTES_MANIFEST_PATH } from "../../runtime/abstract.runtime.ts";
 import { generateSitemap } from "../../runtime/sitemap.generator.ts";
 import { resolve } from "node:path";
+import { GALLERY_INDEX } from "@guide/gallery-index.catalog.ts";
 
 const SITE_URL = "https://emroute.emko.dev";
 
@@ -23,6 +24,15 @@ const xml = await generateSitemap(tree, {
   baseUrl: SITE_URL,
   defaults: { changefreq: "weekly", priority: 0.5 },
   routes: { "/": { priority: 1.0 } },
+  // /gallery/:name is dynamic, so it is excluded unless enumerated — but the
+  // set of published widgets is known at build time, and each detail page is
+  // real indexable content. Regenerate after `deno task gallery`.
+  // Keyed by the unprefixed pattern, like `routes` above; basePath is applied
+  // afterwards. (The option's own doc comment shows a `/html`-prefixed key —
+  // that example is wrong, see collectPatterns in sitemap.generator.ts.)
+  enumerators: {
+    "/gallery/:name": () => Promise.resolve(GALLERY_INDEX.map((w) => w.name)),
+  },
 });
 
 const out = resolve(guideRoot, "sitemap.xml");

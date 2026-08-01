@@ -16,6 +16,16 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://emroute.emko.dev/html/sitemap</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://emroute.emko.dev/html/templates</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://emroute.emko.dev/html/routing</loc>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
@@ -27,6 +37,21 @@
   </url>
   <url>
     <loc>https://emroute.emko.dev/html/markdown-layout</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://emroute.emko.dev/html/gallery</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://emroute.emko.dev/html/gallery/clock</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://emroute.emko.dev/html/gallery/preact-counter</loc>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -61,6 +86,16 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://emroute.emko.dev/html/collision-static</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://emroute.emko.dev/html/collision-static/nested</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://emroute.emko.dev/html/decisions</loc>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
@@ -72,6 +107,11 @@
   </url>
   <url>
     <loc>https://emroute.emko.dev/html/decisions/no-houdini</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://emroute.emko.dev/html/decisions/full-slot-replace</loc>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -141,6 +181,11 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://emroute.emko.dev/html/decisions/anchor-target-highlight</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://emroute.emko.dev/html/decisions/adopted-stylesheets</loc>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
@@ -166,6 +211,11 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://emroute.emko.dev/html/decisions/import-map-after-slot</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://emroute.emko.dev/html/widgets</loc>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
@@ -187,6 +237,11 @@
   </url>
   <url>
     <loc>https://emroute.emko.dev/html/markdown-renderer/marked</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://emroute.emko.dev/html/error-demo-root-only/throws</loc>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -221,6 +276,26 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://emroute.emko.dev/html/error-demo/throws-response</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://emroute.emko.dev/html/error-demo/throws-typeerror</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://emroute.emko.dev/html/error-demo/throws-error</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://emroute.emko.dev/html/error-demo/throws-response-404</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://emroute.emko.dev/html/server</loc>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
@@ -232,6 +307,11 @@
   </url>
   <url>
     <loc>https://emroute.emko.dev/html/pages</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://emroute.emko.dev/html/anchor-demo</loc>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>

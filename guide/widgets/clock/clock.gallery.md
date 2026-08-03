@@ -27,6 +27,19 @@ text and `datetime` attribute, and `destroy()` clears the interval when the
 widget leaves the DOM. Without JavaScript the clock still renders — it just
 shows the moment the page was built.
 
+## hydrate() must be idempotent
+
+`hydrate()` is not called once per element. It runs after every render that
+reaches the ready state, so a host calling the element's public `reload()`
+gets a second call — while `destroy()` only runs when the element leaves the
+DOM. Anything installed in `hydrate()` therefore has to be torn down at the
+*top* of `hydrate()`, not just in `destroy()`.
+
+That is what `stop()` is for here, and why `hydrate()` opens with it. Without
+that line each `reload()` would strand the previous interval, and every
+stranded one would keep writing to the same `<time>` node forever. Copy the
+shape for any widget that registers a timer, listener or observer.
+
 ## Parameters
 
 None. The widget takes no attributes.

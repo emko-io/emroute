@@ -25,6 +25,8 @@ class ClockWidget extends WidgetComponent<Record<string, never>, ClockData> {
   }
 
   override hydrate(): void {
+    this.stop();
+
     const el = this.element?.shadowRoot?.querySelector("time");
     if (!el) return;
 
@@ -36,6 +38,10 @@ class ClockWidget extends WidgetComponent<Record<string, never>, ClockData> {
   }
 
   override destroy(): void {
+    this.stop();
+  }
+
+  private stop(): void {
     if (this.timer !== undefined) {
       globalThis.clearInterval(this.timer);
       this.timer = undefined;

@@ -26,6 +26,19 @@ text and \`datetime\` attribute, and \`destroy()\` clears the interval when the
 widget leaves the DOM. Without JavaScript the clock still renders — it just
 shows the moment the page was built.
 
+## hydrate() must be idempotent
+
+\`hydrate()\` is not called once per element. It runs after every render that
+reaches the ready state, so a host calling the element's public \`reload()\`
+gets a second call — while \`destroy()\` only runs when the element leaves the
+DOM. Anything installed in \`hydrate()\` therefore has to be torn down at the
+*top* of \`hydrate()\`, not just in \`destroy()\`.
+
+That is what \`stop()\` is for here, and why \`hydrate()\` opens with it. Without
+that line each \`reload()\` would strand the previous interval, and every
+stranded one would keep writing to the same \`<time>\` node forever. Copy the
+shape for any widget that registers a timer, listener or observer.
+
 ## Parameters
 
 None. The widget takes no attributes.
@@ -74,6 +87,8 @@ class ClockWidget extends WidgetComponent<Record<string, never>, ClockData> {
   }
 
   override hydrate(): void {
+    this.stop();
+
     const el = this.element?.shadowRoot?.querySelector("time");
     if (!el) return;
 
@@ -85,6 +100,10 @@ class ClockWidget extends WidgetComponent<Record<string, never>, ClockData> {
   }
 
   override destroy(): void {
+    this.stop();
+  }
+
+  private stop(): void {
     if (this.timer !== undefined) {
       globalThis.clearInterval(this.timer);
       this.timer = undefined;
@@ -124,7 +143,7 @@ time {
     compiled: {
       filename: "clock.widget.js",
       url: "/static/gallery/clock.widget.js",
-      bytes: 1573,
+      bytes: 1622,
       code: `import { WidgetComponent } from "@emkodev/emroute";
 class ClockWidget extends WidgetComponent {
   name = "clock";
@@ -141,6 +160,7 @@ class ClockWidget extends WidgetComponent {
     return \`\\\`\${formatTime(data.iso)}\\\`\`;
   }
   hydrate() {
+    this.stop();
     const el = this.element?.shadowRoot?.querySelector("time");
     if (!el) return;
     this.timer = globalThis.setInterval(() => {
@@ -150,6 +170,9 @@ class ClockWidget extends WidgetComponent {
     }, 1e3);
   }
   destroy() {
+    this.stop();
+  }
+  stop() {
     if (this.timer !== void 0) {
       globalThis.clearInterval(this.timer);
       this.timer = void 0;

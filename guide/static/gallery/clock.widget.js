@@ -14,6 +14,7 @@ class ClockWidget extends WidgetComponent {
     return `\`${formatTime(data.iso)}\``;
   }
   hydrate() {
+    this.stop();
     const el = this.element?.shadowRoot?.querySelector("time");
     if (!el) return;
     this.timer = globalThis.setInterval(() => {
@@ -23,6 +24,9 @@ class ClockWidget extends WidgetComponent {
     }, 1e3);
   }
   destroy() {
+    this.stop();
+  }
+  stop() {
     if (this.timer !== void 0) {
       globalThis.clearInterval(this.timer);
       this.timer = void 0;

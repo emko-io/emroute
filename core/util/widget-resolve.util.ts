@@ -9,7 +9,13 @@ import type { Component } from "../component/abstract.component.ts";
 import type { ComponentContext, ContextProvider, FileContents } from "../type/component.type.ts";
 import { type Logger, defaultLogger } from "../type/logger.type.ts";
 import type { RouteInfo } from "../type/route.type.ts";
-import { RESERVED_ATTRS, SSR_ATTR, extractAnchorId, scopeWidgetCss } from "./html.util.ts";
+import {
+  RESERVED_ATTRS,
+  SSR_ATTR,
+  escapeHtml,
+  extractAnchorId,
+  scopeWidgetCss,
+} from "./html.util.ts";
 
 /** Maximum nesting depth for widgets to prevent infinite loops */
 export const MAX_WIDGET_DEPTH = 10;
@@ -105,7 +111,10 @@ export function resolveWidgetTags(
       wrappers.set(match, {
         tagName: `widget-${widgetName}`,
         attrs: (hostAttrs ? ` ${hostAttrs}` : "") + idAttr,
-        ssrData: widget.exposeSsrData ? escapeAttr(JSON.stringify(data)) : "",
+        // escapeHtml, not escapeAttr: this lands as light-DOM *content*
+        // (see the wrapper below), so `<` opens a tag. escapeAttr covers only
+        // & and ', which is enough for an attribute value but not for text.
+        ssrData: widget.exposeSsrData ? escapeHtml(JSON.stringify(data)) : "",
       });
 
       return rendered;

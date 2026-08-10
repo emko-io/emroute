@@ -13,6 +13,7 @@
 
 import { test, expect } from "bun:test";
 import { parseAttrsToParams, resolveWidgetTags } from "../../core/util/widget-resolve.util.ts";
+import { unescapeHtml } from "../../core/util/html.util.ts";
 import { WidgetComponent } from "../../core/component/widget.component.ts";
 import type { Component } from "../../core/component/abstract.component.ts";
 import type {
@@ -500,6 +501,59 @@ test("resolveWidgetTags - escapes ampersands in light DOM data", async () => {
 
   const result = await resolveWidgetTags(html, registry.getWidget, routeInfo);
   expect(result).toContain("&amp;");
+});
+
+/** The serialized hydration payload: everything between </template> and the closing host tag. */
+function lightDomSpan(result: string): string {
+  return result.slice(
+    result.indexOf("</template>") + "</template>".length,
+    result.lastIndexOf("</widget-simple>"),
+  );
+}
+
+test("resolveWidgetTags - escapes markup characters in light DOM data", async () => {
+  const html = "<widget-simple></widget-simple>";
+  const registry = new MockRegistry(
+    new (class extends SimpleWidget {
+      override readonly exposeSsrData = true;
+      override getData() {
+        return Promise.resolve({ message: '<img src=x onerror=alert(1)> "q" `t`' });
+      }
+    })(),
+  );
+  const routeInfo = createTestRouteInfo();
+
+  const result = await resolveWidgetTags(html, registry.getWidget, routeInfo);
+  const serialized = lightDomSpan(result);
+
+  // The payload lands as light-DOM content, so `<` must not survive as markup.
+  // Scoped to the light-DOM span: what a widget's own renderHTML() does with
+  // its data inside the shadow template is that widget's responsibility.
+  expect(serialized).not.toContain("<img");
+  expect(serialized).toContain("&lt;img");
+  expect(serialized).toContain("&quot;");
+  expect(serialized).toContain("&#96;");
+});
+
+test("resolveWidgetTags - light DOM data round-trips through entity decoding", async () => {
+  const payload = { message: "<b>&</b> \"q\" 's'", nested: { path: "a<b>c" } };
+  const html = "<widget-simple></widget-simple>";
+  const registry = new MockRegistry(
+    new (class extends SimpleWidget {
+      override readonly exposeSsrData = true;
+      override getData() {
+        return Promise.resolve(payload);
+      }
+    })(),
+  );
+  const routeInfo = createTestRouteInfo();
+
+  const result = await resolveWidgetTags(html, registry.getWidget, routeInfo);
+
+  // The browser hands hydrate() the decoded textContent, so decoding the
+  // serialized span must yield the original object — otherwise JSON.parse
+  // throws in ComponentElement and the widget silently hydrates with no data.
+  expect(JSON.parse(unescapeHtml(lightDomSpan(result)))).toEqual(payload);
 });
 
 test("resolveWidgetTags - escapes single quotes in light DOM data", async () => {

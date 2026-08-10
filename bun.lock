@@ -6,7 +6,7 @@
       "name": "@emkodev/emroute",
       "devDependencies": {
         "@biomejs/biome": "2.5.4",
-        "@emkodev/emkoma": "^0.3.3",
+        "@emkodev/emkoma": "^0.8.1",
         "@types/bun": "^1.3.9",
         "playwright": "^1.58.2",
         "typescript": "^7.0.2",
@@ -32,7 +32,7 @@
 
     "@biomejs/cli-win32-x64": ["@biomejs/cli-win32-x64@2.5.4", "", { "os": "win32", "cpu": "x64" }, "sha512-U1jaluLw1qQc2Tx7/CeSoL9N5XcqIH+GWjpUAy1ouB5nVjSCMNO+NNHdY3RAs8zxNurLWAdj6pehQdCA2zyU+Q=="],
 
-    "@emkodev/emkoma": ["@emkodev/emkoma@0.3.3", "", {}, "sha512-wNVqv2K54ZsTAyiMZWmBhzZEnOONZ/dEBJKSSVjyR8aPVW1R9T/oeCuA4xYFW6w/b9lr/fiGBAE3CEjTQEtVBg=="],
+    "@emkodev/emkoma": ["@emkodev/emkoma@0.8.1", "", {}, "sha512-wz8CukfOdi0PEIKE7R3PS8M3wpTXbvslDsrTI87FLOqDe5RQJdqvfQXpgwS8cXQQbD7Jqb/sRUidYUFk2wp+8g=="],
 
     "@types/bun": ["@types/bun@1.3.9", "", { "dependencies": { "bun-types": "1.3.9" } }, "sha512-KQ571yULOdWJiMH+RIWIOZ7B2RXQGpL1YQrBtLIV3FqDcCu6FsbFUBwhdKUlCKUpS3PJDsHlJ1QKlpxoVR+xtw=="],
 

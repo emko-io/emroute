@@ -5,6 +5,40 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.13.2] - 2026-08-10
+
+### Fixed
+
+- **`exposeSsrData` payload was escaped as an attribute but emitted as text**:
+  `resolveWidgetTags` serialized the widget's `getData()` result with a helper
+  that escapes only `&` and `'`, then wrote it into the host element's light DOM
+  as *content*. Any `<` in the data — a bio, a description, a title — was parsed
+  as markup, so `{"bio":"<img src=x onerror=…>"}` produced a live element in the
+  page. The corrupted text then failed `JSON.parse` on the client, so hydration
+  silently fell through to `data: null`. Now escaped with `escapeHtml`, which
+  also covers `<`, `>`, `"` and backtick; the read side decodes entities, so the
+  payload round-trips. **Only affects widgets that opt in via `exposeSsrData`.**
+  No API change.
+
+### Changed
+
+- **`build` removes `dist/` before compiling**: `tsc` does not prune outputs
+  whose source has been deleted, so published tarballs carried compiled copies
+  of twelve modules that no longer exist — `widget.registry`, `dev.server`,
+  `scanner.util`, both esbuild plugins, the three retired SPA renderers and
+  more, some deleted as far back as the esbuild removal. None are reachable
+  through `exports`, so this is dead weight rather than a live hazard, but a
+  publish from an un-wiped working copy shipped them every time. `dist/` now
+  goes from 64 `.js` files to 52.
+
+### Added
+
+- **`test:isolation`**: narrow contract tests for `ComponentElement` and a
+  Runtime operation counter that turns performance into a deterministic
+  assertion — "rendering this route performs exactly N queries" — rather than a
+  stopwatch. Not run in CI; `bun run test:isolation` locally. One test is red on
+  purpose and documents the blob module-identity defect it reproduces.
+
 ## [1.13.1] - 2026-07-18
 
 ### Fixed

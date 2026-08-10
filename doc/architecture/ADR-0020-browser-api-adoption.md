@@ -15,26 +15,40 @@ This document tracks which APIs to adopt, how, and in what order.
 
 ## APIs
 
-### Container queries — adopted (1.11.0)
+### Container queries — tried twice, reverted (1.12.3). Opt-in only.
 
 **Baseline**: Widely available (Chrome 105, Firefox 110, Safari 16)
 
-Widgets are natural containers. `container-type: inline-size` is set
-automatically on all widget host elements via the shared base stylesheet
-(`adoptedStyleSheets`) in the browser and via `:host` style in SSR. Consumers
-get `@container` queries for free in their companion CSS:
+Setting `container-type: inline-size` on every widget host — so consumers get
+`@container` in companion CSS for free — was shipped in 1.3.4, reverted,
+shipped again in 1.11.0, and reverted for good in 1.12.3.
+
+`container-type: inline-size` implies **size containment**: the host can no
+longer derive its width from its children. Widgets therefore collapsed to zero
+width in flex and grid contexts unless sized from outside. `content-visibility:
+auto` was removed at the same time — it collapsed off-screen widgets that had no
+`contain-intrinsic-size`.
+
+The version of this section written before 1.11.0 anticipated the mechanism and
+misjudged its reach: it called intrinsic sizing an edge case needing a
+`no-container` opt-out. In flex and grid layouts it is the common case.
+
+Worth recording because it rules out the obvious fix: 1.12.2 moved the base
+styles into `@layer emroute-base` precisely so companion CSS could override
+them. That corrected cascade priority and changed nothing here — containment
+alters layout semantics regardless of which rule wins the cascade.
+
+The base `:host` styles are now `display: block` plus the `hidden` safeguard,
+and nothing else. Widgets that want container queries opt in per widget:
 
 ```css
 /* nav.widget.css */
+:host { container-type: inline-size; }
+
 @container (max-width: 600px) {
   .site-nav { flex-direction: column; }
 }
 ```
-
-**Consideration**: `container-type: inline-size` prevents the element from using
-its own content for inline size. This is correct for widgets (they fill their
-parent), but if a widget needs intrinsic sizing, it would need to opt out.
-A `no-container` attribute or class could handle this edge case.
 
 ---
 
@@ -142,8 +156,9 @@ for free.
 
 ## Decision
 
-Container queries adopted in 1.11.0. Document `:has()` patterns.
-Evaluate the others as opportunities arise.
+Container queries stay opt-in per widget — the framework sets no
+`container-type` on hosts. Document `:has()` patterns. Evaluate the others as
+opportunities arise.
 
 ## References
 

@@ -5,11 +5,14 @@
 A running ledger of newer browser APIs to adopt selectively when the
 framework's architecture lets it deliver them transparently.
 
-## Adopted
+## Tried and reverted
 
-- **Container queries** (1.11.0) — widgets auto-set `container-type:
-  inline-size`. Every widget becomes a natural container; consumer CSS
-  can use `@container` against widget sizes for free.
+- **Container queries** — auto-setting `container-type: inline-size` on
+  every widget host shipped in 1.3.4 and again in 1.11.0, and was
+  reverted in 1.12.3. It implies size containment, so hosts stopped
+  deriving width from their children and collapsed to zero width in flex
+  and grid layouts. Container queries still work — opt in per widget with
+  `:host { container-type: inline-size; }` in your companion CSS.
 
 ## On the table
 

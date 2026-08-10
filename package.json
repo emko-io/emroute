@@ -134,6 +134,7 @@
     "test:browser:leaf": "bun test test/browser/leaf",
     "test:browser:root": "bun test test/browser/root",
     "test:browser:only": "bun test test/browser/only",
+    "test:isolation": "bun test test/isolation",
     "dev": "echo 'Use a custom server.ts — see https://emroute.emko.dev/html/setup'",
     "fmt": "biome format --write .",
     "fmt:check": "biome format .",

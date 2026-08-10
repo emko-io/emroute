@@ -77,17 +77,7 @@ const TITLE = "emroute guide";
 // after a framework rebuild via `deno task sync-bundle`.
 const importMap = await readFile(resolve(root, "importmap.json"), "utf-8");
 
-const FAVICON_HREF =
-  "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'>" +
-  "<circle cx='40' cy='40' r='7.5' fill='%234a6cf7'/>" +
-  "<circle cx='7.5' cy='7.5' r='7.5' fill='%234a6cf7'/>" +
-  "<circle cx='72.5' cy='7.5' r='7.5' fill='%234a6cf7'/>" +
-  "<circle cx='7.5' cy='72.5' r='5.5' stroke='%234a6cf7' stroke-width='4' fill='none'/>" +
-  "<circle cx='72.5' cy='72.5' r='5.5' stroke='%234a6cf7' stroke-width='4' fill='none'/>" +
-  "<rect x='5.625' y='5.3125' width='3.75' height='60.9375' fill='%234a6cf7'/>" +
-  "<rect x='5' y='7.65161' width='3.75' height='47.7747' transform='rotate(-45 5 7.65161)' fill='%234a6cf7'/>" +
-  "<rect width='3.75' height='47.7747' transform='matrix(-0.707107 -0.707107 -0.707107 0.707107 74.99 7.65985)' fill='%234a6cf7'/>" +
-  "<rect x='70.625' y='4.99994' width='3.75' height='61.25' fill='%234a6cf7'/></svg>";
+const FAVICON_HREF = "/static/emkodev-logo.svg";
 
 const head = (basePath: string) => `
   <base href="${basePath}/">

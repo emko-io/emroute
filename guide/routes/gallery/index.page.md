@@ -1,5 +1,9 @@
 <!--==chunk:hero==-->
 
+```widget:emkodev-logo
+{"size":"4rem"}
+```
+
 # Widget Gallery
 
 Widgets published from this guide, each one a single compiled `.js` file —

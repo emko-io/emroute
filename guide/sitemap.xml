@@ -51,6 +51,11 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://emroute.emko.dev/html/gallery/emkodev-logo</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://emroute.emko.dev/html/gallery/preact-counter</loc>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>

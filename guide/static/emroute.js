@@ -966,7 +966,7 @@ function resolveWidgetTags(html, getWidget, routeInfo, contextProvider, logger =
       wrappers.set(match, {
         tagName: `widget-${widgetName}`,
         attrs: (hostAttrs ? ` ${hostAttrs}` : "") + idAttr,
-        ssrData: widget.exposeSsrData ? escapeAttr(JSON.stringify(data)) : ""
+        ssrData: widget.exposeSsrData ? escapeHtml(JSON.stringify(data)) : ""
       });
       return rendered;
     } catch (e) {
@@ -3590,5 +3590,5 @@ export {
   BreadcrumbWidget
 };
 
-//# debugId=E2F145D3DCCD5CFF64756E2164756E21
+//# debugId=CA69B4BFF3BFA44364756E2164756E21
 //# sourceMappingURL=emroute.js.map

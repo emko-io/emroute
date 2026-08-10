@@ -84,7 +84,7 @@ const head = (basePath: string) => `
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="${DESCRIPTION}">
-  <meta name="theme-color" content="#050610">
+  <meta name="theme-color" content="#0044FF">
   <title>${TITLE}</title>
   <link rel="icon" type="image/svg+xml" href="${FAVICON_HREF}">
   <style>

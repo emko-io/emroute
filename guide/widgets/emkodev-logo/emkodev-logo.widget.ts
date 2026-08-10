@@ -5,13 +5,15 @@ interface EmkodevLogoParams {
   accent?: string;
   signal?: string;
   outline?: string;
+  outlineWidth?: string | number;
   size?: string | number;
 }
 
-const FRAME = "#603A68";
-const ACCENT = "#F7A6A6";
-const SIGNAL = "#67C079";
-const OUTLINE = "black";
+const FRAME = "#0044FF";
+const ACCENT = "white";
+const SIGNAL = "#D4FD41";
+const OUTLINE = "none";
+const OUTLINE_WIDTH = "2";
 const SIZE = "8rem";
 
 class EmkodevLogoWidget extends WidgetComponent<EmkodevLogoParams, null> {
@@ -27,6 +29,7 @@ class EmkodevLogoWidget extends WidgetComponent<EmkodevLogoParams, null> {
       accent: escapeHtml(params.accent ?? ACCENT),
       signal: escapeHtml(params.signal ?? SIGNAL),
       outline: escapeHtml(params.outline ?? OUTLINE),
+      outlinewidth: escapeHtml(toNumeric(params.outlineWidth, OUTLINE_WIDTH)),
       size: escapeHtml(toCssLength(params.size)),
     });
   }
@@ -39,6 +42,11 @@ class EmkodevLogoWidget extends WidgetComponent<EmkodevLogoParams, null> {
 function toCssLength(size: string | number | undefined): string {
   if (size === undefined || size === "") return SIZE;
   return typeof size === "number" ? `${size}px` : size;
+}
+
+function toNumeric(value: string | number | undefined, fallback: string): string {
+  if (value === undefined || value === "") return fallback;
+  return String(value);
 }
 
 export default new EmkodevLogoWidget();

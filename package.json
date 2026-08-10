@@ -123,7 +123,7 @@
     "typescript": "^7.0.2"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && bun scripts/bundle-browser.ts",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && bun scripts/bundle-browser.ts",
     "prepublishOnly": "bun run build",
     "check": "tsc --noEmit",
     "test": "bun test test/unit",

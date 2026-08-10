@@ -17,6 +17,7 @@
       "!**/*.min.js",
       "!guide/static/emroute.js",
       "!guide/static/gallery",
+      "!guide/widgets/*.svg",
       "!guide/util/gallery.catalog.ts",
       "!guide/util/gallery-index.catalog.ts"
     ]

@@ -8,5 +8,6 @@ import type { GalleryEntry } from "@guide/gallery.type.ts";
 
 export const GALLERY_INDEX: GalleryEntry[] = [
   { name: "clock", title: "Clock" },
+  { name: "emkodev-logo", title: "emkodev Logo" },
   { name: "preact-counter", title: "Preact Counter" },
 ];

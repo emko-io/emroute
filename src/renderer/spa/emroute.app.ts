@@ -73,7 +73,12 @@ export class EmrouteApp {
         if (event.downloadRequest !== null) return;
 
         const url = new URL(event.destination.url);
-        if (!this.isAppPath(url.pathname)) return;
+        if (!this.isAppPath(url.pathname)) {
+          const from = navigation.currentEntry?.url;
+          if (event.navigationType === "traverse" && from && this.isAppPath(new URL(from).pathname))
+            event.intercept({ handler: () => location.reload() });
+          return;
+        }
 
         event.intercept({
           scroll: "manual",

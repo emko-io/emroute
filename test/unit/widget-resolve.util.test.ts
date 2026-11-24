@@ -980,6 +980,141 @@ test("resolveWidgetTags - max depth limit prevents infinite loops", async () => 
   expect(result).toContain("widget-recursive");
 });
 
+test("resolveWidgetTags - failing widget calls getData once", async () => {
+  let calls = 0;
+  const warnings: string[] = [];
+  const errors: string[] = [];
+  const logger = {
+    warn: (msg: string) => warnings.push(msg),
+    error: (msg: string) => errors.push(msg),
+  };
+  class FlakyWidget extends WidgetComponent<Record<string, unknown>, null> {
+    override readonly name = "flaky";
+    override getData(): Promise<null> {
+      calls++;
+      return Promise.reject(new Error("upstream down"));
+    }
+    override renderHTML(): string {
+      return "<p>never</p>";
+    }
+    override renderMarkdown(): string {
+      return "";
+    }
+  }
+
+  const html = '<p>Before</p><widget-flaky id="x"></widget-flaky><p>After</p>';
+  const registry = new MockRegistry(new FlakyWidget());
+
+  const result = await resolveWidgetTags(
+    html,
+    registry.getWidget,
+    createTestRouteInfo(),
+    undefined,
+    logger,
+  );
+
+  expect(result).toEqual(html);
+  expect(calls).toEqual(1);
+  expect(errors).toHaveLength(1);
+  expect(warnings).toEqual([]);
+});
+
+test("resolveWidgetTags - unknown widget is not reported as circular", async () => {
+  const warnings: string[] = [];
+  const logger = { warn: (msg: string) => warnings.push(msg), error: () => {} };
+  let lookups = 0;
+  const getWidget = (_name: string): Promise<ResolvedWidget | undefined> => {
+    lookups++;
+    return Promise.resolve(undefined);
+  };
+
+  const html = "<widget-missing></widget-missing>";
+  const result = await resolveWidgetTags(html, getWidget, createTestRouteInfo(), undefined, logger);
+
+  expect(result).toEqual(html);
+  expect(lookups).toEqual(1);
+  expect(warnings).toEqual([]);
+});
+
+test("resolveWidgetTags - failing widget nested in a resolved widget is tried once", async () => {
+  let calls = 0;
+  class BrokenWidget extends WidgetComponent<Record<string, unknown>, null> {
+    override readonly name = "broken";
+    override getData(): Promise<null> {
+      calls++;
+      return Promise.reject(new Error("boom"));
+    }
+    override renderHTML(): string {
+      return "";
+    }
+    override renderMarkdown(): string {
+      return "";
+    }
+  }
+  class HostWidget extends WidgetComponent<Record<string, unknown>, null> {
+    override readonly name = "host";
+    override getData(): Promise<null> {
+      return Promise.resolve(null);
+    }
+    override renderHTML(): string {
+      return "<section><widget-broken></widget-broken></section>";
+    }
+    override renderMarkdown(): string {
+      return "";
+    }
+  }
+
+  const registry = new MockRegistry(new HostWidget(), new BrokenWidget());
+  const result = await resolveWidgetTags(
+    "<widget-host></widget-host>",
+    registry.getWidget,
+    createTestRouteInfo(),
+  );
+
+  expect(result).toContain("<section><widget-broken></widget-broken></section>");
+  expect(result).toContain("<widget-host ssr>");
+  expect(calls).toEqual(1);
+});
+
+test("resolveWidgetTags - nested chain resolves every level exactly once", async () => {
+  const calls = new Map<string, number>();
+  const make = (name: string, child?: string) =>
+    new (class extends WidgetComponent<Record<string, unknown>, null> {
+      override readonly name = name;
+      override getData(): Promise<null> {
+        calls.set(name, (calls.get(name) ?? 0) + 1);
+        return Promise.resolve(null);
+      }
+      override renderHTML(): string {
+        return `<b>${name}</b>` + (child ? `<widget-${child}></widget-${child}>` : "");
+      }
+      override renderMarkdown(): string {
+        return "";
+      }
+    })();
+
+  const registry = new MockRegistry(make("c1", "c2"), make("c2", "c3"), make("c3"));
+  const result = await resolveWidgetTags(
+    "<widget-c1></widget-c1>",
+    registry.getWidget,
+    createTestRouteInfo(),
+  );
+
+  const host =
+    "<style>@layer emroute-base { :host { display: block; } :host([hidden]) { display: none; } }</style>";
+  expect(result).toEqual(
+    `<widget-c1 ssr><template shadowrootmode="open">${host}<b>c1</b>` +
+      `<widget-c2 ssr><template shadowrootmode="open">${host}<b>c2</b>` +
+      `<widget-c3 ssr><template shadowrootmode="open">${host}<b>c3</b>` +
+      "</template></widget-c3></template></widget-c2></template></widget-c1>",
+  );
+  expect([...calls.entries()]).toEqual([
+    ["c1", 1],
+    ["c2", 1],
+    ["c3", 1],
+  ]);
+});
+
 /**
  * Test Suite: parseAttrsToParams Edge Cases
  */

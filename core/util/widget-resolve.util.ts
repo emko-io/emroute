@@ -30,6 +30,7 @@ export async function resolveRecursively<T>(
   replace: (content: string, replacements: Map<T, string>) => string,
   depth = 0,
   logger: Logger = defaultLogger,
+  source?: (widget: T) => string,
 ): Promise<string> {
   if (depth >= MAX_WIDGET_DEPTH) {
     logger.warn(
@@ -46,7 +47,19 @@ export async function resolveRecursively<T>(
   await Promise.all(
     widgets.map(async (widget) => {
       let rendered = await resolve(widget);
-      rendered = await resolveRecursively(rendered, parse, resolve, replace, depth + 1, logger);
+      if (source && rendered === source(widget)) {
+        replacements.set(widget, rendered);
+        return;
+      }
+      rendered = await resolveRecursively(
+        rendered,
+        parse,
+        resolve,
+        replace,
+        depth + 1,
+        logger,
+        source,
+      );
       replacements.set(widget, rendered);
     }),
   );
@@ -143,7 +156,7 @@ export function resolveWidgetTags(
     return result;
   };
 
-  return resolveRecursively(html, parse, resolve, replace, 0, logger);
+  return resolveRecursively(html, parse, resolve, replace, 0, logger, (match) => match[0]);
 }
 
 /** Parse HTML attribute string into params object. */

@@ -31,7 +31,7 @@ export class SsrMdRenderer extends SsrRenderer {
   }
 
   protected override injectSlot(parent: string, child: string, parentPattern: string): string {
-    return parent.replace(routerSlotBlock(parentPattern), child);
+    return parent.replace(routerSlotBlock(parentPattern), () => child);
   }
 
   protected override stripSlots(result: string): string {
@@ -57,7 +57,7 @@ export class SsrMdRenderer extends SsrRenderer {
     let content = rawContent;
 
     // Attribute bare router-slot blocks with this route's pattern
-    content = content.replaceAll(BARE_SLOT_BLOCK, routerSlotBlock(route.pattern));
+    content = content.replaceAll(BARE_SLOT_BLOCK, () => routerSlotBlock(route.pattern));
 
     // Resolve fenced widget blocks
     content = await this.resolveWidgets(content, routeInfo);

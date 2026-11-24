@@ -5,6 +5,31 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.13.3] - 2026-11-24
+
+### Fixed
+
+- **`$` sequences in rendered content were read as replacement patterns**:
+  rendered output was spliced into layouts, `.page.html` companions and the
+  HTML shell with `String.prototype.replace` and a string replacement, so
+  `$&`, `` $` ``, `$'` and `$$` inside the content were expanded instead of
+  copied. A child page under a layout, a `.md` companion dropped into
+  `<mark-down></mark-down>`, the `<title>` and the shell's `<router-slot>` were
+  all affected, in all three renderings — `/html/`, `/md/` and the SPA, which
+  runs the same HTML renderer in the browser. It was reachable from the URL
+  alone: the request path is written into the shell's `data-ssr-route`
+  attribute, so `/html/x$'y` pasted the rest of the shell into the attribute
+  and `/html/x$&y` duplicated the `<router-slot>`. Under `/md/`, where content
+  is never escaped, each `$'` in a query parameter echoed by a nested page
+  expanded to the layout tail — about 2 MB of response from one request against
+  a 2 KB layout. Ordinary documentation hit it too: the guide's shadow-DOM page
+  shows `` `$${data.price}` ``, which was served as `` `${data.price}` ``.
+  Every insertion now uses a function replacer, as `useTemplate` already did,
+  and `data-ssr-route` is HTML-escaped. Output for content without `$` is
+  byte-identical, except that a path containing `&` or `'` now appears
+  entity-encoded in `data-ssr-route`; the value the browser reads back is
+  unchanged. No API change.
+
 ## [1.13.2] - 2026-08-10
 
 ### Fixed

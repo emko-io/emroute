@@ -93,6 +93,8 @@ export class SsrHtmlRenderer extends SsrRenderer {
       this.logger,
     );
 
+    content = await this.expandMarkdown(content);
+
     return { content, ...(title !== undefined ? { title } : {}) };
   }
 

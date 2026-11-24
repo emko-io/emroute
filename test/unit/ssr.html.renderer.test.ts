@@ -1031,6 +1031,42 @@ test("SsrHtmlRenderer - multiple <mark-down> tags in single page are expanded", 
   expect(result.content).toContain("<p>Second</p>");
 });
 
+test("SsrHtmlRenderer - <mark-down> emitted by a widget is expanded", async () => {
+  const markdownRenderer: MarkdownRenderer = { render: (md) => `<p>${md}</p>` };
+  const routes: RouteConfig[] = [
+    createTestRoute({
+      pattern: "/widget-md",
+      modulePath: "/widget-md.page.html",
+      files: { html: "/widget-md.page.html" },
+    }),
+  ];
+  const runtime = new MockRuntime();
+  runtime.set("/widget-md.page.html", "<widget-md-output></widget-md-output>");
+
+  const renderer = createRenderer(
+    createTestManifest({
+      routes,
+      widgetEntries: [{ name: "md-output", modulePath: "/widgets/md-output.js" }],
+      moduleLoaders: {
+        "/widgets/md-output.js": () =>
+          Promise.resolve({
+            default: stubComponent({
+              name: "md-output",
+              renderHTML: () => "<mark-down>Widget says **bold**</mark-down>",
+            }),
+          }),
+      },
+    }),
+    runtime,
+    { markdownRenderer },
+  );
+  const result = await renderer.render(url("http://localhost/widget-md"));
+
+  expect(result.status).toEqual(200);
+  expect(result.content).toContain("<p>Widget says **bold**</p>");
+  expect(result.content).not.toContain("<mark-down>");
+});
+
 test("SsrHtmlRenderer - HTML entities in markdown are unescaped before rendering", async () => {
   const markdownRenderer: MarkdownRenderer = { render: (md) => `[rendered]${md}[/rendered]` };
   const routes: RouteConfig[] = [

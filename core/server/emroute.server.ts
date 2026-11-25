@@ -15,6 +15,7 @@ import type { RouteNode } from "../type/route-tree.type.ts";
 import type { MarkdownRenderer } from "../type/markdown.type.ts";
 import type { SpaMode } from "../type/widget.type.ts";
 import type { ContextProvider } from "../type/component.type.ts";
+import type { Logger } from "../type/logger.type.ts";
 import { ROUTES_MANIFEST_PATH } from "../runtime/abstract.runtime.ts";
 import { type BasePath, DEFAULT_BASE_PATH } from "../type/base-path.type.ts";
 
@@ -61,6 +62,7 @@ export class Emroute {
       markdownRenderer?: MarkdownRenderer;
       extendContext?: ContextProvider;
       moduleLoaders?: Record<string, () => Promise<unknown>>;
+      logger?: Logger;
       shell?: (context: ShellContext) => string | Promise<string>;
     },
     runtime: Runtime,
@@ -89,6 +91,7 @@ export class Emroute {
       runtime,
       ...(config.extendContext ? { contextProvider: config.extendContext } : {}),
       ...(config.moduleLoaders ? { moduleLoaders: config.moduleLoaders } : {}),
+      ...(config.logger ? { logger: config.logger } : {}),
     });
 
     // ── Renderers ─────────────────────────────────────────────────────

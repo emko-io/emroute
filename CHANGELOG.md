@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **`Emroute.create()` accepted no `logger`, though `setLogger()` points to
+  it**: since 1.8.0-beta.1 the deprecated `setLogger()` has said "Pass `logger`
+  in Emroute.create() config instead", but the option was only ever added to
+  `PipelineOptions`. `Emroute.create()` built its `Pipeline` without one, so
+  every `logger.error` and `logger.warn` in the SSR renderers — a page whose
+  `getData()` throws, a widget that fails to render, a parent route with no
+  `<router-slot>` for its child — went to the no-op default and was never seen.
+  `Emroute.create()` and `bootEmrouteApp()` now take `logger?: Logger` and pass
+  it to the `Pipeline`. The default stays a no-op, and output without a logger
+  is byte-identical across the guide and the browser fixtures in both `/html/`
+  and `/md/`. Additive; no other API change.
+
 ## [1.13.2] - 2026-08-10
 
 ### Fixed

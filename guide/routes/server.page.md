@@ -175,6 +175,12 @@ All paths are relative to `appRoot` and start with `/`.
       "Pre-built module loaders (used in browser)"
     ],
     [
+      "`logger`",
+      "`{ error(msg, error?): void, warn(msg): void }`",
+      "no-op",
+      "Receives SSR render errors and warnings"
+    ],
+    [
       "`shell`",
       "`(ctx: ShellContext) => string | Promise<string>`",
       "—",

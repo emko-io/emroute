@@ -296,11 +296,11 @@ export class Emroute {
     const slotPattern = /<router-slot\b[^>]*>.*?<\/router-slot>/s;
     if (!slotPattern.test(html)) return html;
 
-    const ssrAttr = ssrRoute ? ` data-ssr-route="${ssrRoute}"` : "";
-    html = html.replace(slotPattern, `<router-slot${ssrAttr}>${content}</router-slot>`);
+    const ssrAttr = ssrRoute ? ` data-ssr-route="${escapeHtml(ssrRoute)}"` : "";
+    html = html.replace(slotPattern, () => `<router-slot${ssrAttr}>${content}</router-slot>`);
 
     if (title) {
-      html = html.replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(title)}</title>`);
+      html = html.replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(title)}</title>`);
     }
 
     return html;

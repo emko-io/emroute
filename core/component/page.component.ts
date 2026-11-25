@@ -28,9 +28,10 @@ export class PageComponent<
     if (files?.html) {
       let html = style + files.html;
       if (files.md && html.includes("<mark-down></mark-down>")) {
+        const md = files.md;
         html = html.replace(
           "<mark-down></mark-down>",
-          `<mark-down>${escapeHtml(files.md)}</mark-down>`,
+          () => `<mark-down>${escapeHtml(md)}</mark-down>`,
         );
       }
       return html;

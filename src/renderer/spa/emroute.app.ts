@@ -20,6 +20,7 @@ import type { NavigateOptions } from "../../../core/type/route.type.ts";
 import type { WidgetManifestEntry } from "../../../core/type/widget.type.ts";
 import type { ElementManifestEntry } from "../../../core/type/element.type.ts";
 import type { ContextProvider } from "../../../core/type/component.type.ts";
+import type { Logger } from "../../../core/type/logger.type.ts";
 import { type BasePath, DEFAULT_BASE_PATH } from "../../../core/server/emroute.server.ts";
 import { assertSafeRedirect, escapeHtml } from "../../../core/util/html.util.ts";
 import { ComponentElement } from "../../element/component.element.ts";
@@ -199,6 +200,7 @@ export interface BootOptions extends EmrouteAppOptions {
   origin?: string;
   /** Context provider — enriches every ComponentContext (pages and widgets). */
   extendContext?: ContextProvider;
+  logger?: Logger;
 }
 
 /**
@@ -273,6 +275,7 @@ export async function bootEmrouteApp(options?: BootOptions): Promise<EmrouteApp>
       shell: () => document.documentElement.outerHTML,
       ...(mdRenderer ? { markdownRenderer: mdRenderer } : {}),
       ...(options?.extendContext ? { extendContext: options.extendContext } : {}),
+      ...(options?.logger ? { logger: options.logger } : {}),
     },
     runtime,
   );

@@ -63,6 +63,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   traversals, as do push and replace navigations outside the base and
   traversals between app entries. No API change.
 
+- **`Emroute.create()` accepted no `logger`, though `setLogger()` points to
+  it**: since 1.8.0-beta.1 the deprecated `setLogger()` has said "Pass `logger`
+  in Emroute.create() config instead", but the option was only ever added to
+  `PipelineOptions`. `Emroute.create()` built its `Pipeline` without one, so
+  every `logger.error` and `logger.warn` in the SSR renderers — a page whose
+  `getData()` throws, a widget that fails to render, a parent route with no
+  `<router-slot>` for its child — went to the no-op default and was never seen.
+  `Emroute.create()` and `bootEmrouteApp()` now take `logger?: Logger` and pass
+  it to the `Pipeline`. The default stays a no-op, and output without a logger
+  is byte-identical across the guide and the browser fixtures in both `/html/`
+  and `/md/`. Additive; no other API change.
+
+- **SSR Markdown did not log a widget whose `getData()` throws**: the
+  `/md/` renderer showed the widget's `renderMarkdownError()` text but never
+  called `logger.error`, while `/html/` logged the same failure. It now logs
+  `[SSR MD] Widget "<name>" render failed` with the error. Output is unchanged.
+
 ## [1.13.2] - 2026-08-10
 
 ### Fixed

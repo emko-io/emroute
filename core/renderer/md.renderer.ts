@@ -130,6 +130,10 @@ export class SsrMdRenderer extends SsrRenderer {
           const data = await widget.getData({ params: block.params, context });
           return widget.renderMarkdown({ data, params: block.params, context });
         } catch (e) {
+          this.logger.error(
+            `[${this.label}] Widget "${block.widgetName}" render failed`,
+            e instanceof Error ? e : undefined,
+          );
           return widget.renderMarkdownError(e);
         }
       },

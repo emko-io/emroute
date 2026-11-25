@@ -91,6 +91,7 @@ const head = (basePath: string) => `
     @view-transition { navigation: auto; }
     router-slot { display: contents; }
     html {
+      color-scheme: light dark;
       font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, system-ui, sans-serif;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;

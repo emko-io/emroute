@@ -134,8 +134,14 @@ time {
   font-size: 2rem;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: var(--brand-light, #6b88ff);
+  color: var(--brand, #4a6cf7);
   text-shadow: 0 0 18px rgba(74, 108, 247, 0.35);
+}
+
+@media (prefers-color-scheme: dark) {
+  time {
+    color: var(--brand-light, #6b88ff);
+  }
 }
 `,
       },
@@ -143,7 +149,7 @@ time {
     compiled: {
       filename: "clock.widget.js",
       url: "/static/gallery/clock.widget.js",
-      bytes: 1622,
+      bytes: 1710,
       code: `import { WidgetComponent } from "@emkodev/emroute";
 class ClockWidget extends WidgetComponent {
   name = "clock";
@@ -201,8 +207,14 @@ time {
   font-size: 2rem;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: var(--brand-light, #6b88ff);
+  color: var(--brand, #4a6cf7);
   text-shadow: 0 0 18px rgba(74, 108, 247, 0.35);
+}
+
+@media (prefers-color-scheme: dark) {
+  time {
+    color: var(--brand-light, #6b88ff);
+  }
 }
 \`
 };
@@ -564,7 +576,8 @@ button:disabled {
 
 .note {
   font-size: 0.75rem;
-  color: rgba(255, 255, 255, 0.5);
+  color: inherit;
+  opacity: 0.6;
   font-style: italic;
 }
 `,
@@ -573,7 +586,7 @@ button:disabled {
     compiled: {
       filename: "preact-counter.widget.js",
       url: "/static/gallery/preact-counter.widget.js",
-      bytes: 2402,
+      bytes: 2401,
       code: `import { WidgetComponent } from "@emkodev/emroute";
 class PreactCounterWidget extends WidgetComponent {
   name = "preact-counter";
@@ -675,7 +688,8 @@ button:disabled {
 
 .note {
   font-size: 0.75rem;
-  color: rgba(255, 255, 255, 0.5);
+  color: inherit;
+  opacity: 0.6;
   font-style: italic;
 }
 \`

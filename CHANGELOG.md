@@ -30,6 +30,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   entity-encoded in `data-ssr-route`; the value the browser reads back is
   unchanged. No API change.
 
+- **A widget that failed in SSR was resolved ten times per request**:
+  `resolveRecursively` re-parsed every widget's output for nested widgets.
+  When `resolveWidgetTags` could not render a widget — `getData()` or
+  `renderHTML()` threw, or the name was not in the manifest — it returned the
+  original tag unchanged, so the next level found the same tag and tried again,
+  all the way down to the nesting limit. In `/html/` a widget backed by a
+  failing upstream ran `getData()` ten times on every request (52 ms became
+  512 ms against a 50 ms upstream), logged the error ten times, and ended with
+  a false "possible circular dependency" warning; an unknown widget produced
+  the same warning. The same happened in `/md/` for a widget whose
+  `renderMarkdown()` returns its own fence. Resolution now stops descending
+  when a widget's output is identical to its source text, so each such widget
+  is attempted once. Rendered output is unchanged — byte-identical across the
+  guide and the browser fixtures in both `/html/` and `/md/` — and genuinely
+  nested widgets still resolve to the same depth. No API change.
+
 ## [1.13.2] - 2026-08-10
 
 ### Fixed

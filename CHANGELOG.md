@@ -46,6 +46,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   guide and the browser fixtures in both `/html/` and `/md/` — and genuinely
   nested widgets still resolve to the same depth. No API change.
 
+- **Back/forward to a page outside the app base left the previous page on
+  screen**: in `root` mode a page served from `/html/` boots the SPA, and the
+  first in-app link (resolved against `<base href="/app/">`) pushes `/app/…` in
+  the same document. Pressing back then targets the `/html/` entry — a
+  same-document traversal that the `navigate` listener declined because the
+  destination is outside the app base. An unintercepted same-document
+  traversal only restores the URL and state, so the address bar showed
+  `/html/` while the DOM stayed on the page navigated away from; forward and
+  any later back repeated the mismatch. A traversal from an app entry to a
+  non-app entry is now intercepted and finished with a reload, so the browser
+  loads the server page for that URL. History length and the forward entry
+  are preserved, and forward is handled by the SPA as before. Traversals that
+  never left SSR-rendered content — fragment entries, or `history.pushState`
+  entries a page script adds under `/html/` — stay native same-document
+  traversals, as do push and replace navigations outside the base and
+  traversals between app entries. No API change.
+
 ## [1.13.2] - 2026-08-10
 
 ### Fixed

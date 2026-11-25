@@ -67,6 +67,9 @@ class HostPage extends PageComponent {
   override renderHTML(): string {
     return "<widget-broken></widget-broken>";
   }
+  override renderMarkdown(): string {
+    return "```widget:broken\n```";
+  }
 }
 
 class SlotlessParentPage extends PageComponent {
@@ -205,6 +208,18 @@ describe("Emroute.create() logger option", () => {
       expect(entry.msg).toContain('Widget "broken"');
       expect(entry.error?.message).toBe("widget getData failed");
     }
+  });
+
+  test("logger receives error when a widget getData() throws in SSR Markdown", async () => {
+    const logger = createLogger();
+    const emroute = await createEmroute(logger);
+
+    const { body } = await fetchPath(emroute, "/md/host");
+
+    expect(logger.errors.length).toBe(1);
+    expect(logger.errors[0]?.msg).toBe('[SSR MD] Widget "broken" render failed');
+    expect(logger.errors[0]?.error?.message).toBe("widget getData failed");
+    expect(body).toContain("widget getData failed");
   });
 
   test("logger receives warn when a parent route has no <router-slot> in SSR HTML", async () => {

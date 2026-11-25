@@ -21,6 +21,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   is byte-identical across the guide and the browser fixtures in both `/html/`
   and `/md/`. Additive; no other API change.
 
+- **SSR Markdown did not log a widget whose `getData()` throws**: the
+  `/md/` renderer showed the widget's `renderMarkdownError()` text but never
+  called `logger.error`, while `/html/` logged the same failure. It now logs
+  `[SSR MD] Widget "<name>" render failed` with the error. Output is unchanged.
+
 ## [1.13.2] - 2026-08-10
 
 ### Fixed

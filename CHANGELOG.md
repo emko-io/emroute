@@ -7,8 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.14.0-beta.0] - 2026-11-26
 
-Performance release. 1.13.3 was never published; its fixes, listed under
-[1.13.3] below, ship for the first time in this beta.
+Performance release, on top of 1.13.3.
 
 Measured against 1.13.3 with the perf harness (`test/perf/`): a client-side
 navigation in `root`/`only` across the fixture routes went from 156 requests to

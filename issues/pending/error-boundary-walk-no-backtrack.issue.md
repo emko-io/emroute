@@ -142,3 +142,77 @@ No existing test covers this path: `test/unit/route.trie.test.ts`'s
 dead-end with a wildcard fallback at the parent level, and the `"backtracking"`
 describe block (149-201) only exercises `match()`, not `findErrorBoundary()`.
 A fix would need a new case there.
+
+---
+
+## Resolution (2026-11-17)
+
+- **Verdict:** Confirmed defect, low impact.
+- **MoSCoW:** Could.
+
+Real. `RouteTrie.walkForBoundary()` (`core/router/route.trie.ts`) still
+returns unconditionally from the static and dynamic branches, while `walk()`
+backtracks, so the two can disagree about which node a URL resolves to.
+
+The trigger is as narrow as the issue says: a URL that only matches through a
+parent's catch-all, under a node that also has a dynamic child with its own
+boundary, on a request that then throws. The result is the wrong boundary's
+copy on an error page, never a wrong page or a missed error.
+
+If fixed, do it the way the 2026-07-17 investigation describes: `walk()`
+records the deepest boundary on the winning path and `ResolvedRoute` carries
+it, so there is one traversal and one answer. Do not teach
+`walkForBoundary()` to backtrack separately; two walks that must agree is the
+defect. The second manifest read on the error path disappears as a side
+effect, which is welcome but is not the reason to do it.
+
+Could: correct to fix, no urgency, and it needs a new trie test first.
+
+---
+
+## Verification (2026-11-24): wider than both sections above
+
+The 2026-07-17 investigation tested `/accounts`, `/accounts/create`,
+`/accounts/:id`, `/accounts/:id/edit` and `/accounts/:id/delete`, and concluded
+that every well-formed request was correct. The 2026-11-17 resolution
+inherited that conclusion. Neither tested a **static sibling whose name a param
+value can equal**, and that case breaks on valid URLs.
+
+Each row was reproduced through a real `routes/` tree, `BunFsRuntime` and
+`Emroute.handleRequest` under `/md/` and `/html/`:
+
+| Case | URL | Renders | Boundary picked | Correct |
+|---|---|---|---|---|
+| Static sibling (`new.page.ts` next to `[id]/` with `index.error.ts`) | `/projects/new/tasks` | `/projects/:id/tasks` (id=new) | root handler | `[id]/index.error.ts` |
+| Same, control | `/projects/42/tasks` | same route | `[id]/index.error.ts` | same |
+| Same, no root handler | `/projects/new/tasks` | same route | none: built-in fallback | `[id]/index.error.ts` |
+| Static dir with own boundary dead-ends | `/shop/settings/reviews` | `/shop/:item/reviews` | `shop/settings/index.error.ts` (an unrelated subtree) | `[item]/index.error.ts` |
+| Original case | `/accounts/nonexistent/deeply` | `/accounts/:rest*` | `[id]/index.error.ts` | `accounts/index.error.ts` |
+| Static dead-end under a catch-all | `/docs/guide/missing` | `/docs/:rest*` | `docs/guide/index.error.ts` | `docs/index.error.ts` |
+
+- The claim "never a wrong page or a missed error, only on malformed URLs" is
+  refuted by the first and fourth rows. The page is always right; only the
+  boundary is wrong, or missed entirely.
+- The built-in fallback shows the escaped exception message. That's documented
+  behaviour (`guide/routes/error-handling.page.md` ~:176) and not part of this
+  defect, which only explains why the fallback was reached.
+- `guide/routes/error-handling.page.md:84-88` promises "most specific (longest
+  pattern) wins". The first row breaks that under any reading.
+- Current line numbers: `walk` at `core/router/route.trie.ts:93-152`,
+  `walkForBoundary` at :154-190. The single call site is
+  `core/renderer/ssr.renderer.ts:109`, which passes `url.pathname` rather than
+  the matched pattern.
+- `wildcard.child.errorBoundary` (:186) is never set by the scanner, so that
+  branch always returns `deepest`.
+
+**Fix (unchanged in spirit from 2026-07-17):** derive the boundary from the
+matched route, not from a second walk of the URL. Either:
+- walk the matched pattern (`:x*` → wildcard.child, `:x` → dynamic.child,
+  otherwise children), accumulating `errorBoundary`; or
+- have `walk()` carry `deepest` and expose it on `ResolvedRoute`.
+
+Write the trie tests for the first, fourth and fifth rows first.
+
+**Severity: Should**, raised from Could. Any app with a static file or
+directory next to a `[param]` directory that has its own `.error.ts` is
+exposed, and user-chosen slugs make the trigger user-controlled.

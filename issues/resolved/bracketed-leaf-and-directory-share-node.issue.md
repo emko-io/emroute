@@ -195,3 +195,56 @@ dynamic segments.
 
 Scratch verification script (not part of the repo, kept for reproducibility):
 `/private/tmp/claude-501/-Users-eldarko-emkodev-foundation-emroute/f677e882-70c9-408b-ab37-16c5979ecbfa/scratchpad/verify-static-collision.ts`
+
+---
+
+## Resolution (2026-11-17)
+
+- **Verdict:** Not a defect: documented design.
+- **MoSCoW:** Won't.
+
+The sharing is the design, not an accident of it. A flat page file and its
+same-named directory are one route node because the page **is** the layout
+for that directory; that is what `context.isLeaf` exists for
+(`guide/routes/nesting.page.md`). Error boundaries are scoped by URL prefix
+(`guide/routes/error-handling.page.md`: "the file's directory determines the
+scope … any route that starts with `/projects`"), and `/accounts/:id` is the
+prefix of `/accounts/:id/edit`. A boundary in `[id]/` covering the `[id]`
+page is that rule applied consistently.
+
+Option 1 (document it) is done: the guide has a dedicated section,
+"Caveat: a flat leaf page shares its boundary with its same-named directory",
+covering static and dynamic names.
+
+Option 2 (a separate leaf node) is declined. It changes the manifest shape,
+route matching, both scan paths, their prune counterparts and the existing
+trie tests, and it would break the layout pattern for everyone, to give one
+scaffold a boundary granularity the prefix model does not promise. A page
+that needs its own boundary can live in its own directory.
+
+The file can move to `issues/resolved/`.
+
+---
+
+## Final resolution (2026-11-24): resolved as documented design
+
+Re-verified on bad9533 with real `routes/` trees through `Emroute`:
+- `/accounts/42` renders the `[id]` leaf.
+- `/accounts/42/edit` renders the `[id]` page as the layout (`isLeaf=false`)
+  with the child in its slot.
+- No page is lost and no file overrides another.
+
+The shared node is what makes the documented "flat file next to a same-named
+directory is the layout" convention work (`guide/routes/nesting.page.md`
+~:416-470). Boundary scoping to the directory is documented in
+`guide/routes/error-handling.page.md:84-96` and :113-143. The only cost is
+boundary granularity: a leaf can't have a boundary of its own.
+
+Line numbers have moved: the directory walks are at
+`runtime/abstract.runtime.ts:173-183` and `:720-731`.
+
+Split out from this review:
+- `dynamic-param-name-mismatch-silent.issue.md`: `[id].page.ts` next to
+  `[uid]/` silently drops one param name.
+- The ADR-0004 rows that contradict this design, in
+  `stale-doc-statements.issue.md`.

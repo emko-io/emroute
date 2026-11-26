@@ -262,3 +262,154 @@ rather than relying on the loader.
 Worth fixing `ComponentElement` independently regardless: caching the resolved
 component class per tag name would collapse N loader calls to one even while
 the blob remains.
+
+---
+
+## Resolution (2026-11-17)
+
+- **Verdict:** Confirmed defect, narrower than filed.
+- **MoSCoW:** Should.
+
+The 2026-07-29 and 2026-08-01 sections stand; nothing in
+`runtime/fetch.runtime.ts:48-59` has changed. Two generic consequences, both
+independent of the app that first hit it:
+
+1. A module loaded through `FetchRuntime` cannot use a relative or
+   root-relative import. Nothing documents that constraint.
+2. Each `loadModule()` call mints a new module identity, so a widget module is
+   fetched and evaluated once per element and module-scope state is not
+   shared. `.claude/mode-matrix-and-cost.md` §5 measured this as most of the
+   remaining per-navigation request count.
+
+The "every route module fails" claim remains refuted; the consumer's outage
+was its own import shape, and no fix is owed for that.
+
+Scope when fixed: `FetchRuntime.loadModule()` becomes `import(url)`. Nothing
+else.
+
+- `IdbRuntime`, `CacheRuntime` and `BunSqliteRuntime` keep the blob. They have
+  no URL to import, and their modules are single merged files.
+- No per-tag cache in `ComponentElement`. With a real URL the browser's module
+  map already dedupes; adding our own cache would be a second source of truth
+  (ADR-0008).
+
+Should, not Must: the shape the emroute build emits loads correctly today.
+
+---
+
+## Browser verification (2026-11-18)
+
+Run against the working tree with Playwright Chromium through the real SPA,
+in `root` and `only`, served by `BunFsRuntime`. Results were identical in
+both modes.
+
+**Runtime.** Both modes boot on `FetchRuntime`
+(`__emroute_app.server.runtime.constructor.name`). In `only` there was no
+service worker, no IndexedDB database and no Cache storage, so every module
+load on the default boot path goes through the blob.
+
+**Module identity**, three `<widget-probe>` elements on one page:
+
+| Step | `loadModule` calls for the widget | Evaluations |
+| --- | --- | --- |
+| Fresh load of `/app/counter` | 4 | 4 |
+| Navigate away | +0 | +0 |
+| Navigate back | +4 | +4 |
+| `root`: `/html/counter`, then hydration | 3 | 3 |
+
+Each element hydrated in a private copy of the module; module-scope state was
+not shared. Route modules behave the same way and are re-evaluated on every
+navigation. `bun test test/isolation`: 16 pass, 1 fail, the test pinned red
+for this (`component-element.test.ts:119`).
+
+**Imports:**
+
+| Module | Under `/app/` | Direct `import(url)` of the same file |
+| --- | --- | --- |
+| page, `import "./helper.ts"` | error page: `Failed to resolve module specifier` | OK |
+| page, `import "/lib/helper.js"` | same error | OK |
+| page, bare specifier not in the import map | error | error, same text |
+| page, bare specifier in the import map | renders | OK |
+| widget, `import "./helper.ts"` | empty shadow root, `hydrate()` never runs | OK |
+
+**Corrections to the text above, including the 2026-11-17 resolution:**
+
+- **"The shape the emroute build emits loads correctly today" is wrong.**
+  There is no bundling step for route and widget modules: they are transpiled
+  per request and their specifiers are served verbatim. A page or widget with
+  a sibling helper import is ordinary authoring, renders under `/html/`, and
+  fails under `/app/`. The fixtures pass only because they import nothing but
+  `@emkodev/emroute`.
+- **The failures are silent.** Nothing reached the console in any failing
+  case. A page shows an in-slot error; a widget shows nothing at all, and on
+  an SSR page it stays visible but never hydrates. The original repro's "the
+  console carries the specifier error" does not hold today.
+- **An unmapped bare specifier is not a blob consequence.** It fails
+  identically on a direct import. It is a missing import-map entry and is out
+  of scope here.
+- **The four `fetch()` calls were one network request** in this setup; the
+  browser's heuristic cache served the rest, since `Last-Modified` is sent.
+  The evaluation count and the unshared state are real regardless.
+- **`import(url)` changes module lifetime.** A module then evaluates once per
+  page lifetime, so module-scope state in route and widget modules persists
+  across client-side navigations where today it is reset each time. That is
+  what authors expect, but it is a behaviour change and belongs in the
+  changelog.
+
+Fix scope is unchanged: `FetchRuntime.loadModule()` only. The rating stays
+Should, and it is the first of the Shoulds: a correct page fails in two of
+the four SPA modes with no diagnostic. It is not raised to Must only because
+the fix changes module lifetime, which deserves a deliberate decision rather
+than a patch release by default.
+
+Not run: the fix inside the framework, a consumer-written service-worker
+setup with the IDB or Cache runtimes, `UniversalFsRuntime` as the server, a
+cold HTTP cache.
+
+---
+
+## Verification (2026-11-24)
+
+Confirmed in Chromium 145 with the real `FetchRuntime` from `dist/emroute.js`:
+
+| Specifier in the loaded module | blob import (today) | `import(url)` |
+|---|---|---|
+| bare, import-mapped (`@emkodev/emroute`, `@app/x.js`) | OK | OK |
+| `./x.js`, `../x.js`, `/x.js` | **throws**: "Invalid relative url or base scheme isn't hierarchical" | OK |
+| dynamic `import("./x.js")` | rejects | OK |
+| `new URL("./x", import.meta.url)` | throws (`import.meta.url` is `blob:`) | OK |
+
+**End to end** (`root` mode, BunFsRuntime, shipped bundle):
+- A page importing `../lib/helper.ts` renders under `/html/` but shows a
+  module-resolution error in the slot under `/app/`, on both SPA navigation and
+  cold load. Nothing is written to the console.
+- A widget doing the same never hydrates: the error is swallowed at
+  `src/element/component.element.ts:226-233`.
+- With `loadModule` patched to `import(origin + path)`, every case passes.
+- Root-relative imports (`/lib/x.ts`) are not viable for modules rendered on
+  both sides anyway: the server resolves them against the filesystem root and
+  returns 500.
+
+**Who is unaffected:** apps whose modules import only `@emkodev/emroute` or
+import-map prefixes. That covers every test fixture and the guide; the guide's
+`"@guide/": "/util/"` mapping is effectively the workaround. The root browser
+suite passes 35/36, and its one failure is the unrelated traverse bug.
+
+Corrections:
+- "Rewritten to a real path like `/emroute.js`": wrong. It's an import map, and
+  the bare specifier stays as written.
+- "Every route module fails": wrong.
+- "The console carries the specifier error": wrong today. Nothing is logged.
+- The 2026-11-17 resolution's "IdbRuntime/CacheRuntime keep the blob" is moot
+  inside a service worker, where neither `createObjectURL` nor `import()` is
+  allowed. See `sw-runtime-module-import-unavailable.issue.md`.
+- A trade-off not mentioned so far: with `import(url)`, the browser caches
+  modules by URL. So code written through `command()` during a page's lifetime
+  is no longer picked up without a version query. Today the blob re-fetches on
+  every load.
+
+**Status: undecided.** The defect is real and narrow, and its fix changes
+module lifetime from "re-evaluated per load" to "evaluated once per page".
+That semantic change needs a deliberate decision before any fix. At minimum,
+document the constraint (only bare or import-mapped imports in route and
+widget modules) and log the swallowed hydration error.

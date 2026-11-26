@@ -91,3 +91,72 @@ the default configuration.
 
 Pass a real `logger` to `Emroute.create()` — this makes the existing warning
 observable, though it does not reduce the redundant work.
+
+---
+
+## Resolution (2026-11-17)
+
+- **Verdict:** Half by design, half real but minor.
+- **MoSCoW:** Could (fixed-point check only); Won't (logger default).
+
+Two separate requests; they get different answers.
+
+**Silent by default: by design, Won't.** The no-op default logger is the
+decision recorded in `issues/resolved/pluggable-logger.feature.md` and in
+`core/type/logger.type.ts`. The framework does not write to the console on a
+host's behalf; a host that wants the warning passes `logger`. Special-casing
+one message to `console.warn` would be an exception to a rule that has none.
+
+**Re-resolving a widget's own output: real, Could.** `resolveRecursively`
+(`core/util/widget-resolve.util.ts`) is unchanged, and a widget whose
+`renderMarkdown()` returns its own fence does run ten times. The work is
+bounded by `MAX_WIDGET_DEPTH`, the output is correct, and returning your own
+fence is unusual, so this is a cost, not a fault.
+
+If it is ever touched, the change is a fixed-point check: when `resolve()`
+returns the block it was given, stop. That is a string comparison at depth 1.
+Name-and-params cycle tracking along the chain is more machinery than the
+problem has earned; the depth guard already terminates real cycles.
+
+Whether "a widget renders as itself under `/md/`" is a supported pattern
+stays undecided. Nothing here needs the answer.
+
+---
+
+## Verification and fix (2026-11-24)
+
+**Re-verified, with a worse case than filed.**
+- In `/html/`, a widget whose `getData()` rejects, or an unknown widget, makes
+  `resolve()` return the original tag (`core/util/widget-resolve.util.ts`).
+  That tag has no `ssr` attribute, so every depth resolves it again.
+- A failing widget therefore ran `getData` **10 times per request**: 52 ms
+  became 512 ms with a 50 ms failing upstream. It logged the error 10 times and
+  ended with a false "possible circular dependency" warning.
+- The browser fixture's `/about` already contains a failing widget.
+
+Corrections:
+- **The Workaround above and the 2026-11-17 resolution are wrong:**
+  `Emroute.create()` has no `logger` option, so "pass a logger" does nothing
+  (measured: 0 calls). Filed separately as
+  `emroute-create-logger-option-missing.issue.md`.
+- The resolution's fixed-point check helps HTML only in the failing and
+  unknown cases. An HTML widget that renders its own tag still hits the depth
+  limit, because the injected host `<style>` makes its output differ from the
+  tag.
+
+**Fixed on branch `fix/widget-depth-fixed-point`, commit 9419bdf. Not merged;
+no version bump.**
+- `resolveRecursively` takes an optional `source` accessor and stops
+  descending when a widget resolves to exactly its source text.
+  `resolveWidgetTags` passes the matched tag; the markdown renderer passes
+  `block.fullMatch`.
+- 5 new unit tests. 4 fail without the fix; the fifth, a 3-level chain, guards
+  that output stays unchanged.
+- 222 responses (every guide sitemap page and every browser-fixture route,
+  `/html/` and `/md/`, 154 resolved widget hosts) are byte-identical before and
+  after, with the clock frozen.
+- Suites: unit 772/0, integration 34/0, isolation 16/1 (the deliberately red
+  test), browser none 75/0, leaf 15/0, root 30/1 (the traverse bug), only 52/0.
+  All identical to main except the new tests.
+
+**Fixed in 1.13.3** (2026-11-26), merged to `main` in 3556751.

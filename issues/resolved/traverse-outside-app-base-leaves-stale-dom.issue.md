@@ -120,3 +120,116 @@ four separate broken tests. The test has since been given its own 30s timeout, s
 the suite now reports 172 pass / 1 fail and the single failure points at this bug.
 
 Expect that one test to stay red until this is fixed.
+
+---
+
+## Resolution (2026-11-17)
+
+- **Verdict:** Confirmed defect.
+- **MoSCoW:** Should.
+
+Real. The guard at `src/renderer/spa/emroute.app.ts:75-76` is unchanged and
+never consults `event.navigationType`, and the test that covers it
+(`test/browser/root/hydration.test.ts:469`) is still red.
+
+It is a defect rather than documented behaviour: `root` mode's contract is
+that a session may start on an SSR `/html/` document and continue in `/app/`
+(`guide/routes/spa-mode.page.md`), and Back in exactly that session shows
+content that does not match the URL.
+
+Fix as proposed, and no wider: for a `traverse` whose destination is outside
+the app base, intercept and do a real document load. `push`/`replace` keep
+today's behaviour.
+
+Should, not Must: `root` mode only, sessions that start on `/html/` only, and
+a reload recovers. The weight comes from the permanently red test, which
+makes every other failure in that suite harder to see.
+
+---
+
+## Browser verification (2026-11-18)
+
+Run against the working tree with Playwright Chromium, `root` on the shared
+fixtures. A per-document id set by an init script confirmed whether a
+document load happened.
+
+| Journey (`root`) | After Back | OK |
+| --- | --- | --- |
+| `/html/` → `__emroute_app.navigate("/app/about")` | url `/html/`, h1 `About`, same document | no |
+| `/html/` → **click** `a[href="about"]` | url `/html/`, h1 `About`, same document | no |
+| `/html/about` → `/app/projects` → `/app/blog`, Back twice | first Back correct; second: url `/html/about`, h1 `All Projects` | no |
+| `/app/` → `/app/about` | url `/app/`, h1 `emroute` | yes |
+| `/html/` → full document load of `/app/about` | url `/html/`, h1 `emroute`, new document | yes |
+| `only`: `/app/` → `/app/about` | url `/app/`, h1 `emroute` | yes |
+
+The failing Back, as logged from the `navigate` event:
+
+```
+type=traverse dest=/html/ sameDocument=true canIntercept=true
+```
+
+followed by `navigatesuccess` with no document load. The working in-app Back
+has the identical event shape; the only difference is that its destination
+passes `isAppPath()`.
+
+**Additions to the text above:**
+
+- **An ordinary link click reaches it.** Relative links on an `/html/`
+  document resolve into `/app/` through `<base href="/app/">`, so no
+  programmatic navigation is needed. This is more reachable than the repro
+  suggests.
+- **Forward recovers as well as reload.**
+- **The stale state repeats.** Navigating on from the stale `/html/` URL and
+  pressing Back again shows the newer app page under `/html/`.
+- **`canIntercept` is true** on the failing traverse, so the proposed fix is
+  mechanically available.
+
+`bun test test/browser/root -t "browser back/forward works after hydration"`:
+0 pass, 1 fail, timeout at `hydration.test.ts:488`.
+
+Seen once and not investigated, not part of this issue: after an in-app Back
+from `/app/blog` to `/app/projects`, `document.title` stayed `Blog`.
+
+Not run: the fix itself, browsers other than Playwright's headless Chromium,
+custom `basePath`. Nothing contradicts the issue. The rating stays Should.
+
+---
+
+## Verification and fix (2026-11-24)
+
+**Re-verified in Chromium.** The `/app/about` entry is pushed inside the
+`/html/` document, so Back is a same-document traversal (`canIntercept=true`).
+The listener declines it, and the browser only restores the URL.
+
+- Reachable by one ordinary click: in `root` mode the shell sets
+  `<base href="/app/">`, so every relative link on an `/html/` page resolves
+  into `/app/`. That includes `href="#x"`, which resolves to `/app/#x`.
+- `only` mode can't hit it: `/html/` redirects there.
+- It is the one deterministic failure in the root browser suite
+  (`hydration.test.ts` "browser back/forward works after hydration").
+
+**Fixed on branch `fix/traverse-outside-app-base`, commit 5e70a5a. Not merged;
+no version bump.** In `src/renderer/spa/emroute.app.ts`, a traverse to a
+non-app entry is intercepted and finished with `location.reload()`, but only
+when **the entry being left is an app path**, meaning the SPA rendered what's
+on screen.
+
+The first version, 181ccb7 (amended away), checked only the destination.
+Chromium showed it reloaded on back and forward after a script
+`history.pushState` to another `/html/` URL, a regression for any `/html/`
+page script using `pushState`. The source-entry check removes that.
+
+Verified before and after:
+
+| Scenario | Result |
+|---|---|
+| html → app link → back; multi-entry; forward; second back | Fixed. History length and the forward entry are kept; forward is handled by the SPA in the same document. |
+| Hash-only entries on `/html/` (`location.hash`, absolute `#x` link, `navigation.navigate`) | Unchanged from main. They return early on `hashChange`. |
+| `pushState` within `/html/` | Unchanged from main (same document). |
+| app ↔ app traversals in root and only | Unchanged (same document, no reload). |
+
+Suites: unit 767/0; browser root **31/0** (was 30/1); only 52/0. One probe
+scenario (/app/ plus hash) hung at Playwright launch. It had passed on the
+earlier build, and the hash guard runs before the changed code.
+
+**Fixed in 1.13.3** (2026-11-26), merged to `main` in 3556751.

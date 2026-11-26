@@ -6,6 +6,7 @@
  * inlined) is handled by the runtime at request time.
  */
 
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -101,12 +102,7 @@ function resolvePrebuiltBundle(): string {
   const fromSource = resolve(thisDir, "..", "dist", "emroute.js");
   const fromDist = resolve(thisDir, "..", "emroute.js");
   // Prefer the compiled path (consumer installs dist/), fall back to source
-  try {
-    require("node:fs").accessSync(fromDist);
-    return fromDist;
-  } catch {
-    return fromSource;
-  }
+  return existsSync(fromDist) ? fromDist : fromSource;
 }
 
 // ── Import map ───────────────────────────────────────────────────────

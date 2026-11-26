@@ -9,7 +9,7 @@ import type { MatchedRoute, RouteConfig, RouteInfo } from "../type/route.type.ts
 import type { ComponentContext } from "../type/component.type.ts";
 import type { Logger } from "../type/logger.type.ts";
 import defaultPageComponent, { type PageComponent } from "../component/page.component.ts";
-import { DEFAULT_ROOT_ROUTE, type Pipeline } from "../pipeline/pipeline.ts";
+import { DEFAULT_ROOT_ROUTE, type ManifestReads, type Pipeline } from "../pipeline/pipeline.ts";
 import { assertSafeRedirect } from "../util/html.util.ts";
 /** Options for SSR renderers. */
 export interface SsrRendererOptions {
@@ -38,14 +38,15 @@ export abstract class SsrRenderer {
     url: URL,
     signal?: AbortSignal,
   ): Promise<{ content: string; status: number; title?: string; redirect?: string }> {
-    const matched = await this.pipeline.match(url);
+    const reads = this.pipeline.readManifestsOnce();
+    const matched = await this.pipeline.match(url, reads);
 
     if (!matched) {
-      const statusPage = await this.pipeline.getStatusPage(404);
+      const statusPage = await this.pipeline.getStatusPage(404, reads);
       if (statusPage) {
         try {
           const ri: RouteInfo = { url, params: {} };
-          const result = await this.renderRouteContent(ri, statusPage, undefined, signal);
+          const result = await this.renderRouteContent(ri, statusPage, undefined, signal, reads);
           return {
             content: this.stripSlots(result.content),
             status: 404,
@@ -78,15 +79,15 @@ export abstract class SsrRenderer {
     const routeInfo = this.pipeline.toRouteInfo(matched, url);
 
     try {
-      const { content, title } = await this.renderPage(routeInfo, matched, signal);
+      const { content, title } = await this.renderPage(routeInfo, matched, signal, reads);
       return { content, status: 200, ...(title !== undefined ? { title } : {}) };
     } catch (error) {
       if (error instanceof Response) {
-        const statusPage = await this.pipeline.getStatusPage(error.status);
+        const statusPage = await this.pipeline.getStatusPage(error.status, reads);
         if (statusPage) {
           try {
             const ri: RouteInfo = { url, params: {} };
-            const result = await this.renderRouteContent(ri, statusPage, undefined, signal);
+            const result = await this.renderRouteContent(ri, statusPage, undefined, signal, reads);
             return {
               content: this.stripSlots(result.content),
               status: error.status,
@@ -106,13 +107,13 @@ export abstract class SsrRenderer {
         error instanceof Error ? error : undefined,
       );
 
-      const boundary = await this.pipeline.findErrorBoundary(url.pathname);
+      const boundary = await this.pipeline.findErrorBoundary(url.pathname, reads);
       if (boundary) {
         const result = await this.tryRenderErrorModule(boundary.modulePath, url, "boundary");
         if (result) return result;
       }
 
-      const errorHandler = await this.pipeline.getErrorHandler();
+      const errorHandler = await this.pipeline.getErrorHandler(reads);
       if (errorHandler) {
         const result = await this.tryRenderErrorModule(errorHandler.modulePath, url, "handler");
         if (result) return result;
@@ -129,13 +130,14 @@ export abstract class SsrRenderer {
     routeInfo: RouteInfo,
     matched: MatchedRoute,
     signal?: AbortSignal,
+    reads?: ManifestReads,
   ): Promise<{ content: string; title?: string }> {
     const hierarchy = this.pipeline.buildRouteHierarchy(matched.route.pattern);
 
     const segments: { route: RouteConfig; isLeaf: boolean }[] = [];
     for (let i = 0; i < hierarchy.length; i++) {
       const routePattern = hierarchy[i]!;
-      let route = await this.pipeline.findRoute(routePattern);
+      let route = await this.pipeline.findRoute(routePattern, reads);
 
       if (!route && routePattern === "/") {
         route = DEFAULT_ROOT_ROUTE;
@@ -149,7 +151,7 @@ export abstract class SsrRenderer {
 
     const results = await Promise.all(
       segments.map(({ route, isLeaf }) =>
-        this.renderRouteContent(routeInfo, route, isLeaf, signal),
+        this.renderRouteContent(routeInfo, route, isLeaf, signal, reads),
       ),
     );
 
@@ -191,6 +193,7 @@ export abstract class SsrRenderer {
     route: RouteConfig,
     isLeaf?: boolean,
     signal?: AbortSignal,
+    reads?: ManifestReads,
   ): Promise<{ content: string; title?: string }>;
 
   /** Load component, build context, get data, render content, get title. */

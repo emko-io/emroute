@@ -8,7 +8,7 @@
 import type { RouteConfig, RouteInfo } from "../type/route.type.ts";
 import type { ComponentContext } from "../type/component.type.ts";
 import type { PageComponent } from "../component/page.component.ts";
-import type { Pipeline } from "../pipeline/pipeline.ts";
+import type { ManifestReads, Pipeline } from "../pipeline/pipeline.ts";
 import { DEFAULT_ROOT_ROUTE } from "../pipeline/pipeline.ts";
 import { STATUS_MESSAGES } from "../util/html.util.ts";
 import { resolveRecursively } from "../util/widget-resolve.util.ts";
@@ -43,6 +43,7 @@ export class SsrMdRenderer extends SsrRenderer {
     route: RouteConfig,
     isLeaf?: boolean,
     signal?: AbortSignal,
+    reads?: ManifestReads,
   ): Promise<{ content: string; title?: string }> {
     if (route.modulePath === DEFAULT_ROOT_ROUTE.modulePath) {
       return { content: routerSlotBlock(route.pattern) };
@@ -60,7 +61,7 @@ export class SsrMdRenderer extends SsrRenderer {
     content = content.replaceAll(BARE_SLOT_BLOCK, () => routerSlotBlock(route.pattern));
 
     // Resolve fenced widget blocks
-    content = await this.resolveWidgets(content, routeInfo);
+    content = await this.resolveWidgets(content, routeInfo, reads);
 
     return { content, ...(title !== undefined ? { title } : {}) };
   }
@@ -84,13 +85,17 @@ export class SsrMdRenderer extends SsrRenderer {
     return `# Internal Server Error\n\nPath: \`${url.pathname}\``;
   }
 
-  private resolveWidgets(content: string, routeInfo: RouteInfo): Promise<string> {
+  private resolveWidgets(
+    content: string,
+    routeInfo: RouteInfo,
+    reads?: ManifestReads,
+  ): Promise<string> {
     const widgetCache = new Map<string, ReturnType<typeof this.pipeline.loadWidgetModule>>();
     const loadWidget = (name: string) => {
       if (!widgetCache.has(name)) {
         widgetCache.set(
           name,
-          this.pipeline.loadWidgetModule(name).catch((e) => {
+          this.pipeline.loadWidgetModule(name, reads).catch((e) => {
             this.logger.error(
               `[${this.label}] Failed to load widget "${name}"`,
               e instanceof Error ? e : undefined,

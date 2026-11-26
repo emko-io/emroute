@@ -686,6 +686,44 @@ test("SsrMdRenderer - nested self-referencing widget loads module once", async (
   expect(callCount).toEqual(3);
 });
 
+test("SsrMdRenderer - widget rendering its own fence verbatim resolves once", async () => {
+  let calls = 0;
+  const fence = "```widget:echo-self\n{}\n```";
+  const selfWidget = new (class extends WidgetComponent {
+    override readonly name = "echo-self";
+    override getData() {
+      return Promise.resolve(null);
+    }
+    override renderHTML() {
+      return "";
+    }
+    override renderMarkdown() {
+      calls++;
+      return fence;
+    }
+  })();
+
+  const routes = [
+    createTestRoute({ pattern: "/page", modulePath: "/page.page.ts", files: { md: "/page.md" } }),
+  ];
+  const runtime = new MockRuntime();
+  runtime.set("/page.md", `Before\n\n${fence}\n\nAfter`);
+
+  const renderer = createRenderer(
+    createTestManifest({
+      routes,
+      widgetEntries: [{ name: "echo-self", modulePath: "/widgets/echo-self.js" }],
+      moduleLoaders: { "/widgets/echo-self.js": () => Promise.resolve({ default: selfWidget }) },
+    }),
+    runtime,
+  );
+  const result = await renderer.render(url("/page"));
+
+  expect(result.status).toEqual(200);
+  expect(result.content).toEqual(`Before\n\n${fence}\n\nAfter`);
+  expect(calls).toEqual(1);
+});
+
 test("SsrMdRenderer - different widgets each load once in nested scenario", async () => {
   const loads = new Map<string, number>();
 

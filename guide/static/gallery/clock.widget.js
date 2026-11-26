@@ -55,8 +55,14 @@ time {
   font-size: 2rem;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: var(--brand-light, #6b88ff);
+  color: var(--brand, #4a6cf7);
   text-shadow: 0 0 18px rgba(74, 108, 247, 0.35);
+}
+
+@media (prefers-color-scheme: dark) {
+  time {
+    color: var(--brand-light, #6b88ff);
+  }
 }
 `
 };

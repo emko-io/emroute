@@ -5,6 +5,91 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.13.3] - 2026-11-26
+
+### Fixed
+
+- **`$` sequences in rendered content were read as replacement patterns**:
+  rendered output was spliced into layouts, `.page.html` companions and the
+  HTML shell with `String.prototype.replace` and a string replacement, so
+  `$&`, `` $` ``, `$'` and `$$` inside the content were expanded instead of
+  copied. A child page under a layout, a `.md` companion dropped into
+  `<mark-down></mark-down>`, the `<title>` and the shell's `<router-slot>` were
+  all affected, in all three renderings — `/html/`, `/md/` and the SPA, which
+  runs the same HTML renderer in the browser. It was reachable from the URL
+  alone: the request path is written into the shell's `data-ssr-route`
+  attribute, so `/html/x$'y` pasted the rest of the shell into the attribute
+  and `/html/x$&y` duplicated the `<router-slot>`. Under `/md/`, where content
+  is never escaped, each `$'` in a query parameter echoed by a nested page
+  expanded to the layout tail — about 2 MB of response from one request against
+  a 2 KB layout. Ordinary documentation hit it too: the guide's shadow-DOM page
+  shows `` `$${data.price}` ``, which was served as `` `${data.price}` ``.
+  Every insertion now uses a function replacer, as `useTemplate` already did,
+  and `data-ssr-route` is HTML-escaped. Output for content without `$` is
+  byte-identical, except that a path containing `&` or `'` now appears
+  entity-encoded in `data-ssr-route`; the value the browser reads back is
+  unchanged. No API change.
+
+- **A widget that failed in SSR was resolved ten times per request**:
+  `resolveRecursively` re-parsed every widget's output for nested widgets.
+  When `resolveWidgetTags` could not render a widget — `getData()` or
+  `renderHTML()` threw, or the name was not in the manifest — it returned the
+  original tag unchanged, so the next level found the same tag and tried again,
+  all the way down to the nesting limit. In `/html/` a widget backed by a
+  failing upstream ran `getData()` ten times on every request (52 ms became
+  512 ms against a 50 ms upstream), logged the error ten times, and ended with
+  a false "possible circular dependency" warning; an unknown widget produced
+  the same warning. The same happened in `/md/` for a widget whose
+  `renderMarkdown()` returns its own fence. Resolution now stops descending
+  when a widget's output is identical to its source text, so each such widget
+  is attempted once. Rendered output is unchanged — byte-identical across the
+  guide and the browser fixtures in both `/html/` and `/md/` — and genuinely
+  nested widgets still resolve to the same depth. No API change.
+
+- **Back/forward to a page outside the app base left the previous page on
+  screen**: in `root` mode a page served from `/html/` boots the SPA, and the
+  first in-app link (resolved against `<base href="/app/">`) pushes `/app/…` in
+  the same document. Pressing back then targets the `/html/` entry — a
+  same-document traversal that the `navigate` listener declined because the
+  destination is outside the app base. An unintercepted same-document
+  traversal only restores the URL and state, so the address bar showed
+  `/html/` while the DOM stayed on the page navigated away from; forward and
+  any later back repeated the mismatch. A traversal from an app entry to a
+  non-app entry is now intercepted and finished with a reload, so the browser
+  loads the server page for that URL. History length and the forward entry
+  are preserved, and forward is handled by the SPA as before. Traversals that
+  never left SSR-rendered content — fragment entries, or `history.pushState`
+  entries a page script adds under `/html/` — stay native same-document
+  traversals, as do push and replace navigations outside the base and
+  traversals between app entries. No API change.
+
+- **`Emroute.create()` accepted no `logger`, though `setLogger()` points to
+  it**: since 1.8.0-beta.1 the deprecated `setLogger()` has said "Pass `logger`
+  in Emroute.create() config instead", but the option was only ever added to
+  `PipelineOptions`. `Emroute.create()` built its `Pipeline` without one, so
+  every `logger.error` and `logger.warn` in the SSR renderers — a page whose
+  `getData()` throws, a widget that fails to render, a parent route with no
+  `<router-slot>` for its child — went to the no-op default and was never seen.
+  `Emroute.create()` and `bootEmrouteApp()` now take `logger?: Logger` and pass
+  it to the `Pipeline`. The default stays a no-op, and output without a logger
+  is byte-identical across the guide and the browser fixtures in both `/html/`
+  and `/md/`. Additive; no other API change.
+
+- **SSR Markdown did not log a widget whose `getData()` throws**: the
+  `/md/` renderer showed the widget's `renderMarkdownError()` text but never
+  called `logger.error`, while `/html/` logged the same failure. It now logs
+  `[SSR MD] Widget "<name>" render failed` with the error. Output is unchanged.
+
+- **A widget's `<mark-down>` output was never expanded in SSR HTML**: a widget
+  whose `renderHTML()` returns `<mark-down>` — the pattern the
+  `experimentalUseTemplate` docs give for markdown-only template companions —
+  was inserted after the page's markdown had already been expanded, so its
+  `<mark-down>` reached the browser untouched. In `none` mode the raw source
+  showed on the page (`**bold**` instead of **bold**); in `leaf` mode the
+  client element rendered `Markdown Error: No markdown renderer configured`.
+  `<mark-down>` is now expanded once more after widget resolution. `root` and
+  `only` render widgets in the browser and are unaffected. No API change.
+
 ## [1.13.2] - 2026-08-10
 
 ### Fixed

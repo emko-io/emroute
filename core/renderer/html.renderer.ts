@@ -38,7 +38,7 @@ export class SsrHtmlRenderer extends SsrRenderer {
     const escaped = parentPattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     return parent.replace(
       new RegExp(`<router-slot\\b[^>]*\\bpattern="${escaped}"[^>]*></router-slot>`),
-      child,
+      () => child,
     );
   }
 
@@ -93,6 +93,8 @@ export class SsrHtmlRenderer extends SsrRenderer {
       this.logger,
     );
 
+    content = await this.expandMarkdown(content);
+
     return { content, ...(title !== undefined ? { title } : {}) };
   }
 
@@ -126,7 +128,7 @@ export class SsrHtmlRenderer extends SsrRenderer {
   private attributeSlots(content: string, routePattern: string): string {
     return content.replace(
       /<router-slot(?![^>]*\bpattern=)([^>]*)><\/router-slot>/g,
-      `<router-slot pattern="${routePattern}"$1></router-slot>`,
+      (_match, attrs: string) => `<router-slot pattern="${routePattern}"${attrs}></router-slot>`,
     );
   }
 

@@ -31,7 +31,7 @@ export class SsrMdRenderer extends SsrRenderer {
   }
 
   protected override injectSlot(parent: string, child: string, parentPattern: string): string {
-    return parent.replace(routerSlotBlock(parentPattern), child);
+    return parent.replace(routerSlotBlock(parentPattern), () => child);
   }
 
   protected override stripSlots(result: string): string {
@@ -57,7 +57,7 @@ export class SsrMdRenderer extends SsrRenderer {
     let content = rawContent;
 
     // Attribute bare router-slot blocks with this route's pattern
-    content = content.replaceAll(BARE_SLOT_BLOCK, routerSlotBlock(route.pattern));
+    content = content.replaceAll(BARE_SLOT_BLOCK, () => routerSlotBlock(route.pattern));
 
     // Resolve fenced widget blocks
     content = await this.resolveWidgets(content, routeInfo);
@@ -130,12 +130,17 @@ export class SsrMdRenderer extends SsrRenderer {
           const data = await widget.getData({ params: block.params, context });
           return widget.renderMarkdown({ data, params: block.params, context });
         } catch (e) {
+          this.logger.error(
+            `[${this.label}] Widget "${block.widgetName}" render failed`,
+            e instanceof Error ? e : undefined,
+          );
           return widget.renderMarkdownError(e);
         }
       },
       replaceWidgetBlocks,
       0,
       this.logger,
+      (block) => block.fullMatch,
     );
   }
 }

@@ -9,8 +9,8 @@
 }
 
 .markdown-layout-card {
-  background: #f6f6f8;
-  border: 1px solid #e5e7eb;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
   border-radius: 10px;
   padding: 1rem 1.25rem;
   min-width: 0;
@@ -27,8 +27,8 @@
 }
 
 .markdown-layout-card pre {
-  background: #1f2937;
-  color: #e5e7eb;
+  background: var(--code-bg);
+  color: var(--code-fg);
   padding: 0.75rem 0.9rem;
   border-radius: 6px;
   overflow-x: auto;
@@ -37,13 +37,12 @@
 }
 
 .markdown-layout-card code {
-  background: #e5e7eb;
+  background: var(--surface);
   padding: 0.05rem 0.3rem;
   border-radius: 4px;
   font-size: 0.85em;
 }
 
-/* Must follow the bare `code` rule above — same cascade, higher specificity. */
 .markdown-layout-card pre code {
   background: transparent;
   padding: 0;
@@ -54,7 +53,7 @@
 .markdown-layout-note {
   margin: 2rem 0;
   padding: 1rem 1.25rem;
-  background: #fff7ed;
+  background: color-mix(in srgb, #f59e0b 10%, var(--surface));
   border-left: 4px solid #f59e0b;
   border-radius: 0 8px 8px 0;
 }

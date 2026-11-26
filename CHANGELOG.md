@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.13.3] - 2026-11-25
+## [1.13.3] - 2026-11-26
 
 ### Fixed
 
@@ -79,6 +79,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `/md/` renderer showed the widget's `renderMarkdownError()` text but never
   called `logger.error`, while `/html/` logged the same failure. It now logs
   `[SSR MD] Widget "<name>" render failed` with the error. Output is unchanged.
+
+- **A widget's `<mark-down>` output was never expanded in SSR HTML**: a widget
+  whose `renderHTML()` returns `<mark-down>` — the pattern the
+  `experimentalUseTemplate` docs give for markdown-only template companions —
+  was inserted after the page's markdown had already been expanded, so its
+  `<mark-down>` reached the browser untouched. In `none` mode the raw source
+  showed on the page (`**bold**` instead of **bold**); in `leaf` mode the
+  client element rendered `Markdown Error: No markdown renderer configured`.
+  `<mark-down>` is now expanded once more after widget resolution. `root` and
+  `only` render widgets in the browser and are unaffected. No API change.
 
 ## [1.13.2] - 2026-08-10
 

@@ -41,14 +41,17 @@ for (let round = 0; round < rounds; round++) {
         ops: { query?: number };
       }[];
       const sum = cases.reduce((n, c) => n + c.timeMs.median, 0);
-      (totals[side.label]![mode] ??= []).push(sum);
+      const series = totals[side.label]![mode] ?? [];
+      series.push(sum);
+      totals[side.label]![mode] = series;
       queries[side.label]![mode] = cases.reduce((n, c) => n + (c.ops.query ?? 0), 0);
     }
     console.error(`  round ${round + 1}/${rounds} ${side.label} done`);
   }
 }
 
-const [a, b] = sides as [{ label: string }, { label: string }];
+const a = sides[0]!;
+const b = sides[1]!;
 console.log(
   `| mode | ${a.label} ms | ${b.label} ms | change | ${a.label} queries | ${b.label} queries |`,
 );

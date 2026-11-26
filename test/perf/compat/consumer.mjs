@@ -47,6 +47,24 @@ async function sha(bytes) {
     .slice(0, 16);
 }
 
+function canonicalJson(text) {
+  const sort = (value) =>
+    Array.isArray(value)
+      ? value.map(sort)
+      : value && typeof value === "object"
+        ? Object.fromEntries(
+            Object.keys(value)
+              .sort()
+              .map((k) => [k, sort(value[k])]),
+          )
+        : value;
+  try {
+    return JSON.stringify(sort(JSON.parse(text)));
+  } catch {
+    return text;
+  }
+}
+
 function firstLine(error) {
   return String(error?.message ?? error)
     .split("\n")[0]
@@ -119,7 +137,10 @@ async function renderMode(mode) {
         result.responses[url] = { status: null };
         continue;
       }
-      const body = new Uint8Array(await response.arrayBuffer());
+      let body = new Uint8Array(await response.arrayBuffer());
+      if ((response.headers.get("content-type") ?? "").includes("json")) {
+        body = new TextEncoder().encode(canonicalJson(new TextDecoder().decode(body)));
+      }
       result.responses[url] = {
         status: response.status,
         type: response.headers.get("content-type"),

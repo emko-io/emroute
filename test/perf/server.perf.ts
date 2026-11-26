@@ -73,6 +73,14 @@ export async function prepareFixtures(): Promise<void> {
   }
 }
 
+async function settleRuntime(counter: { count(): number }): Promise<void> {
+  let last = -1;
+  while (counter.count() !== last) {
+    last = counter.count();
+    await Bun.sleep(30);
+  }
+}
+
 async function measureMode(mode: Mode): Promise<ServerModeResult> {
   const inner = new BunFsRuntime(FIXTURES_DIR, CONFIG);
   await buildClientBundles({ runtime: inner, root: FIXTURES_DIR, spa: mode });
@@ -98,6 +106,7 @@ async function measureMode(mode: Mode): Promise<ServerModeResult> {
         return { response, body };
       };
 
+      await settleRuntime(counter);
       counter.reset();
       const first = await fetchOnce();
       const ops = counter.summary();

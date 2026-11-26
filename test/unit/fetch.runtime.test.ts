@@ -1,4 +1,8 @@
 import { test, expect, describe } from "bun:test";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { FetchRuntime } from "../../runtime/fetch.runtime.ts";
 
 /**
@@ -333,22 +337,23 @@ describe("FetchRuntime", () => {
   });
 
   describe("loadModule()", () => {
-    test("fetches JS from origin and creates blob URL import", async () => {
+    test("imports the module at origin + path, so the module map dedupes by URL", async () => {
+      const dir = await mkdtemp(join(tmpdir(), "fetch-runtime-"));
+      await mkdir(join(dir, "routes"));
+      await writeFile(join(dir, "routes/index.page.js"), 'export const name = "test";');
       const original = globalThis.fetch;
-      const mock = mockFetch({
-        [`${ORIGIN}/routes/index.page.js`]: {
-          body: 'export const name = "test";',
-        },
-      });
+      const mock = mockFetch({});
       globalThis.fetch = mock.fn;
       try {
-        const runtime = new FetchRuntime(ORIGIN);
-        // loadModule fetches, creates a blob URL, and dynamic-imports it
-        const mod = (await runtime.loadModule("/routes/index.page.js")) as { name: string };
-        expect(mod.name).toBe("test");
-        expect(mock.calls[0]!.url).toBe(`${ORIGIN}/routes/index.page.js`);
+        const runtime = new FetchRuntime(pathToFileURL(dir).href);
+        const first = (await runtime.loadModule("/routes/index.page.js")) as { name: string };
+        const second = await runtime.loadModule("/routes/index.page.js");
+        expect(first.name).toBe("test");
+        expect(second).toBe(first);
+        expect(mock.calls.length).toBe(0);
       } finally {
         globalThis.fetch = original;
+        await rm(dir, { recursive: true, force: true });
       }
     });
   });

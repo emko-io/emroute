@@ -45,17 +45,8 @@ export class FetchRuntime extends Runtime {
     return this.handle(resource, options);
   }
 
-  override async loadModule(path: string): Promise<unknown> {
-    const url = `${this.origin}${path}`;
-    const response = await fetch(url);
-    const js = await response.text();
-    const blob = new Blob([js], { type: "application/javascript" });
-    const objectUrl = URL.createObjectURL(blob);
-    try {
-      return await import(objectUrl);
-    } finally {
-      URL.revokeObjectURL(objectUrl);
-    }
+  override loadModule(path: string): Promise<unknown> {
+    return import(`${this.origin}${path}`);
   }
 
   private toUrl(resource: FetchParams[0]): string {

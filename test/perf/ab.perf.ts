@@ -7,7 +7,7 @@ import { MODES, run, stats } from "./perf.util.ts";
  * equally. Usage: bun test/perf/ab.perf.ts <labelA>=<repoDirA> <labelB>=<repoDirB> [--rounds=3]
  */
 
-const pairs = process.argv.slice(2).filter((a) => a.includes("="));
+const pairs = process.argv.slice(2).filter((a) => !a.startsWith("--") && a.includes("="));
 const rounds = Number(process.argv.find((a) => a.startsWith("--rounds="))?.slice(9) ?? 3);
 if (pairs.length !== 2) {
   console.error("usage: bun test/perf/ab.perf.ts <labelA>=<dirA> <labelB>=<dirB> [--rounds=3]");

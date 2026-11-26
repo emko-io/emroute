@@ -5,6 +5,53 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.14.0-beta.0] - 2026-11-26
+
+Performance release. 1.13.3 was never published; its fixes, listed under
+[1.13.3] below, ship for the first time in this beta.
+
+Measured against 1.13.3 with the perf harness (`test/perf/`): a client-side
+navigation in `root`/`only` across the fixture routes went from 156 requests to
+47 and from 3.3 s to 1.6 s with 50 ms per request; server-side rendering is
+21–25% faster; the browser bundle is 13% smaller gzipped. Rendered output in all
+three renderings and all four SPA modes is unchanged.
+
+### Changed
+
+- **`FetchRuntime.loadModule()` imports the module by URL**, instead of
+  fetching it and importing a `blob:` copy. Each call used to mint a fresh
+  module identity, so the browser's module map never hit: a widget module was
+  fetched and evaluated once per element, and route modules again on every
+  navigation. Now the browser dedupes by URL. **Behaviour change:** a route or
+  widget module evaluates once per page lifetime, so module-scope state is
+  shared between elements and persists across client-side navigations, as it
+  does for any ES module. Code written through `runtime.command()` during a
+  page's lifetime is no longer picked up without a reload. Relative imports
+  (`./helper.ts`) in route and widget modules now resolve under `/app/`; they
+  previously failed silently there while working under `/html/`. `IdbRuntime`,
+  `CacheRuntime` and the SQLite runtime keep the blob, since they have no URL to
+  import.
+- **Each manifest is read at most once per render.** A render used to re-read
+  the routes manifest for the match and again for every ancestor segment, plus
+  the widgets manifest once per distinct widget per segment — each a network
+  round trip under `FetchRuntime`. `SsrRenderer.render()` now reads each
+  manifest on first use and passes the value down for the rest of that call.
+  Nothing is stored on the `Pipeline`: the next render reads the manifests
+  again, so there is no cache and nothing to invalidate. `Pipeline` lookup
+  methods and `renderRouteContent()` take an optional trailing `reads`
+  argument; existing callers and subclasses are unaffected.
+- **The browser bundle is minified for whitespace and syntax.** Identifiers
+  and class names are kept, so errors and DevTools stay readable.
+  `dist/emroute.js`: 25.5 → 22.3 kB gzip.
+
+### Fixed
+
+- **SPA builds failed under Node and Deno**: `buildClientBundles()` called
+  `require()`, which ES modules in Node and Deno do not have, so it fell back to
+  a path that does not exist (`dist/dist/emroute.js`) and `leaf`, `root` and
+  `only` could not be built from the npm package outside Bun. It now checks the
+  path with `existsSync`.
+
 ## [1.13.3] - 2026-11-26
 
 ### Fixed

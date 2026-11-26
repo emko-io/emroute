@@ -30,6 +30,7 @@ const result = await Bun.build({
   naming: "emroute.[ext]",
   format: "esm",
   sourcemap: "linked",
+  minify: { whitespace: true, syntax: true },
 });
 
 // Clean up temp entry

@@ -58,6 +58,16 @@ describe("SPA mode 'leaf'", () => {
     expect(html).toContain("<script");
   });
 
+  test("widget <mark-down> is expanded server-side, with a fenced widget inside resolved", async () => {
+    const res = await fetch(baseUrl("/html/widget-markdown"));
+    expect(res.status).toEqual(200);
+    const html = await res.text();
+    expect(html).toContain("Card <strong>bold</strong>");
+    expect(html).not.toContain("<mark-down>");
+    expect(html).toMatch(/<widget-greeting[^>]* ssr>/);
+    expect(html).toContain("Hello, Fenced!");
+  });
+
   test("<base> tag points to /html/ (not /app/)", async () => {
     const res = await fetch(baseUrl("/html/"));
     const html = await res.text();

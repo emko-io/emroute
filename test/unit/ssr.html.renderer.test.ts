@@ -1067,6 +1067,82 @@ test("SsrHtmlRenderer - <mark-down> emitted by a widget is expanded", async () =
   expect(result.content).not.toContain("<mark-down>");
 });
 
+test("SsrHtmlRenderer - a widget fenced inside a widget's <mark-down> is resolved", async () => {
+  const markdownRenderer: MarkdownRenderer = {
+    render: (md) => md.replace(/```widget:([a-z-]+)\n```/g, "<widget-$1></widget-$1>"),
+  };
+  const routes: RouteConfig[] = [
+    createTestRoute({
+      pattern: "/nested-md",
+      modulePath: "/nested-md.page.html",
+      files: { html: "/nested-md.page.html" },
+    }),
+  ];
+  const runtime = new MockRuntime();
+  runtime.set("/nested-md.page.html", "<widget-outer-md></widget-outer-md>");
+
+  const renderer = createRenderer(
+    createTestManifest({
+      routes,
+      widgetEntries: [
+        { name: "outer-md", modulePath: "/widgets/outer-md.js" },
+        { name: "inner-md", modulePath: "/widgets/inner-md.js" },
+      ],
+      moduleLoaders: {
+        "/widgets/outer-md.js": () =>
+          Promise.resolve({
+            default: stubComponent({
+              name: "outer-md",
+              renderHTML: () => "<mark-down>Outer\n```widget:inner-md\n```</mark-down>",
+            }),
+          }),
+        "/widgets/inner-md.js": () =>
+          Promise.resolve({
+            default: stubComponent({ name: "inner-md", renderHTML: () => "<b>inner</b>" }),
+          }),
+      },
+    }),
+    runtime,
+    { markdownRenderer },
+  );
+  const result = await renderer.render(url("http://localhost/nested-md"));
+
+  expect(result.status).toEqual(200);
+  expect(result.content).toContain(
+    '<widget-inner-md ssr><template shadowrootmode="open">',
+  );
+  expect(result.content).toContain("<b>inner</b>");
+});
+
+test("SsrHtmlRenderer - page markdown is rendered once, even when its output holds <mark-down>", async () => {
+  let calls = 0;
+  const markdownRenderer: MarkdownRenderer = {
+    render: (md) => {
+      calls++;
+      return md;
+    },
+  };
+  const routes: RouteConfig[] = [
+    createTestRoute({
+      pattern: "/raw-md",
+      modulePath: "/raw-md.page.html",
+      files: { html: "/raw-md.page.html" },
+    }),
+  ];
+  const runtime = new MockRuntime();
+  runtime.set(
+    "/raw-md.page.html",
+    "<mark-down>&lt;mark-down&gt;&amp;lt;i&amp;gt;&lt;/mark-down&gt;</mark-down>",
+  );
+
+  const renderer = createRenderer(createTestManifest({ routes }), runtime, { markdownRenderer });
+  const result = await renderer.render(url("http://localhost/raw-md"));
+
+  expect(result.status).toEqual(200);
+  expect(calls).toEqual(1);
+  expect(result.content).toContain("<mark-down>&lt;i&gt;</mark-down>");
+});
+
 test("SsrHtmlRenderer - HTML entities in markdown are unescaped before rendering", async () => {
   const markdownRenderer: MarkdownRenderer = { render: (md) => `[rendered]${md}[/rendered]` };
   const routes: RouteConfig[] = [

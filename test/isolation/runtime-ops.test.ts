@@ -113,3 +113,26 @@ describe("op budget: module loads", () => {
     expect(counter.repeats("loadModule")).toEqual({});
   });
 });
+
+// ── Manifest reads ──────────────────────────────────────────────────────
+
+describe("op budget: manifest reads", () => {
+  test("BUDGET: one render reads each manifest at most once", async () => {
+    // A render matches the URL, finds every ancestor segment, and resolves
+    // widgets in each segment. Against FetchRuntime every manifest read is a
+    // round trip, so a deep page with widgets must still read each manifest
+    // once. Nothing outlives the call: the next render reads them again.
+    const counter = countRuntime(new BunFsRuntime(FIXTURES, CONFIG));
+    const request = await serve(counter.runtime as BunFsRuntime);
+
+    for (const path of [`/html${DEEP}`, `/md${DEEP}`, `/html${WIDGETS}`, "/html/no-such-page"]) {
+      for (let render = 0; render < 2; render++) {
+        counter.reset();
+        await request(path);
+        const reads = counter.byPath("query");
+        expect({ path, routes: reads["/routes.manifest.json"] ?? 0 }).toEqual({ path, routes: 1 });
+        expect((reads["/widgets.manifest.json"] ?? 0) <= 1).toBe(true);
+      }
+    }
+  });
+});

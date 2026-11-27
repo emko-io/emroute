@@ -22,3 +22,22 @@ wanted. Either is better than a dangling reference.
 
 Could today. It becomes Should if `bundle-minify.feature.md` is adopted,
 because the map is then the only way to read framework frames.
+
+---
+
+## Update (2026-11-27)
+
+Still present in 1.14.0-beta.1. Seen in real Safari's console while testing
+the guide: `Failed to load resource: 404 /static/emroute.js.map`. It appears
+only with DevTools open; visitors never request the map. Every published
+version since at least 1.12.0 ends `dist/emroute.js` with the comment and ships
+the map in the package; neither copy step forwards it.
+
+1.14 adopted the *light* minify (`whitespace` + `syntax`, see
+`resolved/bundle-minify.feature.md`), which keeps names. So the severity
+escalation above ("Should if minify is adopted") does not apply: framework
+frames stay readable without the map.
+
+Recommendation: drop the reference (`sourcemap: "none"` in
+`scripts/bundle-browser.ts`, or an unlinked external map) rather than ship
+250 kB of map plus framework source to every consumer. Severity stays Could.

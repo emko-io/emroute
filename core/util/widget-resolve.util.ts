@@ -76,6 +76,7 @@ export function resolveWidgetTags(
   routeInfo: RouteInfo,
   contextProvider?: ContextProvider,
   logger: Logger = defaultLogger,
+  expand?: (html: string) => Promise<string>,
 ): Promise<string> {
   const tagPattern =
     /<widget-(?<name>[a-z][a-z0-9-]*)(?<attrs>\s[^>]*)?>(?<content>.*?)<\/widget-\k<name>>/gis;
@@ -116,7 +117,8 @@ export function resolveWidgetTags(
       const hostStyle =
         "<style>@layer emroute-base { :host { display: block; } :host([hidden]) { display: none; } }</style>";
       const cssStyle = files?.css ? `<style>${scopeWidgetCss(files.css, widgetName)}</style>` : "";
-      const rendered = hostStyle + cssStyle + widget.renderHTML({ data, params, context });
+      const html = widget.renderHTML({ data, params, context });
+      const rendered = hostStyle + cssStyle + (expand ? await expand(html) : html);
 
       const { attrs: hostAttrs, id: anchor } = extractAnchorId(attrsString);
       const idAttr = anchor ? ` id="${escapeAttr(anchor).replaceAll('"', "&quot;")}"` : "";

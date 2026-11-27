@@ -274,3 +274,21 @@ Corrections to the 2026-11-17 resolution:
   traded for staleness.
 - The framework-generated manifest responses carry no headers at all
   (`runtime/abstract.runtime.ts:637`, `:655`).
+
+---
+
+## Partly fixed in 1.14.0 (2026-11-27)
+
+The maintainer adopted the per-render option from the 2026-11-24 section.
+`Pipeline.readManifestsOnce()` returns lazy reads scoped to one `render()` call.
+They are passed down as an argument, nothing outlives the call, and `Pipeline`
+holds no state.
+- `test/isolation/runtime-ops.test.ts` has a new budget: one render reads each
+  manifest at most once.
+- Server rendering is 21–25% faster (interleaved A/B).
+- Together with the `FetchRuntime` fix, client navigation requests dropped as
+  recorded in `fetch-runtime-blob-module-imports.issue.md`.
+
+Reads across renders and navigations are unchanged, by design (ADR-0008,
+ADR-0021). The remaining lever is HTTP caching of the manifest responses, which
+is the consumer's call (see `static-file-no-cache-headers.issue.md`).

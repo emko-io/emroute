@@ -37,3 +37,13 @@ are transpiled per request, not bundled, and the gain is small.
 ## Status
 
 Pending the maintainer's decision.
+
+---
+
+## Adopted in 1.14.0 (2026-11-27)
+
+The middle ground was chosen: `minify: { whitespace: true, syntax: true }` in
+`scripts/bundle-browser.ts`. Names are kept, so the mangled-class-name and
+DevTools-readability costs above do not apply. The browser bundle is 13%
+smaller gzipped. Verified in all four browser suites, through the guide (194
+page loads, 0 differences against 1.13.3), and in bun/node/deno consumers.

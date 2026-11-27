@@ -9,7 +9,7 @@
 import type { RouteConfig, RouteInfo } from "../type/route.type.ts";
 import type { MarkdownRenderer } from "../type/markdown.type.ts";
 import type { PageComponent } from "../component/page.component.ts";
-import type { Pipeline } from "../pipeline/pipeline.ts";
+import type { ManifestReads, Pipeline } from "../pipeline/pipeline.ts";
 import { DEFAULT_ROOT_ROUTE } from "../pipeline/pipeline.ts";
 import { escapeHtml, STATUS_MESSAGES, unescapeHtml } from "../util/html.util.ts";
 import { resolveWidgetTags } from "../util/widget-resolve.util.ts";
@@ -51,6 +51,7 @@ export class SsrHtmlRenderer extends SsrRenderer {
     route: RouteConfig,
     isLeaf?: boolean,
     signal?: AbortSignal,
+    reads?: ManifestReads,
   ): Promise<{ content: string; title?: string }> {
     if (route.modulePath === DEFAULT_ROOT_ROUTE.modulePath) {
       return { content: `<router-slot pattern="${route.pattern}"></router-slot>` };
@@ -77,7 +78,7 @@ export class SsrHtmlRenderer extends SsrRenderer {
         if (!widgetCache.has(name)) {
           widgetCache.set(
             name,
-            this.pipeline.loadWidgetModule(name).catch((e) => {
+            this.pipeline.loadWidgetModule(name, reads).catch((e) => {
               this.logger.error(
                 `[${this.label}] Failed to load widget "${name}"`,
                 e instanceof Error ? e : undefined,
@@ -91,9 +92,8 @@ export class SsrHtmlRenderer extends SsrRenderer {
       routeInfo,
       this.pipeline.contextProvider,
       this.logger,
+      (html) => this.expandMarkdown(html),
     );
-
-    content = await this.expandMarkdown(content);
 
     return { content, ...(title !== undefined ? { title } : {}) };
   }

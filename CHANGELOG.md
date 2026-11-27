@@ -5,6 +5,44 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.14.0-beta.1] - 2026-11-27
+
+### Changed
+
+- **A widget's `<mark-down>` is expanded as part of that widget, not by a
+  second pass over the page**: 1.13.3 made SSR HTML expand `<mark-down>` that
+  widgets emit by running the markdown expansion a second time over the whole
+  route content after widget resolution. That pass ran too late and over too
+  much:
+  - a widget fenced inside a widget's markdown (```` ```widget:name ````) came
+    out as a bare `<widget-name></widget-name>` that was never rendered on the
+    server — empty in `none`, rendered late by the client in `leaf` — while the
+    same fence in a page's markdown is resolved;
+  - it re-read page markdown the first pass had already rendered, so with a
+    renderer that passes raw HTML through (the guide's `marked` setup) a
+    `<mark-down>` in that output was unescaped and rendered a second time.
+
+  Each widget's `renderHTML()` output is now expanded when the widget is
+  rendered, before its nested widgets are resolved, and page content is
+  expanded exactly once, as before 1.13.3. Output with emkoma for widgets that
+  emit `<mark-down>` is unchanged except that fenced widgets inside it are now
+  server-rendered with `ssr`. A markdown renderer that throws inside a widget
+  now fails that widget (logged, tag left for the client) instead of the page.
+  No API change.
+
+  The 1.13.3 entry says `root` and `only` are unaffected. In those modes the
+  browser app runs the same HTML renderer with the markdown renderer set on
+  `MarkdownElement`, so widget `<mark-down>` is expanded there too, before the
+  page is inserted, rather than by the `<mark-down>` element afterwards. The
+  rendered result is the same.
+
+### Documentation
+
+- `<mark-down>` content is only as safe as the configured markdown renderer:
+  `escapeHtml()` around text placed in `<mark-down>` protects the HTML
+  transport, not the markdown, and is undone before rendering. Noted in the
+  templates guide.
+
 ## [1.14.0-beta.0] - 2026-11-26
 
 Performance release, on top of 1.13.3.

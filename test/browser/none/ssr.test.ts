@@ -360,6 +360,16 @@ describe("SSR HTML renderer", () => {
     expect(html).not.toContain('anchor="hero"');
   });
 
+  test("widget <mark-down> is expanded server-side, with a fenced widget inside resolved", async () => {
+    const res = await fetch(baseUrl("/html/widget-markdown"));
+    expect(res.status).toEqual(200);
+    const html = await res.text();
+    expect(html).toContain("Card <strong>bold</strong>");
+    expect(html).not.toContain("<mark-down>");
+    expect(html).toMatch(/<widget-greeting[^>]* ssr>/);
+    expect(html).toContain("Hello, Fenced!");
+  });
+
   // --- Nested widget: SSR rendering ---
 
   test("nested widget: nesting widget renders greeting widget inside", async () => {

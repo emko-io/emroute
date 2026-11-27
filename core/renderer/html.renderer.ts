@@ -92,9 +92,8 @@ export class SsrHtmlRenderer extends SsrRenderer {
       routeInfo,
       this.pipeline.contextProvider,
       this.logger,
+      (html) => this.expandMarkdown(html),
     );
-
-    content = await this.expandMarkdown(content);
 
     return { content, ...(title !== undefined ? { title } : {}) };
   }

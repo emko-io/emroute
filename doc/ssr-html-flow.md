@@ -78,7 +78,8 @@
 │                                             │
 │  expandMarkdown(content)                    │
 │  attributeSlots(content, route.pattern)     │
-│  resolveWidgetTags(content, widgets, ri)    │
+│  resolveWidgetTags(content, widgets, ri,    │
+│    expandMarkdown)  ← per widget output     │
 │                                             │
 │  return { content, title }                  │
 └──────────────────┬──────────────────────────┘
@@ -102,7 +103,7 @@ base class owns the pipeline. SSR MD only diverges in format-specific overrides:
 | Step               | SSR HTML                                | SSR MD                                       |
 |--------------------|-----------------------------------------|----------------------------------------------|
 | `renderContent()`  | `component.renderHTML()`                | `component.renderMarkdown()`                 |
-| Post-processing    | `expandMarkdown()` → `attributeSlots()` → `resolveWidgetTags()` | attribute bare `` ```router-slot``` `` → `resolveWidgets()` (fenced blocks) |
+| Post-processing    | `expandMarkdown()` → `attributeSlots()` → `resolveWidgetTags()` (expands each widget's `<mark-down>`) | attribute bare `` ```router-slot``` `` → `resolveWidgets()` (fenced blocks) |
 | `injectSlot()`     | regex replace `<router-slot pattern="...">` | string replace `` ```router-slot {"pattern":"..."}``` `` |
 | `stripSlots()`     | remove `<router-slot...></router-slot>` | remove `` ```router-slot...``` `` blocks     |
 | `renderRedirect()` | `<meta http-equiv="refresh">`           | `Redirect to: /path`                         |

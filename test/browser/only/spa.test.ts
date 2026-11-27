@@ -519,6 +519,27 @@ describe("SPA renderer", () => {
     expect(widgetExists).toBeTruthy();
   });
 
+  test("widget <mark-down> renders, with a fenced widget inside it", async () => {
+    await page.goto(baseUrl("/app/widget-markdown"));
+    await page.waitForFunction(
+      () =>
+        document
+          .querySelector("widget-md-card")
+          ?.shadowRoot?.querySelector("widget-greeting")
+          ?.shadowRoot?.textContent?.includes("Hello, Fenced!"),
+      undefined,
+      { timeout: 5000 },
+    );
+    const result = await page.evaluate(() => {
+      const root = document.querySelector("widget-md-card")?.shadowRoot;
+      return {
+        strong: root?.querySelector("strong")?.textContent ?? null,
+        error: root?.textContent?.includes("Markdown Error") ?? true,
+      };
+    });
+    expect(result).toEqual({ strong: "bold", error: false });
+  });
+
   test("widgets: anchor becomes host id and #fragment matches :target", async () => {
     await page.goto(baseUrl("/app/widgets-html"));
     await page.waitForSelector("widget-greeting#anchor-hero", { timeout: 5000 });

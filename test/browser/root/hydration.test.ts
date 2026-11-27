@@ -120,6 +120,37 @@ describe("SSR to SPA hydration — comprehensive", () => {
     server.stop();
   });
 
+  test("widget <mark-down> renders, with a fenced widget inside it", async () => {
+    await page.goto(baseUrl("/app/"));
+    await page.waitForFunction(
+      () => (globalThis as Record<string, unknown>).__emroute_app !== undefined,
+      undefined,
+      { timeout: 5000 },
+    );
+    await page.evaluate(() =>
+      (
+        globalThis as unknown as { __emroute_app: { navigate(u: string): Promise<void> } }
+      ).__emroute_app.navigate("/app/widget-markdown"),
+    );
+    await page.waitForFunction(
+      () =>
+        document
+          .querySelector("widget-md-card")
+          ?.shadowRoot?.querySelector("widget-greeting")
+          ?.shadowRoot?.textContent?.includes("Hello, Fenced!"),
+      undefined,
+      { timeout: 5000 },
+    );
+    const result = await page.evaluate(() => {
+      const root = document.querySelector("widget-md-card")?.shadowRoot;
+      return {
+        strong: root?.querySelector("strong")?.textContent ?? null,
+        error: root?.textContent?.includes("Markdown Error") ?? true,
+      };
+    });
+    expect(result).toEqual({ strong: "bold", error: false });
+  });
+
   // ── SSR HTML Response ─────────────────────────────────────────────
 
   test("SSR HTML response contains hydration markers", async () => {

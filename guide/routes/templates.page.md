@@ -98,6 +98,12 @@ override renderHTML({ data, context }: this['RenderArgs']) {
 }
 ```
 
+`escapeHtml()` here keeps the filled text intact on its way through the HTML;
+it is undone before the markdown is rendered. Whatever ends up in
+`<mark-down>` is only as safe as your markdown renderer: emkoma and
+markdown-it with `html: false` escape raw HTML, while a renderer that passes
+HTML through will render it, user data included.
+
 ## Errors are loud on purpose
 
 Calling `experimentalUseTemplate(source, id)` with an `id` that isn't found

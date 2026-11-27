@@ -413,3 +413,23 @@ module lifetime from "re-evaluated per load" to "evaluated once per page".
 That semantic change needs a deliberate decision before any fix. At minimum,
 document the constraint (only bare or import-mapped imports in route and
 widget modules) and log the swallowed hydration error.
+
+---
+
+## Fixed in 1.14.0 (2026-11-27)
+
+Shipped with exactly the scope in the 2026-11-17 resolution:
+`FetchRuntime.loadModule(path)` is now ``import(`${this.origin}${path}`)``.
+`IdbRuntime`, `CacheRuntime` and `BunSqliteRuntime` keep the blob.
+
+- Relative and root-relative imports in route and widget modules resolve under
+  `/app/`.
+- One module identity per URL. A widget module is fetched and evaluated once
+  per page lifetime, not once per element. This is a documented behaviour
+  change in the 1.14.0 changelog.
+- `test/unit/fetch.runtime.test.ts` now imports through a real origin and
+  asserts one instance and no fetch.
+- Measured with 50 ms per request: a client-side navigation across the fixture
+  routes went from 156 requests to 47; on the guide from 594 to 198 (Chromium)
+  and from 824 to 198 (WebKit). Output is unchanged on the guide (194 page
+  loads) and in bun/node/deno across all four modes.

@@ -112,6 +112,20 @@ describe("BunFsRuntime.loadModule", () => {
     expect(v2.count).toEqual(2);
   });
 
+  test("reuses the loaded module while the file is unchanged", async () => {
+    await writeFixture("shared.page.ts", "export const state: object = {};");
+
+    const first = (await runtime.loadModule("/shared.page.ts")) as { state: object };
+    const second = (await runtime.loadModule("/shared.page.ts")) as { state: object };
+    expect(second.state).toBe(first.state);
+
+    await Bun.sleep(1);
+    await writeFixture("shared.page.ts", "export const state: object = { v: 2 };");
+    const third = (await runtime.loadModule("/shared.page.ts")) as { state: object };
+    expect(third.state).not.toBe(first.state);
+    expect(third.state).toEqual({ v: 2 });
+  });
+
   test("reflects file changes via command() without restart", async () => {
     await runtime.command("/routes/index.page.ts", {
       body: "export const version: number = 1;",

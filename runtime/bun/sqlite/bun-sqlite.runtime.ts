@@ -17,6 +17,8 @@ export class BunSqliteRuntime extends Runtime {
   private readonly stmtDel: ReturnType<Database["prepare"]>;
   private readonly stmtList: ReturnType<Database["prepare"]>;
   private readonly stmtHas: ReturnType<Database["prepare"]>;
+  /** One per runtime: each `Bun.Transpiler` holds native memory that is not freed. */
+  private readonly transpiler = new Bun.Transpiler({ loader: "ts" });
 
   constructor(path: string = ":memory:", config: RuntimeConfig = {}) {
     super(config);
@@ -79,8 +81,7 @@ export class BunSqliteRuntime extends Runtime {
   }
 
   override async transpile(source: string): Promise<string> {
-    const transpiler = new Bun.Transpiler({ loader: "ts" });
-    return transpiler.transformSync(source);
+    return this.transpiler.transformSync(source);
   }
 
   close(): void {

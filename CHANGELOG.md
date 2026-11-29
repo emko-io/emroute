@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **`BunFsRuntime` kept every module it ever loaded.** `loadModule()` imported
+  `path?t=<Date.now()>`, so each server render evaluated a new instance of every
+  route and widget module it used, and Bun never released one. Under steady
+  load the heap held 0.5–1 GB after garbage collection within 20 seconds, and
+  throughput fell by two thirds within a minute as collection struggled. The
+  query string now names the file's version (`?v=<mtime>-<size>`): an edit on
+  disk or through `command()` still yields a fresh module on the next load, and
+  an unchanged file resolves to the instance already loaded. **Behaviour
+  change:** on Bun, module-scope state in a route or widget module now persists
+  across server renders until the file changes — as it already did under
+  `UniversalFsRuntime` (Node, Deno), and in the browser since 1.14.0.
+- **`BunFsRuntime` and `BunSqliteRuntime` leaked native memory on every
+  transpile.** `transpile()` created a `Bun.Transpiler` per call, and each one
+  holds about 36 KB that is not freed. Every `.ts` module served to a browser
+  (`root` and `only` modes) paid it: serving modules for 40 seconds took the
+  process from 1.8 to 5.6 GB. Each runtime now keeps one transpiler.
+
 ## [1.14.0] - 2026-11-27
 
 Performance release, on top of 1.13.3. Published as 1.14.0-beta.0 and

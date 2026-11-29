@@ -13,6 +13,8 @@ import {
 
 export class BunFsRuntime extends Runtime {
   private readonly root: string;
+  /** One per runtime: each `Bun.Transpiler` holds native memory that is not freed. */
+  private readonly transpiler = new Bun.Transpiler({ loader: "ts" });
 
   constructor(root: string, config: RuntimeConfig = {}) {
     super(config);
@@ -152,15 +154,18 @@ export class BunFsRuntime extends Runtime {
     }
   }
 
-  override loadModule(path: string): Promise<unknown> {
-    // Cache-busting query string makes Bun treat each call as a unique
-    // module, bypassing the module cache. Unlike blob URLs, a real file
-    // path preserves filesystem context for bare specifier resolution.
-    return import(this.root + path + "?t=" + Date.now());
+  override async loadModule(path: string): Promise<unknown> {
+    // The query string names the file's version, so an edit (on disk or via
+    // command()) yields a new specifier and a fresh module, while an unchanged
+    // file resolves to the instance already loaded. A timestamp per call made
+    // every load a new instance that Bun never releases. Unlike blob URLs, a
+    // real file path keeps filesystem context for bare specifier resolution.
+    const file = this.root + path;
+    const { mtimeMs, size } = await stat(file);
+    return import(`${file}?v=${mtimeMs}-${size}`);
   }
 
   override async transpile(source: string): Promise<string> {
-    const transpiler = new Bun.Transpiler({ loader: "ts" });
-    return transpiler.transformSync(source);
+    return this.transpiler.transformSync(source);
   }
 }

@@ -53,3 +53,13 @@ waits forever. Real Safari resolves both (checked by the maintainer on
 2026-11-27), so it is a test-tooling artifact, not an emroute issue. In WebKit
 Playwright runs, don't await `app.navigate()`, and use `click({ noWaitAfter:
 true })`.
+
+## Resolution
+
+**Won't fix — by design.** (Maintainer decision, 2026-11-29.)
+
+The Navigation API is a baseline requirement of `root` and `only` (ADR-0014),
+and every current engine ships it. No fallback is added: neither a redirect to
+`/html/` nor a History API path. Browsers older than the versions above are
+out of scope; sites that must serve them can use `none` or `leaf`, which need no
+client router.
